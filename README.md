@@ -59,13 +59,12 @@ cd android
 ./gradlew :app:assembleDebug -PVERSION_CODE=3 -PVERSION_NAME=1.2.0
 ```
 
-安装包更新信息位于 `app/api/app/version/route.ts`，下载使用独立版本地址（例如 `/download/zhiwei-v1.2.0.apk`），不要只覆盖 `latest` 链接，否则 CDN 可能仍返回旧包。每次原生更新必须递增 `versionCode`，并同步版本信息与实际安装包。
 
 Android 的 `ZhiweiUpdate` 插件调用系统下载管理器，完成后用户通过通知栏安装。没有该插件的旧 App 会提示复制链接到手机浏览器进行首次升级。安装包必须与旧版保持相同包名和签名才能覆盖安装；当前历史包使用 Android Debug 证书，本次兼容更新延用该证书，长期公开发行需单独规划安全签名迁移，不能直接换证书覆盖旧包。
 
 ## 构建与验证
 
-iOS 工程与签名/测试流程见 [iOS 使用说明](docs/IOS.md)。Android Studio 用于 Android，Xcode 用于 iOS，两者可以共存；VS Code 可作为两端的代码编辑器，但不能替代 iOS SDK 与签名工具。
+iOS 工程与签名/测试流程见
 
 ```bash
 npm run build
@@ -81,7 +80,7 @@ node --test tests/rendered-html.test.mjs
 - 周易经文参考：`okcd00/ZhouyiSimulator`，Apache-2.0
 - 周易流程参考：`WeaY6/Money-divination`，MIT
 - 周易课程笔记：用户提供的《倪海厦讲易经笔记》Word 网页存档，只保留改写后的短知识条目，不分发原文件
-- 深入问盘：DeepSeek V4 Flash（默认 Anthropic 兼容接口，支持 OpenAI 兼容接口，非思考模式流式输出）
+- 深入问盘：
 - 公网保护：D1 匿名限流，来源地址先做不可逆摘要再计数
 - 知识主库：用户提供的《天纪·紫微斗数笔记》《天纪·紫微详解》去重整理条目
 - 格局补充：`Renhuai123/ziwei-doushu`，MIT，详见 `THIRD_PARTY_NOTICES.md`
@@ -92,9 +91,3 @@ node --test tests/rendered-html.test.mjs
 
 紫微斗数存在不同流派和排盘口径。产品会明确记录安星法、换年规则与晚子时设置，确保同一输入结果可以复现。AI 模式只发送命盘摘要和对话内容，不发送姓名；问题和命盘摘要会发送到后台配置的 AI 服务，具体留存策略取决于该服务商。页面中的解读仅用于传统文化研究和自我观察，不构成医疗、法律、投资或人生决策建议。
 
-## 安全发布到 GitHub
-
-- 只提交源码、测试与 `.env.example`；不要提交 `.env`、`.env.local`、数据库、Docker 数据卷或运行日志。
-- `.env.example` 只能保留占位符。部署时在服务器单独创建 `.env`，并使用与本地不同的随机密钥。
-- 若任何 API Key、邮箱服务密钥、Cloudflare Tunnel Token 或管理员口令曾出现在聊天记录、截图或提交历史中，请立即在对应服务商后台轮换。
-- 产品会保存账号与用户主动保存的数据。若要与第三方协作开发，建议建立私有仓库，并仅授予必要成员访问权限。
