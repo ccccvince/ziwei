@@ -1478,7 +1478,10 @@ export default function Home() {
       <section className={`workspace ${panelCollapsed ? "is-panel-collapsed" : ""}`} id="top">
         <aside className="birth-panel">
           <div className="birth-panel-head">
-            <h1>排盘</h1>
+            <div>
+              <span className="eyebrow"><span>紫微</span>十二宫排盘</span>
+              <h1>排盘</h1>
+            </div>
             <button
               type="button"
               className="panel-collapse-btn"
@@ -1488,6 +1491,7 @@ export default function Home() {
               收起 ←
             </button>
           </div>
+          <p className="intro">输入出生时间与真太阳时，核对十二宫星曜与生年四化，再针对具体事项问盘。</p>
 
           <form onSubmit={handleSubmit}>
             <label className="field full-field">
@@ -1623,44 +1627,46 @@ export default function Home() {
               <span className="section-kicker">命盘</span>
               <h2>{form.name || "我的命盘"}<small>{chart ? `${chart.solarDate} · ${chart.gender}` : "正在排盘"}</small></h2>
             </div>
-            <div className="scope-switch" aria-label="命盘层级">
-              <button type="button" className={scope === "natal" ? "active" : ""} onClick={() => setScope("natal")}>本命</button>
-              <button type="button" className={scope === "yearly" ? "active" : ""} onClick={() => setScope("yearly")}>运限</button>
+            <div className="chart-toolbar-actions">
+              <div className="scope-switch" aria-label="命盘层级">
+                <button type="button" className={scope === "natal" ? "active" : ""} onClick={() => setScope("natal")}>本命</button>
+                <button type="button" className={scope === "yearly" ? "active" : ""} onClick={() => setScope("yearly")}>运限</button>
+              </div>
+              <button
+                type="button"
+                className="chart-reset-btn"
+                onClick={startNewChart}
+                title="清空当前表盘信息，新建空白命盘"
+              >
+                清空
+              </button>
+              <button
+                type="button"
+                className="chart-export-btn"
+                onClick={() => setPosterOpen(true)}
+                title="生成并导出高清命盘海报长图"
+                disabled={!chart}
+              >
+                导出海报 📷
+              </button>
+              <Link
+                href="/bazi"
+                className="chart-cross-btn"
+                onClick={() => saveSharedBirth(form)}
+                title="使用当前生辰查看八字排盘"
+              >
+                看八字 ↗
+              </Link>
+              <button
+                type="button"
+                className="chart-zoom-toggle"
+                onClick={() => setMobileChartExpanded(true)}
+                aria-haspopup="dialog"
+                aria-controls="mobile-chart-viewer"
+              >
+                放大看盘
+              </button>
             </div>
-            <button
-              type="button"
-              className="chart-reset-btn"
-              onClick={startNewChart}
-              title="清空当前表盘信息，新建空白命盘"
-            >
-              清空
-            </button>
-            <button
-              type="button"
-              className="chart-export-btn"
-              onClick={() => setPosterOpen(true)}
-              title="生成并导出高清命盘海报长图"
-              disabled={!chart}
-            >
-              导出海报 📷
-            </button>
-            <Link
-              href="/bazi"
-              className="chart-cross-btn"
-              onClick={() => saveSharedBirth(form)}
-              title="使用当前生辰查看八字排盘"
-            >
-              看八字 ↗
-            </Link>
-            <button
-              type="button"
-              className="chart-zoom-toggle"
-              onClick={() => setMobileChartExpanded(true)}
-              aria-haspopup="dialog"
-              aria-controls="mobile-chart-viewer"
-            >
-              放大看盘
-            </button>
           </div>
 
           {scope === "yearly" && (
@@ -1857,7 +1863,7 @@ export default function Home() {
               ))}
               <small>点一下就能提问，也可以直接输入自己的问题。</small>
             </div>
-            <div className="chat-card">
+            <div className={`chat-card${chatMessages.length === 0 ? " is-empty" : ""}`}>
               <div className="chat-head">
                 <div>
                   <h3>问盘</h3>

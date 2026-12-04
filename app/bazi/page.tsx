@@ -769,35 +769,37 @@ export default function BaziPage() {
               <span className="section-kicker">四柱命盘</span>
               <h2>{form.name || "我的八字"}<small>{chart.solarDate} · {form.gender}</small></h2>
             </div>
-            <div className="bazi-badges">
-              <span>日主 · {chart.dayMaster.gan}{chart.dayMaster.element}</span>
-              <span>月令 · {chart.monthCommand.zhi}</span>
-              <span>{chart.luck.direction}</span>
+            <div className="chart-toolbar-actions">
+              <div className="bazi-badges">
+                <span>日主 · {chart.dayMaster.gan}{chart.dayMaster.element}</span>
+                <span>月令 · {chart.monthCommand.zhi}</span>
+                <span>{chart.luck.direction}</span>
+              </div>
+              <button
+                type="button"
+                className="chart-reset-btn"
+                onClick={startNewChart}
+                title="清空当前八字信息，新建空白盘"
+              >
+                清空
+              </button>
+              <button
+                type="button"
+                className="chart-export-btn"
+                onClick={() => setPosterOpen(true)}
+                title="生成并导出高清八字海报长图"
+              >
+                导出海报 📷
+              </button>
+              <Link
+                href="/"
+                className="chart-cross-btn"
+                onClick={() => saveSharedBirth(form)}
+                title="使用当前生辰查看紫微排盘"
+              >
+                看紫微 ↗
+              </Link>
             </div>
-            <button
-              type="button"
-              className="chart-reset-btn"
-              onClick={startNewChart}
-              title="清空当前八字信息，新建空白盘"
-            >
-              清空
-            </button>
-            <button
-              type="button"
-              className="chart-export-btn"
-              onClick={() => setPosterOpen(true)}
-              title="生成并导出高清八字海报长图"
-            >
-              导出海报 📷
-            </button>
-            <Link
-              href="/"
-              className="chart-cross-btn"
-              onClick={() => saveSharedBirth(form)}
-              title="使用当前生辰查看紫微排盘"
-            >
-              看紫微 ↗
-            </Link>
           </div>
           <div className="bazi-calendar-line"><span>标准时间 {chart.localDate}</span><span>校正后 {chart.solarDate}</span><span>农历 {chart.lunarDate}</span><span>{chart.correctedTime}</span></div>
           <p className="bazi-scroll-hint" id="bazi-pillars-hint">四柱内容可左右滑动查看</p>
@@ -843,7 +845,7 @@ export default function BaziPage() {
       </section>}
 
       <section className="bazi-question-section" id="bazi-chat">
-        <div className="question-panel"><div className="question-tabs"><span>问题</span>{synastry && <button type="button" onClick={() => void sendChat("请先分别说明两人的日主、月令、日支和当前大运，再分析相处重点、容易出现分歧的地方与可执行的沟通建议。不要给匹配分数。") } disabled={chatLoading}><i>合</i>合盘重点</button>}{PRESETS.map((item) => <button key={item.label} type="button" onClick={() => void sendChat(item.question)} disabled={chatLoading}><i>{item.mark}</i>{item.label}</button>)}<small>AI 会读取{synastry ? "两张四柱、跨盘关系" : "当前四柱"}、大运与所选流年，不读取命盘称呼。</small></div><div className="chat-card"><div className="chat-head"><div><span className="answer-label">{synastry ? "八字合盘解读" : "八字解读"}</span><h3>问盘</h3></div><div className="chat-head-actions"><ChatHistoryPanel chartType="bazi" activeThreadId={activeChatThreadId} disabled={chatLoading} onLoad={(thread, messages) => loadConversation(thread.id, thread.title, messages as ChatMessage[])} onNew={() => { setActiveChatThreadId(null); setChatMessages([]); setChatNotice(""); clearChatDraft("bazi"); }} /><div className="answer-mode-switch" aria-label="解读深度"><button type="button" className={analysisMode === "standard" ? "active" : ""} onClick={() => { setAnalysisMode("standard"); setChatMessages([]); setChatNotice(""); clearChatDraft("bazi"); }} disabled={chatLoading}>普通解读</button><button type="button" className={analysisMode === "deep" ? "active" : ""} onClick={() => { setAnalysisMode("deep"); setChatMessages([]); setChatNotice(""); clearChatDraft("bazi"); }} disabled={chatLoading} title="深度解读为 VIP 专属功能">深度解读<i className="vip-hint">VIP</i></button></div><AiModelPicker value={aiProfile} onChange={setAiProfile} disabled={chatLoading} /><span className="ai-status"><i /> AI 已接入</span></div></div><div className="chat-messages" aria-live="polite">{chatMessages.length === 0 ? <div className="chat-empty"><span className="chat-orbit">问</span><p>{synastry ? "合盘已经进入问盘。可以直接问相处重点、沟通方式或当前阶段。" : "先选择一个问题，或者直接输入你想了解的事情。回答会先列盘面依据，再说明判断。"}</p><div className="local-preview"><span>{synastry ? "当前合盘" : "当前排盘"}</span><p>{synastry && companionChart ? `${chart.dayMaster.gan}${chart.dayMaster.element}日主与${companionChart.dayMaster.gan}${companionChart.dayMaster.element}日主；双方日支为${chart.pillars[2].zhi}与${companionChart.pillars[2].zhi}。` : `${chart.dayMaster.gan}${chart.dayMaster.element}日主，生于${chart.monthCommand.season}${chart.monthCommand.zhi}月；当前大运为${chart.targetYear.activeLuck?.ganZhi ?? "—"}，${chart.targetYear.year}流年为${chart.targetYear.ganZhi}。`}</p></div></div> : chatMessages.map((message, index) => <article className={`chat-bubble ${message.role}`} key={`${message.role}-${index}`}><span>{message.role === "user" ? "你" : message.mode === "local" ? "本地规则" : "知微解读"}</span><div>{message.role === "assistant" ? (
+        <div className="question-panel"><div className="question-tabs"><span>问题</span>{synastry && <button type="button" onClick={() => void sendChat("请先分别说明两人的日主、月令、日支和当前大运，再分析相处重点、容易出现分歧的地方与可执行的沟通建议。不要给匹配分数。") } disabled={chatLoading}><i>合</i>合盘重点</button>}{PRESETS.map((item) => <button key={item.label} type="button" onClick={() => void sendChat(item.question)} disabled={chatLoading}><i>{item.mark}</i>{item.label}</button>)}<small>AI 会读取{synastry ? "两张四柱、跨盘关系" : "当前四柱"}、大运与所选流年，不读取命盘称呼。</small></div><div className={`chat-card${chatMessages.length === 0 ? " is-empty" : ""}`}><div className="chat-head"><div><span className="answer-label">{synastry ? "八字合盘解读" : "八字解读"}</span><h3>问盘</h3></div><div className="chat-head-actions"><ChatHistoryPanel chartType="bazi" activeThreadId={activeChatThreadId} disabled={chatLoading} onLoad={(thread, messages) => loadConversation(thread.id, thread.title, messages as ChatMessage[])} onNew={() => { setActiveChatThreadId(null); setChatMessages([]); setChatNotice(""); clearChatDraft("bazi"); }} /><div className="answer-mode-switch" aria-label="解读深度"><button type="button" className={analysisMode === "standard" ? "active" : ""} onClick={() => { setAnalysisMode("standard"); setChatMessages([]); setChatNotice(""); clearChatDraft("bazi"); }} disabled={chatLoading}>普通解读</button><button type="button" className={analysisMode === "deep" ? "active" : ""} onClick={() => { setAnalysisMode("deep"); setChatMessages([]); setChatNotice(""); clearChatDraft("bazi"); }} disabled={chatLoading} title="深度解读为 VIP 专属功能">深度解读<i className="vip-hint">VIP</i></button></div><AiModelPicker value={aiProfile} onChange={setAiProfile} disabled={chatLoading} /><span className="ai-status"><i /> AI 已接入</span></div></div><div className="chat-messages" aria-live="polite">{chatMessages.length === 0 ? <div className="chat-empty"><span className="chat-orbit">问</span><p>{synastry ? "合盘已经进入问盘。可以直接问相处重点、沟通方式或当前阶段。" : "先选择一个问题，或者直接输入你想了解的事情。回答会先列盘面依据，再说明判断。"}</p><div className="local-preview"><span>{synastry ? "当前合盘" : "当前排盘"}</span><p>{synastry && companionChart ? `${chart.dayMaster.gan}${chart.dayMaster.element}日主与${companionChart.dayMaster.gan}${companionChart.dayMaster.element}日主；双方日支为${chart.pillars[2].zhi}与${companionChart.pillars[2].zhi}。` : `${chart.dayMaster.gan}${chart.dayMaster.element}日主，生于${chart.monthCommand.season}${chart.monthCommand.zhi}月；当前大运为${chart.targetYear.activeLuck?.ganZhi ?? "—"}，${chart.targetYear.year}流年为${chart.targetYear.ganZhi}。`}</p></div></div> : chatMessages.map((message, index) => <article className={`chat-bubble ${message.role}`} key={`${message.role}-${index}`}><span>{message.role === "user" ? "你" : message.mode === "local" ? "本地规则" : "知微解读"}</span><div>{message.role === "assistant" ? (
   <>
     <FormattedAiAnswer
       text={message.content || (chatLoading && index === chatMessages.length - 1 ? "正在核对四柱与知识条目…" : "")}

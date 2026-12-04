@@ -26,7 +26,7 @@ export default function MobileAppTabBar() {
         aria-current={activeTab === "home" ? "page" : undefined}
       >
         <span className="tab-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="9" />
             <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
             <circle cx="12" cy="12" r="2.5" />
@@ -39,7 +39,7 @@ export default function MobileAppTabBar() {
 
       <Link href="/cases" className={`app-tab-item ${activeTab === "cases" ? "active" : ""}`} aria-current={activeTab === "cases" ? "page" : undefined}>
         <span className="tab-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
             <path d="M8 12h8M8 16h5" />
           </svg>
@@ -54,7 +54,7 @@ export default function MobileAppTabBar() {
         aria-current={activeTab === "academy" ? "page" : undefined}
       >
         <span className="tab-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 5v15M3 4h4a5 5 0 0 1 5 2 5 5 0 0 1 5-2h4v15h-4a6 6 0 0 0-5 2 6 6 0 0 0-5-2H3Z" />
           </svg>
         </span>
@@ -69,7 +69,7 @@ export default function MobileAppTabBar() {
         aria-current={activeTab === "profile" ? "page" : undefined}
       >
         <span className="tab-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="7" r="4" />
             <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
           </svg>

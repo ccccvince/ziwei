@@ -878,7 +878,7 @@ export default function ZhouyiPage() {
                 : "AI 会读取本卦、动爻、变卦、经典卦爻辞、卦图提示与课程笔记摘要。"}
             </small>
           </div>
-          <div className="chat-card">
+          <div className={`chat-card${chatMessages.length === 0 ? " is-empty" : ""}`}>
             <div className="chat-head">
               <div><span className="answer-label">周易解卦</span><h3>问卦</h3></div>
               <div className="chat-head-actions">

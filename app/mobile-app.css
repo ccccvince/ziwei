@@ -99,7 +99,7 @@
 .app-profile-footer { margin: 32px 0 0; text-align: center; color: var(--ink-soft); font-size: 11px; }
 
 @media (max-width: 900px) {
-  body { background: var(--app-background); padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  body { background: var(--app-background); padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)); }
   .site-header .account-shell, .academy-header .account-shell { display: none; }
   .site-header .feedback-shell, .site-header .landing-trigger, .site-header .vip-strip { display: none; }
   .site-header { min-height: 108px; padding: max(10px, env(safe-area-inset-top)) 16px 10px; gap: 6px 12px; border-bottom: 1px solid var(--app-divider); background: var(--app-surface); }
@@ -111,16 +111,17 @@
   .site-header .theme-toggle, .site-header .announcement-trigger { width: 36px; height: 36px; border-radius: 10px; border-color: var(--app-divider); }
   .mobile-section-nav { padding: 8px 24px 8px 16px; gap: 8px; background: var(--app-surface); border-bottom-color: var(--app-divider); mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%); }
   .mobile-section-nav a { font-size: 12px; min-height: 40px; display: inline-flex; align-items: center; padding: 8px 12px; letter-spacing: 0; }
-  .mobile-app-tabbar { min-height: calc(64px + env(safe-area-inset-bottom, 0px)); padding: 6px 10px max(6px, env(safe-area-inset-bottom, 0px)); background: var(--app-surface); border-color: var(--app-divider); box-shadow: 0 -3px 18px rgba(15,27,24,.025); }
+  .mobile-app-tabbar { min-height: calc(46px + env(safe-area-inset-bottom, 0px)); padding: 3px 8px max(3px, env(safe-area-inset-bottom, 0px)); background: var(--app-surface); border-color: var(--app-divider); box-shadow: 0 -2px 14px rgba(15,27,24,.025); }
   [data-theme="dark"] .mobile-app-tabbar { background: var(--app-surface); }
-  .app-tab-item { max-width: 180px; min-height: 50px; padding: 4px 0; gap: 5px; color: var(--ink-soft); }
-  .app-tab-item .tab-icon { width: 52px; height: 27px; border-radius: 12px; }
-  .app-tab-item .tab-label { font-family: inherit; font-size: 11px; letter-spacing: 0; }
+  .app-tab-item { max-width: 180px; min-height: 40px; padding: 2px 0; gap: 2px; color: var(--ink-soft); }
+  .app-tab-item .tab-icon { width: 40px; height: 22px; border-radius: 9px; }
+  .app-tab-item .tab-icon svg { width: 18px; height: 18px; }
+  .app-tab-item .tab-label { font-family: inherit; font-size: 10.5px; line-height: 1; letter-spacing: 0; }
   .app-tab-item.active, [data-theme="dark"] .app-tab-item.active { color: var(--green); }
   .app-tab-item.active .tab-icon { background: var(--app-accent-soft); transform: none; }
   .app-tab-item.active .tab-label { font-weight: 600; }
   .app-tab-item .tab-dot { display: none; }
-  .float-seal-inner { width: 44px; height: 44px; border-radius: 14px; background: var(--green); box-shadow: 0 3px 12px rgba(15,27,24,.18); }
+  .float-seal-inner { width: 42px; height: 42px; border-radius: 12px; background: var(--green); box-shadow: 0 3px 12px rgba(15,27,24,.18); }
   [data-theme="dark"] .float-seal-inner { background: var(--green); box-shadow: 0 3px 12px rgba(0,0,0,.2); }
   .float-pulse-ring { display: none; }
   .app-page-header { min-height: 58px; padding: max(10px, env(safe-area-inset-top)) 18px 10px; }
@@ -129,8 +130,8 @@
   .archive-filter::-webkit-scrollbar { display: none; }
   .archive-filter button { flex: 0 0 auto; min-height: 42px; white-space: nowrap; }
   .archive-list { grid-template-columns: 1fr; }
-  .birth-panel { padding: 24px 18px; background: var(--app-surface); border-color: var(--app-divider); }
-  .birth-panel h1 { margin: 0 0 20px; font-family: inherit; font-size: 24px; font-weight: 600; letter-spacing: 0; }
+  .birth-panel { padding: 22px 18px; background: var(--app-surface); border-color: var(--app-divider); }
+  .birth-panel h1 { margin: 8px 0 10px; font-family: inherit; font-size: 24px; font-weight: 600; letter-spacing: 0; }
   .birth-panel form { max-width: none; gap: 16px; }
   .field > span, .date-fieldset legend, .gender-row > span { font-size: 13px; letter-spacing: 0; }
   .field em { font-size: 11px; }
