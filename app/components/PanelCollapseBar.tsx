@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 export function isDesktopViewport() {
   if (typeof window === "undefined") return false;
-  return window.matchMedia("(min-width: 821px)").matches;
+  return window.matchMedia("(min-width: 901px)").matches;
 }
 
 export type SwitcherSavedItem = {

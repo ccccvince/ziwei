@@ -34,7 +34,7 @@ export function extractClientTextDelta(value: unknown) {
 
 export function scrollChatToBottom(endEl: HTMLElement | null, isStreaming: boolean, hasMessages = true) {
   if (!endEl || (!hasMessages && !isStreaming)) return;
-  if (typeof window !== "undefined" && window.matchMedia("(min-width: 821px)").matches) {
+  if (typeof window !== "undefined" && window.matchMedia("(min-width: 901px)").matches) {
     const container = endEl.closest(".chat-messages") as HTMLElement | null;
     if (container) {
       container.scrollTop = container.scrollHeight;

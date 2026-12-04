@@ -13,7 +13,7 @@ export default function MobileAppTabBar() {
     ? "cases"
     : pathname.startsWith("/academy")
     ? "academy"
-    : pathname.startsWith("/profile")
+    : pathname.startsWith("/profile") || pathname.startsWith("/vip")
       ? "profile"
       : "home";
 

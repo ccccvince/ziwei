@@ -1,9 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import ThemeToggle from "../components/ThemeToggle";
-import AccountPanel from "../components/AccountPanel";
+import SubpageHeader from "../components/SubpageHeader";
 import MobileAppTabBar from "../components/MobileAppTabBar";
 import { AlipayPaymentModal } from "../components/AlipayPaymentModal";
 import { VipCardRedeemModal } from "../components/VipCardRedeemModal";
@@ -324,18 +322,7 @@ export default function VipPage() {
 
   return (
     <main className="app-shell zw-vip-shell">
-      <header className="zw-vip-header">
-        <div className="zw-vip-header-left">
-          <Link href="/" className="zw-vip-brand-logo" aria-label="返回首页">
-            <span className="seal small">知</span>
-          </Link>
-          <span className="zw-vip-page-title">知微 · 会员中心</span>
-        </div>
-        <div className="zw-vip-header-right">
-          <ThemeToggle />
-          <AccountPanel />
-        </div>
-      </header>
+      <SubpageHeader title="知微 · 会员中心" activeKey="vip" />
 
       <div className="zw-vip-main">
         {/* 1. Hero 身份与双配额卡 */}

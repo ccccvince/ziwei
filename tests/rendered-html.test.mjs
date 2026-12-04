@@ -41,6 +41,9 @@ test("server-renders the ZhiWei product shell", async () => {
   assert.match(html, /class="header-synastry-button"/);
   assert.match(html, />合盘<\/button>/);
   assert.match(html, /aria-controls="synastry"/);
+  assert.match(html, /href="\/cases"[^>]*>档案<\/a>/);
+  assert.match(html, /href="\/academy"[^>]*>学堂<\/a>/);
+  assert.match(html, /href="\/vip"[^>]*>会员<\/a>/);
   assert.doesNotMatch(html, /先把出生信息填好|一起看看两张盘|先看盘上依据|一起聊聊这张盘/);
   assert.doesNotMatch(html, /管理后台/);
   assert.doesNotMatch(html, /倪派知识库 NH-|格局库 ziwei-doushu|评测参考 MingLi-Bench/);
@@ -129,6 +132,7 @@ test("server-renders the VIP member center page (/vip)", async () => {
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.match(html, /知微 · 会员中心/);
+  assert.match(html, /unified-sub-header/);
   assert.match(html, /开通会员/);
   assert.match(html, /每日 100 次/);
   assert.match(html, /卡密兑换/);

@@ -669,9 +669,7 @@ export default function ZhouyiPage() {
     <main className="app-shell zhouyi-shell">
       <header className="site-header">
         <Link className="brand" href="/" aria-label="知微首页"><span className="seal">知</span><span><strong>知微</strong></span></Link>
-        <nav aria-label="周易页面导航"><a href="#zhouyi-cast">起卦</a><a href="#zhouyi-result">卦象</a><a href="#zhouyi-chat">解卦</a></nav>
-        <div className="header-actions"><div className="header-product-nav" aria-label="命理工具"><Link className="header-mode-link" href="/">紫微</Link><Link className="header-mode-link" href="/bazi">八字</Link><Link className="header-mode-link active" href="/zhouyi" aria-current="page">周易</Link><Link className="header-synastry-button" href="/?synastry=1#synastry">合盘</Link></div><div className="header-tools"><ThemeToggle /><AnnouncementPanel /><FeedbackPanel /><AccountPanel /></div></div>
-        <VipFeatureStrip />
+        <div className="header-actions"><div className="header-product-nav" aria-label="命理工具与全站导航"><Link className="header-mode-link" href="/">紫微</Link><Link className="header-mode-link" href="/bazi">八字</Link><Link className="header-mode-link active" href="/zhouyi" aria-current="page">周易</Link><Link className="header-synastry-button" href="/?synastry=1#synastry">合盘</Link><i className="header-nav-divider" aria-hidden="true" /><Link className="header-mode-link header-desktop-nav-link" href="/cases">档案</Link><Link className="header-mode-link header-desktop-nav-link" href="/academy">学堂</Link><Link className="header-mode-link header-desktop-nav-link" href="/vip">会员</Link></div><VipFeatureStrip /><div className="header-tools"><ThemeToggle /><AnnouncementPanel /><FeedbackPanel /><AccountPanel /></div></div>
        </header>
 
        <nav className="mobile-section-nav" aria-label="本页快捷导航">
@@ -836,8 +834,8 @@ export default function ZhouyiPage() {
             </div>
             <div className="zhouyi-rule"><span>本次取用</span><p>{result.readingRule}</p></div>
             <div className={`zhouyi-image-grid ${result.changed ? "two" : ""}`}>
-              <article><div className="zhouyi-image-head"><span>本卦图</span><strong>{result.primary.fullName}</strong></div><Image src={result.primary.image} alt={`${result.primary.fullName}卦图`} width={760} height={520} sizes="(max-width: 820px) 100vw, 55vw" unoptimized priority /><p>{result.primary.lesson || result.primary.scene}</p></article>
-              {result.changed && <article><div className="zhouyi-image-head"><span>变卦图</span><strong>{result.changed.fullName}</strong></div><Image src={result.changed.image} alt={`${result.changed.fullName}卦图`} width={760} height={520} sizes="(max-width: 820px) 100vw, 38vw" unoptimized /><p>{result.changed.lesson || result.changed.scene}</p></article>}
+              <article><div className="zhouyi-image-head"><span>本卦图</span><strong>{result.primary.fullName}</strong></div><Image src={result.primary.image} alt={`${result.primary.fullName}卦图`} width={760} height={520} sizes="(max-width: 900px) 100vw, 55vw" unoptimized priority /><p>{result.primary.lesson || result.primary.scene}</p></article>
+              {result.changed && <article><div className="zhouyi-image-head"><span>变卦图</span><strong>{result.changed.fullName}</strong></div><Image src={result.changed.image} alt={`${result.changed.fullName}卦图`} width={760} height={520} sizes="(max-width: 900px) 100vw, 38vw" unoptimized /><p>{result.changed.lesson || result.changed.scene}</p></article>}
             </div>
             <div className="zhouyi-reference-grid">
               <article><span>经典卦辞</span><h3>{result.primary.judgment}</h3><div>{result.movingLines.map((position) => <p key={position}><b>第{position}爻</b>{result.primary.lineTexts[position - 1]}</p>)}{result.movingLines.length === 6 && result.primary.specialLine && <p><b>用爻</b>{result.primary.specialLine}</p>}</div></article>
@@ -1018,7 +1016,7 @@ export default function ZhouyiPage() {
         </div>
       </section>
 
-      <footer><div className="footer-brand"><span className="seal small">微</span><div><strong>知微</strong><small>周易起卦</small></div></div><p>卦图与课程笔记均来自用户提供的附件。经典卦爻辞、卦图解释与课程笔记会分层呈现，起卦结果不构成事实判断或专业建议。<strong className="footer-privacy">隐私说明：排盘计算在本地完成，不会自动上传您的生辰信息。</strong></p></footer>
+      <footer><div className="footer-brand"><span className="seal small">知</span><div><strong>知微</strong><small>周易起卦</small></div></div><p>卦图与课程笔记均来自用户提供的附件。经典卦爻辞、卦图解释与课程笔记会分层呈现，起卦结果不构成事实判断或专业建议。<strong className="footer-privacy">隐私说明：排盘计算在本地完成，不会自动上传您的生辰信息。</strong></p></footer>
 
       <MobileAiFloatButton targetId="zhouyi-chat" ariaLabel="智能解卦问答" title="向 AI 咨询当前卦象" />
       <MobileAppTabBar />

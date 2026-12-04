@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import MobileAppTabBar from "../components/MobileAppTabBar";
-import ThemeToggle from "../components/ThemeToggle";
+import SubpageHeader from "../components/SubpageHeader";
 
 type SavedChart = {
   id: string;
@@ -90,7 +90,7 @@ export default function CasesPage() {
 
   return (
     <main className="app-shell archive-shell">
-      <header className="app-page-header"><Link href="/" className="app-header-brand"><span className="seal small" aria-hidden="true">微</span><span>知微</span></Link><h1>档案</h1><ThemeToggle /></header>
+      <SubpageHeader title="档案" activeKey="cases" useHeading />
       <div className="archive-container">
         <div className="archive-heading"><div><h2>我的命盘</h2><p>已保存 {charts.length} 份 · 紫微、八字与周易统一管理</p></div><Link href="/?new=1#top" className="app-primary-link">＋ 新建</Link></div>
         <label className="archive-search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg><input aria-label="搜索命盘" placeholder="搜索姓名、出生地或所问事项" value={query} onChange={(event) => setQuery(event.target.value)} /></label>

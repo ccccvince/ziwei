@@ -1451,23 +1451,20 @@ export default function Home() {
           <span className="seal">知</span>
           <span><strong>知微</strong></span>
         </a>
-        <nav aria-label="页面导航">
-          <a href="#chart">命盘</a>
-          <a href="#saved" onClick={() => setPanelCollapsed(false)}>我的命盘</a>
-          <a href="#chat">问盘</a>
-          <a href="#evidence">依据</a>
-          <a href="#about">说明</a>
-        </nav>
         <div className="header-actions">
-          <div className="header-product-nav" aria-label="命理工具">
+          <div className="header-product-nav" aria-label="命理工具与全站导航">
             <a className="header-mode-link active" href="#top" aria-current="page">紫微</a>
             <Link className="header-mode-link" href="/bazi">八字</Link>
             <Link className="header-mode-link" href="/zhouyi">周易</Link>
             <button type="button" className={`header-synastry-button${showSynastry ? " active" : ""}`} onClick={() => { if (!isVip) { setVipSynastryModalOpen(true); return; } setShowSynastry((current) => !current); }} aria-expanded={showSynastry} aria-controls="synastry" title="双人紫微合盘（VIP 专享）">合盘</button>
+            <i className="header-nav-divider" aria-hidden="true" />
+            <Link className="header-mode-link header-desktop-nav-link" href="/cases">档案</Link>
+            <Link className="header-mode-link header-desktop-nav-link" href="/academy">学堂</Link>
+            <Link className="header-mode-link header-desktop-nav-link" href="/vip">会员</Link>
           </div>
+          <VipFeatureStrip />
           <div className="header-tools"><ThemeToggle /><button type="button" className="landing-trigger" onClick={() => setLandingOpen(true)} aria-label="了解知微" title="了解知微"><span aria-hidden="true">卷</span></button><AnnouncementPanel /><FeedbackPanel /><AccountPanel /></div>
         </div>
-        <VipFeatureStrip />
       </header>
 
       <nav className="mobile-section-nav" aria-label="本页快捷导航">

@@ -2,10 +2,10 @@
 :root { --app-surface: #fffdfa; --app-background: #f6f5f0; --app-divider: rgba(36,74,68,.09); --app-accent-soft: #eaf0ec; }
 [data-theme="dark"] { --app-surface: #1b2521; --app-background: #121917; --app-divider: rgba(229,226,214,.1); --app-accent-soft: #263b33; }
 .archive-shell, .profile-shell { background: var(--app-background); }
-.app-page-header { position: sticky; top: 0; z-index: 100; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 64px; padding: 10px 24px; border-bottom: 1px solid var(--app-divider); background: var(--app-surface); }
+.app-page-header { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding: 10px 24px; border-bottom: 1px solid var(--app-divider); background: var(--app-surface); }
 .app-page-header h1 { margin: 0; font-size: 18px; font-weight: 600; }
 .app-page-header > :last-child { justify-self: end; }
-.app-header-brand { display: inline-flex; align-items: center; gap: 9px; color: var(--green); font-family: "Songti SC", serif; font-size: 20px; font-weight: 600; text-decoration: none; }
+.app-header-brand { display: inline-flex; align-items: center; gap: 9px; color: var(--green); font-family: var(--font-serif); font-size: 20px; font-weight: 600; text-decoration: none; }
 .app-hidden-triggers { display: none; }
 .archive-container { max-width: 860px; margin: 0 auto; padding: 28px 24px 40px; }
 .archive-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
@@ -22,7 +22,7 @@
 .archive-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .archive-card { min-width: 0; background: var(--app-surface); border: 1px solid var(--app-divider); border-radius: 18px; overflow: hidden; }
 .archive-card-main { display: flex; align-items: center; gap: 14px; min-height: 112px; padding: 18px; }
-.archive-symbol { flex: 0 0 46px; height: 52px; display: grid; place-items: center; border-radius: 13px; background: var(--app-accent-soft); color: var(--green); font-family: "Songti SC", serif; font-size: 25px; }
+.archive-symbol { flex: 0 0 46px; height: 52px; display: grid; place-items: center; border-radius: 13px; background: var(--app-accent-soft); color: var(--green); font-family: var(--font-serif); font-size: 25px; }
 .archive-symbol.bazi { color: var(--cinnabar); background: rgba(163,71,56,.07); }
 .archive-symbol.zhouyi { color: var(--gold, #aa8a54); background: rgba(170,138,84,.1); }
 .archive-card-info { min-width: 0; flex: 1; }
@@ -34,7 +34,7 @@
 .archive-card-footer button { min-height: 44px; padding: 8px 0 8px 16px; border: 0; background: transparent; color: var(--ink-soft); cursor: pointer; font-size: 12px; }
 .archive-card-footer button:hover { color: var(--cinnabar); }
 .archive-empty, .archive-loading { text-align: center; padding: 64px 16px; color: var(--ink-soft); }
-.archive-empty > span { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 20px; border-radius: 20px; background: var(--app-accent-soft); color: var(--green); font-size: 28px; font-family: "Songti SC", serif; }
+.archive-empty > span { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 20px; border-radius: 20px; background: var(--app-accent-soft); color: var(--green); font-size: 28px; font-family: var(--font-serif); }
 .archive-empty h3 { margin: 0 0 8px; font-size: 18px; color: var(--ink); }
 .archive-empty p { font-size: 14px; margin: 0 0 24px; line-height: 1.7; }
 .archive-footnote { color: var(--ink-soft); font-size: 12px; line-height: 1.8; margin: 24px 0 0; text-align: center; }
@@ -50,7 +50,7 @@
 .app-confirm-dialog .is-destructive { background: var(--cinnabar); color: #fff; }
 .app-profile-container { max-width: 640px; padding: 24px 24px 36px; }
 .app-user-card { display: flex; align-items: center; gap: 16px; width: 100%; padding: 12px 0 24px; border: 0; background: transparent; text-align: left; cursor: pointer; }
-.app-user-avatar { display: grid; place-items: center; flex: 0 0 60px; height: 60px; border-radius: 20px; background: var(--green); color: #fff; font-size: 28px; font-family: "Songti SC", serif; }
+.app-user-avatar { display: grid; place-items: center; flex: 0 0 60px; height: 60px; border-radius: 20px; background: var(--green); color: #fff; font-size: 28px; font-family: var(--font-serif); }
 .app-user-avatar.is-vip { background: linear-gradient(145deg, #2a544c, #1d3c36); box-shadow: inset 0 0 0 1.5px rgba(215, 185, 127, 0.55); color: #f7efe0; }
 .app-user-details { flex: 1; min-width: 0; }
 .app-user-details strong { display: flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 22px; font-weight: 600; }
@@ -66,9 +66,9 @@
 .profile-vip-main { padding: 18px 18px 15px; cursor: pointer; }
 .profile-vip-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .profile-vip-title-row { display: flex; align-items: center; gap: 11px; min-width: 0; }
-.profile-vip-seal { flex: 0 0 36px; height: 36px; display: grid; place-items: center; border-radius: 4px 10px 4px 10px; background: rgba(215, 185, 127, 0.16); border: 1px solid rgba(215, 185, 127, 0.42); color: #ebd39f; font-family: "STKaiti", "Songti SC", serif; font-size: 18px; }
+.profile-vip-seal { flex: 0 0 36px; height: 36px; display: grid; place-items: center; border-radius: 4px 10px 4px 10px; background: rgba(215, 185, 127, 0.16); border: 1px solid rgba(215, 185, 127, 0.42); color: #ebd39f; font-family: var(--font-kai); font-size: 18px; }
 .profile-vip-card.is-vip .profile-vip-seal { background: #a34738; border-color: rgba(255, 249, 237, 0.32); color: #fff9ed; }
-.profile-vip-title-row strong { display: block; font-family: "Songti SC", "STSong", serif; font-size: 17px; font-weight: 600; letter-spacing: 0.04em; color: #fbf7ee; }
+.profile-vip-title-row strong { display: block; font-family: var(--font-serif); font-size: 17px; font-weight: 600; letter-spacing: 0.04em; color: #fbf7ee; }
 .profile-vip-sub { display: block; margin-top: 3px; font-size: 11.5px; color: rgba(246, 241, 229, 0.72); }
 .profile-vip-action { flex-shrink: 0; font-size: 12.5px; color: #e8cf9b; font-weight: 500; }
 .profile-vip-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 15px; padding-top: 13px; border-top: 1px solid rgba(246, 241, 229, 0.12); }
@@ -83,7 +83,7 @@
 .app-profile-section h2 { font-size: 13px; font-weight: 500; margin: 0 0 10px 3px; color: var(--ink-soft); }
 .app-tool-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 18px 8px; border: 1px solid var(--app-divider); border-radius: 16px; background: var(--app-surface); }
 .app-tool-grid a { display: grid; justify-items: center; gap: 10px; padding: 6px 0; }
-.app-tool-grid span { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; background: var(--app-accent-soft); color: var(--green); font-size: 22px; font-family: "Songti SC", serif; }
+.app-tool-grid span { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; background: var(--app-accent-soft); color: var(--green); font-size: 22px; font-family: var(--font-serif); }
 .app-tool-grid strong { font-size: 12px; font-weight: 500; }
 .app-settings-list { border: 1px solid var(--app-divider); background: var(--app-surface); border-radius: 16px; padding: 0 18px; }
 .app-settings-list > * { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; width: 100%; border: 0; background: transparent; font-size: 14px; text-align: left; }

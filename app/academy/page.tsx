@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import MobileAppTabBar from "../components/MobileAppTabBar";
-import ThemeToggle from "../components/ThemeToggle";
-import AccountPanel from "../components/AccountPanel";
+import SubpageHeader from "../components/SubpageHeader";
 
 type Article = {
   id: string;
@@ -76,19 +75,7 @@ export default function AcademyPage() {
 
   return (
     <main className="app-shell academy-shell">
-      {/* Header */}
-      <header className="academy-header">
-        <div className="academy-header-left">
-          <Link href="/" className="cases-brand-logo" aria-label="知微首页">
-            <span className="seal small">微</span>
-          </Link>
-          <span className="academy-title">知微学堂</span>
-        </div>
-        <div className="academy-header-right">
-          <ThemeToggle />
-          <AccountPanel />
-        </div>
-      </header>
+      <SubpageHeader title="知微学堂" activeKey="academy" />
 
       {/* Category Pills */}
       <div className="academy-nav-strip">

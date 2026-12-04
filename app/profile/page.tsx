@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import MobileAppTabBar from "../components/MobileAppTabBar";
-import ThemeToggle from "../components/ThemeToggle";
-import AccountPanel from "../components/AccountPanel";
+import SubpageHeader from "../components/SubpageHeader";
 import FeedbackPanel from "../components/FeedbackPanel";
 import VipMark from "../components/VipMark";
 import AppUpdateModal, { type VersionInfo } from "../components/AppUpdateModal";
@@ -119,11 +118,7 @@ export default function ProfilePage() {
 
   return (
     <main className="app-shell profile-shell">
-      <header className="app-page-header">
-        <Link href="/" className="app-header-brand"><span className="seal small" aria-hidden="true">微</span><span>知微</span></Link>
-        <h1>我的</h1>
-        <ThemeToggle />
-      </header>
+      <SubpageHeader title="我的" activeKey="profile" useHeading />
 
       <div className="profile-container app-profile-container">
         <button
@@ -272,7 +267,6 @@ export default function ProfilePage() {
         {notice && <p className="app-inline-notice" role="status">{notice}</p>}
         <p className="app-profile-footer">知微 · 紫微 / 八字 / 周易</p>
       </div>
-      <AccountPanel hideTrigger />
       <AppUpdateModal open={updateOpen} versionInfo={versionInfo} onClose={() => setUpdateOpen(false)} />
       <MobileAppTabBar />
     </main>
