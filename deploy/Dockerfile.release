@@ -1,0 +1,9 @@
+ARG BASE_IMAGE=ziwei:latest
+FROM ${BASE_IMAGE}
+
+WORKDIR /app
+# Older images included a native splash page at the website root. COPY does not
+# remove inherited files, so remove those two obsolete generated entry points.
+RUN rm -f /app/public/index.html /app/dist/client/index.html
+COPY dist ./dist
+COPY public ./public

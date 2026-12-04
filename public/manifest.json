@@ -1,0 +1,23 @@
+{
+  "name": "知微｜紫微斗数、八字与周易起卦",
+  "short_name": "知微",
+  "description": "查看紫微斗数与四柱八字命盘，或使用三枚铜钱完成周易起卦，并继续询问盘面与卦象。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f2efe6",
+  "theme_color": "#244a44",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

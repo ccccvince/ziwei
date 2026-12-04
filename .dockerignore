@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+!.env.example
+.next
+.wrangler
+dist
+node_modules
+outputs
+work
+npm-debug.log*
+android
+deploy
+releases

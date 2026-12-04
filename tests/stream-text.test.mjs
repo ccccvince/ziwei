@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createTextPacer, extractClientTextDelta, scrollChatToBottom } from "../lib/client/stream-text.ts";
+
+test("reads normalized and legacy AI stream events", () => {
+  assert.equal(extractClientTextDelta({ type: "text_delta", delta: "知微" }), "知微");
+  assert.equal(extractClientTextDelta({ type: "content_block_delta", delta: { text: "旧格式" } }), "旧格式");
+  assert.equal(extractClientTextDelta({ choices: [{ delta: { content: "兼容格式" } }] }), "兼容格式");
+});
+
+test("reveals streamed AI text over multiple small updates", async () => {
+  const updates = [];
+  const pacer = createTextPacer((text) => updates.push(text), {
+    intervalMs: 1,
+    normalStep: 1,
+    mediumStep: 1,
+    catchUpStep: 1,
+  });
+
+  pacer.push("知微回答");
+  const completed = await pacer.finish();
+
+  assert.equal(completed, "知微回答");
+  assert.deepEqual(updates, ["知", "知微", "知微回", "知微回答"]);
+});
+
+test("scrollChatToBottom scrolls chat container on desktop and streams smoothly on mobile", () => {
+  const calls = [];
+  const container = { scrollHeight: 480, scrollTop: 0 };
+  const el = {
+    closest: (selector) => (selector === ".chat-messages" ? container : null),
+    scrollIntoView: (opts) => calls.push(opts),
+  };
+
+  // No messages and not streaming -> no-op
+  scrollChatToBottom(el, false, false);
+  assert.equal(calls.length, 0);
+  assert.equal(container.scrollTop, 0);
+
+  // Mobile with messages but not streaming -> does not jump viewport
+  const prevWindow = globalThis.window;
+  globalThis.window = { matchMedia: () => ({ matches: false }) };
+  try {
+    scrollChatToBottom(el, false, true);
+    assert.equal(calls.length, 0);
+
+    // Mobile while streaming -> scrollIntoView called
+    scrollChatToBottom(el, true, false);
+    assert.equal(calls.length, 1);
+    assert.deepEqual(calls[0], { behavior: "smooth", block: "nearest" });
+
+    // Desktop (>= 821px) -> scrolls internal .chat-messages container directly
+    globalThis.window = { matchMedia: () => ({ matches: true }) };
+    scrollChatToBottom(el, false, true);
+    assert.equal(container.scrollTop, 480);
+    assert.equal(calls.length, 1);
+  } finally {
+    globalThis.window = prevWindow;
+  }
+
+  scrollChatToBottom(null, true, true);
+  assert.equal(calls.length, 1);
+});

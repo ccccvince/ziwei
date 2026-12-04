@@ -1,0 +1,195 @@
+/* Shared surfaces for the app's archive, account and reading pages. */
+:root { --app-surface: #fffdfa; --app-background: #f6f5f0; --app-divider: rgba(36,74,68,.09); --app-accent-soft: #eaf0ec; }
+[data-theme="dark"] { --app-surface: #1b2521; --app-background: #121917; --app-divider: rgba(229,226,214,.1); --app-accent-soft: #263b33; }
+.archive-shell, .profile-shell { background: var(--app-background); }
+.app-page-header { position: sticky; top: 0; z-index: 100; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 64px; padding: 10px 24px; border-bottom: 1px solid var(--app-divider); background: var(--app-surface); }
+.app-page-header h1 { margin: 0; font-size: 18px; font-weight: 600; }
+.app-page-header > :last-child { justify-self: end; }
+.app-header-brand { display: inline-flex; align-items: center; gap: 9px; color: var(--green); font-family: "Songti SC", serif; font-size: 20px; font-weight: 600; text-decoration: none; }
+.app-hidden-triggers { display: none; }
+.archive-container { max-width: 860px; margin: 0 auto; padding: 28px 24px 40px; }
+.archive-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.archive-heading h2 { margin: 0 0 6px; font-size: 23px; font-weight: 600; }
+.archive-heading p { margin: 0; font-size: 12px; color: var(--ink-soft); }
+.app-primary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 10px 17px; border-radius: 12px; background: var(--green); color: #fff; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.archive-search { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 15px; background: var(--app-surface); border: 1px solid var(--app-divider); border-radius: 14px; color: var(--ink-soft); }
+.archive-search input { width: 100%; min-width: 0; padding: 12px 0; border: 0; background: transparent; color: var(--ink); font-size: 16px; outline: 0; }
+.archive-search:focus-within { border-color: var(--green); }
+.archive-filter { display: flex; align-items: center; gap: 8px; margin: 18px 0; }
+.archive-filter button { min-height: 40px; padding: 8px 20px; background: transparent; border: 0; border-radius: 10px; color: var(--ink-soft); cursor: pointer; font-size: 14px; }
+.archive-filter button.active { background: var(--app-accent-soft); color: var(--green); font-weight: 600; }
+.archive-filter .archive-refresh { margin-left: auto; padding-right: 0; }
+.archive-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.archive-card { min-width: 0; background: var(--app-surface); border: 1px solid var(--app-divider); border-radius: 18px; overflow: hidden; }
+.archive-card-main { display: flex; align-items: center; gap: 14px; min-height: 112px; padding: 18px; }
+.archive-symbol { flex: 0 0 46px; height: 52px; display: grid; place-items: center; border-radius: 13px; background: var(--app-accent-soft); color: var(--green); font-family: "Songti SC", serif; font-size: 25px; }
+.archive-symbol.bazi { color: var(--cinnabar); background: rgba(163,71,56,.07); }
+.archive-symbol.zhouyi { color: var(--gold, #aa8a54); background: rgba(170,138,84,.1); }
+.archive-card-info { min-width: 0; flex: 1; }
+.archive-card-info h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0 0 7px; font-size: 17px; font-weight: 600; }
+.archive-card-info p { margin: 0 0 5px; color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
+.archive-card-info > span { color: var(--ink-soft); font-size: 11px; }
+.archive-chevron { color: var(--ink-soft); font-size: 25px; line-height: 1; font-weight: 400; }
+.archive-card-footer { display: flex; justify-content: space-between; align-items: center; padding: 0 18px; min-height: 44px; border-top: 1px solid var(--app-divider); font-size: 11px; color: var(--ink-soft); }
+.archive-card-footer button { min-height: 44px; padding: 8px 0 8px 16px; border: 0; background: transparent; color: var(--ink-soft); cursor: pointer; font-size: 12px; }
+.archive-card-footer button:hover { color: var(--cinnabar); }
+.archive-empty, .archive-loading { text-align: center; padding: 64px 16px; color: var(--ink-soft); }
+.archive-empty > span { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 20px; border-radius: 20px; background: var(--app-accent-soft); color: var(--green); font-size: 28px; font-family: "Songti SC", serif; }
+.archive-empty h3 { margin: 0 0 8px; font-size: 18px; color: var(--ink); }
+.archive-empty p { font-size: 14px; margin: 0 0 24px; line-height: 1.7; }
+.archive-footnote { color: var(--ink-soft); font-size: 12px; line-height: 1.8; margin: 24px 0 0; text-align: center; }
+.archive-footnote a { display: block; color: var(--green); padding: 8px; }
+.app-inline-notice { padding: 12px 16px; border-radius: 12px; background: var(--app-accent-soft); color: var(--green); font-size: 13px; line-height: 1.7; }
+.app-inline-notice button { background: transparent; border: 0; text-decoration: underline; cursor: pointer; margin-left: 12px; }
+.app-confirm-backdrop { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: 24px; background: rgba(15,27,24,.4); backdrop-filter: blur(4px); }
+.app-confirm-dialog { width: min(100%, 350px); padding: 24px; border-radius: 22px; background: var(--app-surface); box-shadow: 0 18px 60px rgba(15,27,24,.2); }
+.app-confirm-dialog h2 { margin: 0; font-size: 19px; }
+.app-confirm-dialog p { font-size: 14px; color: var(--ink-soft); line-height: 1.7; overflow-wrap: anywhere; }
+.app-confirm-dialog > div { display: flex; gap: 10px; margin-top: 22px; }
+.app-confirm-dialog button { flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: var(--app-accent-soft); cursor: pointer; }
+.app-confirm-dialog .is-destructive { background: var(--cinnabar); color: #fff; }
+.app-profile-container { max-width: 640px; padding: 24px 24px 36px; }
+.app-user-card { display: flex; align-items: center; gap: 16px; width: 100%; padding: 12px 0 24px; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.app-user-avatar { display: grid; place-items: center; flex: 0 0 60px; height: 60px; border-radius: 20px; background: var(--green); color: #fff; font-size: 28px; font-family: "Songti SC", serif; }
+.app-user-avatar.is-vip { background: linear-gradient(145deg, #2a544c, #1d3c36); box-shadow: inset 0 0 0 1.5px rgba(215, 185, 127, 0.55); color: #f7efe0; }
+.app-user-details { flex: 1; min-width: 0; }
+.app-user-details strong { display: flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 22px; font-weight: 600; }
+.app-user-details small { display: block; margin-top: 7px; color: var(--ink-soft); font-size: 12px; line-height: 1.6; }
+.app-membership-badge { display: inline-block; margin-top: 8px; color: var(--gold); font-size: 11px; }
+.app-saved-shortcut { display: flex; align-items: center; justify-content: space-between; padding: 18px; margin-bottom: 14px; border-radius: 16px; background: var(--app-surface); border: 1px solid var(--app-divider); }
+.app-saved-shortcut strong { display: block; font-size: 16px; font-weight: 600; }
+.app-saved-shortcut small { display: block; font-size: 12px; color: var(--ink-soft); margin-top: 5px; }
+.app-shortcut-count { color: var(--green); font-size: 22px; }
+.app-shortcut-count i { margin-left: 14px; color: var(--ink-soft); font-size: 22px; font-style: normal; }
+.profile-vip-card { margin-bottom: 14px; border-radius: 16px; overflow: hidden; background: linear-gradient(145deg, #224640 0%, #193530 100%); border: 1px solid rgba(170, 138, 84, 0.34); color: #f6f1e5; box-shadow: 0 10px 26px rgba(18, 35, 31, 0.12); }
+.profile-vip-card.is-vip { border-color: rgba(215, 185, 127, 0.55); box-shadow: 0 12px 30px rgba(18, 35, 31, 0.16), inset 0 1px 0 rgba(255, 248, 232, 0.14); }
+.profile-vip-main { padding: 18px 18px 15px; cursor: pointer; }
+.profile-vip-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.profile-vip-title-row { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.profile-vip-seal { flex: 0 0 36px; height: 36px; display: grid; place-items: center; border-radius: 4px 10px 4px 10px; background: rgba(215, 185, 127, 0.16); border: 1px solid rgba(215, 185, 127, 0.42); color: #ebd39f; font-family: "STKaiti", "Songti SC", serif; font-size: 18px; }
+.profile-vip-card.is-vip .profile-vip-seal { background: #a34738; border-color: rgba(255, 249, 237, 0.32); color: #fff9ed; }
+.profile-vip-title-row strong { display: block; font-family: "Songti SC", "STSong", serif; font-size: 17px; font-weight: 600; letter-spacing: 0.04em; color: #fbf7ee; }
+.profile-vip-sub { display: block; margin-top: 3px; font-size: 11.5px; color: rgba(246, 241, 229, 0.72); }
+.profile-vip-action { flex-shrink: 0; font-size: 12.5px; color: #e8cf9b; font-weight: 500; }
+.profile-vip-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 15px; padding-top: 13px; border-top: 1px solid rgba(246, 241, 229, 0.12); }
+.profile-vip-stats > div span { display: block; font-size: 11px; color: rgba(246, 241, 229, 0.65); }
+.profile-vip-stats > div strong { display: block; margin-top: 3px; font-size: 14px; font-weight: 600; color: #fbf7ee; }
+.profile-vip-desc { margin: 12px 0 0; padding-top: 11px; border-top: 1px solid rgba(246, 241, 229, 0.12); font-size: 12px; line-height: 1.65; color: rgba(246, 241, 229, 0.78); }
+.profile-vip-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 18px; background: rgba(0, 0, 0, 0.16); border-top: 1px solid rgba(246, 241, 229, 0.09); font-size: 11.5px; color: rgba(246, 241, 229, 0.68); }
+.profile-vip-foot button { border: 0; background: transparent; padding: 2px 0; color: #e8cf9b; font-size: 12px; font-weight: 500; cursor: pointer; }
+.profile-vip-foot button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.app-invite-card code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 600; color: var(--green); }
+.app-profile-section { margin-top: 24px; }
+.app-profile-section h2 { font-size: 13px; font-weight: 500; margin: 0 0 10px 3px; color: var(--ink-soft); }
+.app-tool-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 18px 8px; border: 1px solid var(--app-divider); border-radius: 16px; background: var(--app-surface); }
+.app-tool-grid a { display: grid; justify-items: center; gap: 10px; padding: 6px 0; }
+.app-tool-grid span { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; background: var(--app-accent-soft); color: var(--green); font-size: 22px; font-family: "Songti SC", serif; }
+.app-tool-grid strong { font-size: 12px; font-weight: 500; }
+.app-settings-list { border: 1px solid var(--app-divider); background: var(--app-surface); border-radius: 16px; padding: 0 18px; }
+.app-settings-list > * { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; width: 100%; border: 0; background: transparent; font-size: 14px; text-align: left; }
+.app-settings-list > * + * { border-top: 1px solid var(--app-divider); }
+.app-settings-list > button { padding: 0; cursor: pointer; }
+.app-settings-list small { font-size: 12px; color: var(--ink-soft); }
+.app-settings-list i { font-style: normal; color: var(--ink-soft); font-size: 22px; }
+.app-feedback-row .feedback-trigger, .app-settings-list .theme-toggle { width: 38px; height: 38px; border: 0; border-radius: 10px; background: var(--app-accent-soft); }
+.app-invite-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; padding: 16px 18px; border-radius: 16px; background: var(--app-accent-soft); }
+.app-invite-card strong { font-size: 14px; }
+.app-invite-card p { margin: 6px 0 0; font-size: 12px; color: var(--ink-soft); }
+.app-invite-card button { min-height: 42px; background: var(--app-surface); border: 1px solid var(--app-divider); border-radius: 10px; padding: 8px 12px; font-size: 12px; cursor: pointer; }
+.app-profile-footer { margin: 32px 0 0; text-align: center; color: var(--ink-soft); font-size: 11px; }
+
+@media (max-width: 900px) {
+  body { background: var(--app-background); padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .site-header .account-shell, .academy-header .account-shell { display: none; }
+  .site-header .feedback-shell, .site-header .landing-trigger, .site-header .vip-strip { display: none; }
+  .site-header { min-height: 108px; padding: max(10px, env(safe-area-inset-top)) 16px 10px; gap: 6px 12px; border-bottom: 1px solid var(--app-divider); background: var(--app-surface); }
+  .brand strong { font-size: 22px; }
+  .site-header .header-product-nav { border-radius: 12px; background: var(--app-background); gap: 4px; padding: 3px; }
+  .site-header .header-product-nav .header-mode-link, .site-header .header-product-nav .header-synastry-button { height: 36px; border: 0; border-radius: 9px; font-size: 14px; letter-spacing: 0; background: transparent; }
+  .site-header .header-product-nav .active { background: var(--green); color: #fff; }
+  .site-header .header-tools { gap: 8px; }
+  .site-header .theme-toggle, .site-header .announcement-trigger { width: 36px; height: 36px; border-radius: 10px; border-color: var(--app-divider); }
+  .mobile-section-nav { padding: 8px 24px 8px 16px; gap: 8px; background: var(--app-surface); border-bottom-color: var(--app-divider); mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%); }
+  .mobile-section-nav a { font-size: 12px; min-height: 40px; display: inline-flex; align-items: center; padding: 8px 12px; letter-spacing: 0; }
+  .mobile-app-tabbar { min-height: calc(64px + env(safe-area-inset-bottom, 0px)); padding: 6px 10px max(6px, env(safe-area-inset-bottom, 0px)); background: var(--app-surface); border-color: var(--app-divider); box-shadow: 0 -3px 18px rgba(15,27,24,.025); }
+  [data-theme="dark"] .mobile-app-tabbar { background: var(--app-surface); }
+  .app-tab-item { max-width: 180px; min-height: 50px; padding: 4px 0; gap: 5px; color: var(--ink-soft); }
+  .app-tab-item .tab-icon { width: 52px; height: 27px; border-radius: 12px; }
+  .app-tab-item .tab-label { font-family: inherit; font-size: 11px; letter-spacing: 0; }
+  .app-tab-item.active, [data-theme="dark"] .app-tab-item.active { color: var(--green); }
+  .app-tab-item.active .tab-icon { background: var(--app-accent-soft); transform: none; }
+  .app-tab-item.active .tab-label { font-weight: 600; }
+  .app-tab-item .tab-dot { display: none; }
+  .float-seal-inner { width: 44px; height: 44px; border-radius: 14px; background: var(--green); box-shadow: 0 3px 12px rgba(15,27,24,.18); }
+  [data-theme="dark"] .float-seal-inner { background: var(--green); box-shadow: 0 3px 12px rgba(0,0,0,.2); }
+  .float-pulse-ring { display: none; }
+  .app-page-header { min-height: 58px; padding: max(10px, env(safe-area-inset-top)) 18px 10px; }
+  .archive-container, .app-profile-container { padding: 24px 18px 32px; }
+  .archive-filter { overflow-x: auto; flex-wrap: nowrap; padding-right: 18px; scrollbar-width: none; mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%); }
+  .archive-filter::-webkit-scrollbar { display: none; }
+  .archive-filter button { flex: 0 0 auto; min-height: 42px; white-space: nowrap; }
+  .archive-list { grid-template-columns: 1fr; }
+  .birth-panel { padding: 24px 18px; background: var(--app-surface); border-color: var(--app-divider); }
+  .birth-panel h1 { margin: 0 0 20px; font-family: inherit; font-size: 24px; font-weight: 600; letter-spacing: 0; }
+  .birth-panel form { max-width: none; gap: 16px; }
+  .field > span, .date-fieldset legend, .gender-row > span { font-size: 13px; letter-spacing: 0; }
+  .field em { font-size: 11px; }
+  .birth-panel input:not([type="checkbox"]), .birth-panel select { border: 1px solid var(--app-divider); border-radius: 10px; min-height: 46px; background: var(--app-background); padding-left: 12px; }
+  .birth-panel .segmented, .birth-panel .gender-control { border-radius: 10px; overflow: hidden; }
+  .birth-panel .form-actions { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .birth-panel .primary-button, .birth-panel .save-button { min-height: 48px; border-radius: 12px; font-size: 14px; }
+  .birth-panel .saved-library { display: none; }
+  .chart-stage { padding-left: 16px; padding-right: 16px; }
+  .chart-stage > .question-panel { margin-top: 24px; padding: 16px 0 0; border-radius: 18px; border: 0; background: transparent; box-shadow: none; }
+  .question-tabs { padding: 4px 20px 10px 4px; gap: 8px; mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%); }
+  .question-tabs > span, .question-tabs small { display: none; }
+  .question-tabs button { border-radius: 12px; min-height: 42px; }
+  .chart-stage > .question-panel .question-tabs button { background: var(--app-surface); color: var(--ink-soft); border-color: var(--app-divider); }
+  .chart-stage > .question-panel .question-tabs button.active { background: var(--app-accent-soft); color: var(--green); }
+  .chat-card { border-radius: 18px; background: var(--app-surface); box-shadow: none; border-color: var(--app-divider); }
+  .chat-head { align-items: start; flex-wrap: wrap; padding: 18px 16px; gap: 14px; }
+  .chat-head h3 { font-family: inherit; font-size: 20px; font-weight: 600; letter-spacing: 0; }
+  .chat-head-actions { flex-direction: row; align-items: center; justify-content: start; width: 100%; gap: 8px; }
+  .answer-mode-switch { margin: 0; border-radius: 10px; }
+  .answer-mode-switch button { min-height: 36px; border-radius: 8px; }
+  .ai-model-picker { min-width: 0; }
+  .ai-model-picker select { max-width: min(230px, calc(100vw - 110px)); }
+  .ai-status { font-size: 11px; }
+  .chat-messages { min-height: 220px; padding: 20px 16px; }
+  .chat-bubble.user { width: fit-content; max-width: 88%; }
+  .chat-bubble.user > div { border-radius: 16px 4px 16px 16px; padding: 10px 14px; line-height: 1.7; }
+  .chat-empty > p { font-size: 14px; }
+  .chat-composer { border-radius: 14px; box-shadow: none; }
+  .chat-history-popover { border-radius: 18px; }
+  .academy-shell { background: var(--app-background); }
+  .academy-header { min-height: 58px; padding: max(10px, env(safe-area-inset-top)) 18px 10px; background: var(--app-surface); border-color: var(--app-divider); }
+  .academy-header-left, .academy-header-right { display: flex; align-items: center; gap: 10px; }
+  .academy-title { font-size: 18px; font-weight: 600; }
+  .academy-nav-strip { padding: 12px 18px; background: var(--app-surface); border-color: var(--app-divider); scrollbar-width: none; }
+  .nav-pill { min-height: 40px; border-radius: 11px; background: var(--app-background); color: var(--ink-soft); font-weight: 500; }
+  .nav-pill.active { background: var(--green); }
+  .academy-container { padding: 20px 18px 32px; }
+  .academy-banner { padding: 18px; background: var(--app-accent-soft); margin-bottom: 18px; }
+  .banner-badge, .card-category-tag { background: var(--app-accent-soft); color: var(--green); }
+  .academy-banner h2 { font-size: 18px; line-height: 1.5; }
+  .academy-banner p { font-size: 13px; color: var(--ink-soft); }
+  .academy-card { border-radius: 16px; background: var(--app-surface); border-color: var(--app-divider); box-shadow: none; padding: 18px; }
+  .academy-card h3 { font-size: 16px; line-height: 1.6; }
+  .card-summary { color: var(--ink-soft); font-size: 14px; line-height: 1.8; }
+  .read-more-hint { color: var(--green); }
+  .academy-article-modal { border-radius: 22px; background: var(--app-surface); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-app-tabbar *, .academy-card { animation: none; transition: none; }
+}
+/* Keep the browser fallback visible for older Android shells without a downloader. */
+.update-download-notice { margin: 16px 0 0; font-size: 14px; line-height: 1.65; color: var(--text-primary); }
+.update-download-fallback { display: grid; gap: 10px; margin-top: 14px; }
+.update-download-fallback button { justify-self: start; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--text-primary); cursor: pointer; }
+.update-download-fallback a { overflow-wrap: anywhere; font-size: 12px; opacity: .7; }
+/* Avoid Safari zooming the screen when a small input receives focus. */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 900px) {
+    input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: max(16px, 1em); }
+  }
+}

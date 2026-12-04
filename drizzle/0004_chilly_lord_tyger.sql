@@ -1,0 +1,1 @@
+ALTER TABLE `ai_settings` ADD `auth_mode` text DEFAULT 'auto' NOT NULL;

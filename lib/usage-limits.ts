@@ -1,0 +1,1 @@
+export const ANONYMOUS_AI_QUESTION_LIMIT = 30;

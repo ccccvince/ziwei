@@ -1,0 +1,9 @@
+[Unit]
+Description=Back up the Zhiwei SQLite database
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/ziwei
+ExecStart=/opt/ziwei/scripts/backup-sqlite.sh
