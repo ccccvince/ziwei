@@ -6,7 +6,7 @@ import { checkAiRateLimit } from "../../../lib/server/rate-limit";
 import { categoryOf, claimAiAccess, claimDailyChatQuota, identifyVisitor, recordUsageEvent, releaseAiAccess, releaseDailyChatQuota } from "../../../lib/server/analytics";
 import { isUserVipActive } from "../../../lib/server/auth";
 import { getAiRuntimeCandidates, getAiRuntimeProfile, getDeepAiRuntimeCandidates, isAiRoutingSlot } from "../../../lib/server/ai-config";
-import { AiFailoverError, estimateAiTokens, fetchAiWithFailover, normalizeAiStream } from "../../../lib/server/ai-provider";
+import { AiFailoverError, estimateAiTokens, fetchAiWithFailover, isReasoningPriorityGateway, normalizeAiStream } from "../../../lib/server/ai-provider";
 import { createAiCacheKey, createCachedAiStream, getCachedAiResponse, storeAiResponse } from "../../../lib/server/ai-cache";
 import { ANONYMOUS_AI_QUESTION_LIMIT } from "../../../lib/usage-limits";
 
@@ -292,23 +292,17 @@ export async function POST(request: Request) {
     const systemPrompt = isZhouyi ? ZHOUYI_SYSTEM_PROMPT : isBazi ? BAZI_SYSTEM_PROMPT : ZIWEI_SYSTEM_PROMPT;
     const system = `${systemPrompt}${deepAnalysis ? DEEP_ANALYSIS_PROMPT : ""}${multiTurn ? CONVERSATION_MEMORY_PROMPT : ""}\n\n【本次检索到的知识条目】\n${knowledge}\n\n【当前命盘数据】\n${chartText}`;
     const maxTokens = deepAnalysis ? (isZhouyi || isBazi ? 2800 : 3200) : (isZhouyi || isBazi ? 1800 : 2000);
-    const firstProfileIsStepFun = (() => {
-      try {
-        return /(?:^|\.)stepfun\.(?:ai|com)$/i.test(new URL(profiles[0]?.baseUrl ?? "").hostname);
-      } catch {
-        return false;
-      }
-    })();
+    const firstProfilePriority = isReasoningPriorityGateway(profiles[0]?.baseUrl ?? "");
     const hasMultipleCandidates = profiles.length > 1;
     // Normal mode keeps a firm, per-provider budget: do not let an empty or slow primary
     // consume the whole browser wait before the backup gets a chance to answer.
     const requestRetry = deepAnalysis
-      ? { attempts: hasMultipleCandidates ? 1 : (firstProfileIsStepFun ? 2 : 1), timeoutMs: 45000, baseDelayMs: firstProfileIsStepFun ? 1500 : 350 }
+      ? { attempts: hasMultipleCandidates ? 1 : (firstProfilePriority ? 2 : 1), timeoutMs: 45000, baseDelayMs: firstProfilePriority ? 1500 : 350 }
       : {
-          attempts: hasMultipleCandidates ? 1 : (firstProfileIsStepFun ? 2 : 1),
+          attempts: hasMultipleCandidates ? 1 : (firstProfilePriority ? 2 : 1),
           timeoutMs: 45000,
-          baseDelayMs: firstProfileIsStepFun ? 1500 : 350,
-          timeoutForCandidate: (_profile: { slot: string }, index: number) => index === 0 ? (firstProfileIsStepFun ? 32000 : 18000) : 45000,
+          baseDelayMs: firstProfilePriority ? 1500 : 350,
+          timeoutForCandidate: (_profile: { slot: string }, index: number) => index === 0 ? (firstProfilePriority ? 32000 : 18000) : 45000,
         };
     let aiResult: Awaited<ReturnType<typeof fetchAiWithFailover>>;
     try {

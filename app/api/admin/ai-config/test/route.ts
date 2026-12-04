@@ -1,9 +1,19 @@
 import { isAdminRequest } from "../../../../../lib/server/admin-auth";
 import { isSameOriginRequest } from "../../../../../lib/server/request-origin";
 import { getAiRuntimeConfig, isAiProfileSlot } from "../../../../../lib/server/ai-config";
-import { buildAiRequest, extractAiTextDelta, fetchAiWithRetry, safeProviderError } from "../../../../../lib/server/ai-provider";
+import { buildAiRequest, extractAiTextDelta, fetchAiWithRetry, isReasoningPriorityGateway, safeProviderError } from "../../../../../lib/server/ai-provider";
 
 export const runtime = "edge";
+
+function lineHasAiText(line: string, protocol: "anthropic" | "openai" | "openai-responses") {
+  const payload = line.trim().replace(/^data:\s*/, "");
+  if (!payload || payload === "[DONE]" || !payload.startsWith("{")) return false;
+  try {
+    return Boolean(extractAiTextDelta(protocol, JSON.parse(payload)));
+  } catch {
+    return false;
+  }
+}
 
 async function hasStreamedText(body: ReadableStream<Uint8Array>, protocol: "anthropic" | "openai" | "openai-responses") {
   const reader = body.getReader();
@@ -17,16 +27,13 @@ async function hasStreamedText(body: ReadableStream<Uint8Array>, protocol: "anth
         const lines = buffer.split("\n");
         buffer = lines.pop() ?? "";
         for (const line of lines) {
-          const payload = line.trim().replace(/^data:\s*/, "");
-          if (!payload || payload === "[DONE]" || !payload.startsWith("{")) continue;
-          try {
-            if (extractAiTextDelta(protocol, JSON.parse(payload))) return true;
-          } catch {
-            // Keep reading until the provider sends a valid event or finishes.
-          }
+          if (lineHasAiText(line, protocol)) return true;
         }
       }
-      if (done) return false;
+      if (done) {
+        buffer += decoder.decode();
+        return lineHasAiText(buffer, protocol);
+      }
     }
   } finally {
     await reader.cancel().catch(() => undefined);
@@ -51,7 +58,8 @@ export async function POST(request: Request) {
       // visible text. Keep the probe short, but give it enough room to answer.
       { stream: true, maxTokens: 512, reasoningEffort: "low" },
     );
-    const { response: upstream, attempts } = await fetchAiWithRetry(aiRequest.url, aiRequest.init, { attempts: 1, timeoutMs: 18000 });
+    const timeoutMs = isReasoningPriorityGateway(config.baseUrl) ? 32000 : 18000;
+    const { response: upstream, attempts } = await fetchAiWithRetry(aiRequest.url, aiRequest.init, { attempts: 1, timeoutMs });
     const hasText = upstream.ok && upstream.body && await hasStreamedText(upstream.body, config.protocol);
     if (!hasText) {
       const providerDetail = upstream.ok ? "" : await safeProviderError(upstream);

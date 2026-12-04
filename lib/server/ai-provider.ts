@@ -89,8 +89,29 @@ export function resolveAiEndpoint(config: Pick<AiProviderConfig, "protocol" | "b
   return url.toString();
 }
 
-export function createAiHeaders(config: AiProviderConfig) {
+export function isStepFunHost(hostname: string) {
+  return /(?:^|\.)stepfun\.(?:ai|com)$/i.test(hostname);
+}
+
+export function isNvidiaHost(hostname: string) {
+  return /(?:^|\.)nvidia\.com$/i.test(hostname);
+}
+
+/** Check whether an upstream host routes via a slower reasoning-priority gateway (StepFun / NVIDIA NIM). */
+export function isReasoningPriorityGateway(baseUrl: string) {
+  try {
+    const hostname = new URL(baseUrl).hostname;
+    return isStepFunHost(hostname) || isNvidiaHost(hostname);
+  } catch {
+    return false;
+  }
+}
+
+export function createAiHeaders(config: AiProviderConfig, acceptStream?: boolean) {
   const headers = new Headers({ "content-type": "application/json" });
+  if (typeof acceptStream === "boolean") {
+    headers.set("accept", acceptStream ? "text/event-stream" : "application/json");
+  }
   if (config.protocol === "anthropic") headers.set("anthropic-version", "2023-06-01");
   const authMode = config.authMode === "auto" ? defaultAuthMode(config.protocol) : config.authMode;
   if (!config.apiKey || authMode === "none") return headers;
@@ -109,8 +130,10 @@ export function buildAiRequest(
   const hostname = new URL(config.baseUrl).hostname;
   const isDeepSeekAnthropic = config.protocol === "anthropic" && /(?:^|\.)deepseek\.com$/i.test(hostname);
   const isOpenAiReasoning = /(?:^|\.)openai\.com$/i.test(hostname) && /^gpt-5(?:\.|-|$)/i.test(config.model);
-  const isStepFunReasoning = /(?:^|\.)stepfun\.(?:ai|com)$/i.test(hostname) && /^step-(?:3\.7-flash|5-preview)(?:-|$)/i.test(config.model);
-  const isStepFive = /(?:^|\.)stepfun\.(?:ai|com)$/i.test(hostname) && /^step-5-preview(?:-|$)/i.test(config.model);
+  const isStepFun = isStepFunHost(hostname);
+  const isNvidiaOpenAi = isNvidiaHost(hostname) && config.protocol === "openai";
+  const isStepFunReasoning = isStepFun && /^step-(?:3\.7-flash|5-preview)(?:-|$)/i.test(config.model);
+  const isStepFive = (isStepFun || isNvidiaHost(hostname)) && /(?:^|\/)step-5-preview(?:-|$)/i.test(config.model);
   const reasoningEffort = options.reasoningEffort ?? (isStepFunReasoning ? "low" : undefined);
   const maxTokens = isStepFive
     ? Math.max(options.maxTokens, reasoningEffort === "medium" || reasoningEffort === "high" ? 8192 : 4096)
@@ -134,6 +157,7 @@ export function buildAiRequest(
       : {
         ...common,
         max_tokens: maxTokens,
+        ...(isNvidiaOpenAi ? { temperature: 0.5, top_p: 1, frequency_penalty: 0, presence_penalty: 0 } : {}),
         ...(reasoningEffort && (isOpenAiReasoning || isStepFunReasoning) ? { reasoning_effort: reasoningEffort } : {}),
         messages: [{ role: "system", content: system }, ...messages],
       };
@@ -142,7 +166,7 @@ export function buildAiRequest(
     url: resolveAiEndpoint(config),
     init: {
       method: "POST",
-      headers: createAiHeaders(config),
+      headers: createAiHeaders(config, options.stream),
       body: JSON.stringify(body),
     } satisfies RequestInit,
   };
@@ -174,7 +198,8 @@ export function extractAiTextDelta(protocol: AiProtocol, value: unknown) {
   const choices = Array.isArray(event.choices) ? event.choices : [];
   const first = choices[0] && typeof choices[0] === "object" ? choices[0] as Record<string, unknown> : null;
   const delta = first?.delta && typeof first.delta === "object" ? first.delta as Record<string, unknown> : null;
-  return textFromOpenAiContent(delta?.content);
+  const message = first?.message && typeof first.message === "object" ? first.message as Record<string, unknown> : null;
+  return textFromOpenAiContent(delta?.content ?? message?.content);
 }
 
 function finiteTokenCount(value: unknown) {

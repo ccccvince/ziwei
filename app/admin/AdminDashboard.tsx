@@ -89,6 +89,7 @@ const AI_PRESETS: Array<{
   { id: "moonshot", label: "Moonshot / Kimi", protocol: "openai", authMode: "auto", baseUrl: "https://api.moonshot.cn/v1", model: "moonshot-v1-8k" },
   { id: "stepfun", label: "StepFun · Step 3.7 Flash", protocol: "openai", authMode: "auto", baseUrl: "https://api.stepfun.com/v1", model: "step-3.7-flash" },
   { id: "stepfun-plan", label: "StepFun · Step Plan 国际版", protocol: "openai", authMode: "auto", baseUrl: "https://api.stepfun.ai/step_plan/v1", model: "step-3.7-flash" },
+  { id: "nvidia", label: "NVIDIA NIM（英伟达官方）", protocol: "openai", authMode: "bearer", baseUrl: "https://integrate.api.nvidia.com/v1", model: "stepfun-ai/step-5-preview" },
   { id: "siliconflow", label: "硅基流动", protocol: "openai", authMode: "auto", baseUrl: "https://api.siliconflow.cn/v1", model: "deepseek-ai/DeepSeek-V3.2" },
   { id: "openrouter", label: "OpenRouter", protocol: "openai", authMode: "auto", baseUrl: "https://openrouter.ai/api/v1", model: "openai/gpt-5" },
   { id: "opencode-zen-gpt", label: "OpenCode Zen · GPT", protocol: "openai-responses", authMode: "bearer", baseUrl: "https://opencode.ai/zen/v1/responses", model: "gpt-5.6-terra" },
@@ -98,7 +99,14 @@ const AI_PRESETS: Array<{
 ];
 
 function detectAiPreset(protocol: AiProtocol, baseUrl: string) {
-  return AI_PRESETS.find((preset) => preset.protocol === protocol && preset.baseUrl.replace(/\/$/, "") === baseUrl.replace(/\/$/, ""))?.id ?? "custom";
+  const normalized = baseUrl.replace(/\/+$/, "");
+  return AI_PRESETS.find((preset) => {
+    const target = preset.baseUrl.replace(/\/+$/, "");
+    return preset.protocol === protocol && (
+      normalized === target
+      || (preset.protocol === "openai" && normalized === `${target}/chat/completions`)
+    );
+  })?.id ?? "custom";
 }
 
 async function readAdminJson<T>(response: Response): Promise<T> {
@@ -874,7 +882,9 @@ export default function AdminDashboard() {
   const maxTokenTrend = Math.max(1, ...(status?.trend ?? []).map((item) => item.inputTokens + item.outputTokens));
   const modelSuggestions = aiPreset === "stepfun" || aiPreset === "stepfun-plan"
     ? ["step-3.7-flash", "step-3.5-flash", "step-5-preview"]
-    : [];
+    : aiPreset === "nvidia"
+      ? ["stepfun-ai/step-5-preview"]
+      : [];
   const aiSuccessRate = useMemo(() => {
     const total = status?.audience.totalAiQuestions ?? 0;
     return total ? Math.round((status?.audience.aiSuccesses ?? 0) / total * 100) : 0;

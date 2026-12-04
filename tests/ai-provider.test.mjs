@@ -10,6 +10,7 @@ import {
   extractAiTokenUsage,
   fetchAiWithFailover,
   fetchAiWithRetry,
+  isReasoningPriorityGateway,
   normalizeAiStream,
   orderCandidatesByCooldown,
   recordCandidateFailure,
@@ -46,6 +47,14 @@ test("resolves base URLs and preserves full custom endpoints", () => {
   assert.equal(
     resolveAiEndpoint({ protocol: "openai", baseUrl: "https://api.stepfun.com/v1" }),
     "https://api.stepfun.com/v1/chat/completions",
+  );
+  assert.equal(
+    resolveAiEndpoint({ protocol: "openai", baseUrl: "https://integrate.api.nvidia.com/v1" }),
+    "https://integrate.api.nvidia.com/v1/chat/completions",
+  );
+  assert.equal(
+    resolveAiEndpoint({ protocol: "openai", baseUrl: "https://integrate.api.nvidia.com/v1/chat/completions" }),
+    "https://integrate.api.nvidia.com/v1/chat/completions",
   );
 });
 
@@ -99,11 +108,39 @@ test("builds request bodies for all supported API formats", async () => {
   assert.equal(JSON.parse(deepStepFive.init.body).max_tokens, 8192);
   const deepStepFun = buildAiRequest({ ...baseConfig, baseUrl: "https://api.stepfun.ai/step_plan/v1", model: "step-3.7-flash" }, "系统提示", messages, { stream: true, maxTokens: 3200, reasoningEffort: "medium" });
   assert.equal(JSON.parse(deepStepFun.init.body).reasoning_effort, "medium");
+
+  const nvidiaStepFive = buildAiRequest(
+    { ...baseConfig, authMode: "bearer", baseUrl: "https://integrate.api.nvidia.com/v1", model: "stepfun-ai/step-5-preview" },
+    "系统提示",
+    messages,
+    { stream: false, maxTokens: 512 },
+  );
+  assert.equal(nvidiaStepFive.url, "https://integrate.api.nvidia.com/v1/chat/completions");
+  assert.equal(nvidiaStepFive.init.headers.get("authorization"), "Bearer secret-value");
+  assert.equal(nvidiaStepFive.init.headers.get("accept"), "application/json");
+  const nvidiaBody = JSON.parse(nvidiaStepFive.init.body);
+  assert.equal(nvidiaBody.model, "stepfun-ai/step-5-preview");
+  assert.equal(nvidiaBody.stream, false);
+  assert.equal(nvidiaBody.max_tokens, 4096);
+  assert.equal(nvidiaBody.temperature, 0.5);
+  assert.equal(nvidiaBody.top_p, 1);
+  assert.equal("reasoning_effort" in nvidiaBody, false);
+
+  const nvidiaDeepStream = buildAiRequest(
+    { ...baseConfig, authMode: "bearer", baseUrl: "https://integrate.api.nvidia.com/v1", model: "stepfun-ai/step-5-preview" },
+    "系统提示",
+    messages,
+    { stream: true, maxTokens: 3200, reasoningEffort: "medium" },
+  );
+  assert.equal(nvidiaDeepStream.init.headers.get("accept"), "text/event-stream");
+  assert.equal(JSON.parse(nvidiaDeepStream.init.body).max_tokens, 8192);
+  assert.equal(isReasoningPriorityGateway("https://integrate.api.nvidia.com/v1"), true);
 });
 
 test("extracts and normalizes text deltas from each provider format", async () => {
   assert.equal(extractAiTextDelta("anthropic", { type: "content_block_delta", delta: { text: "甲" } }), "甲");
   assert.equal(extractAiTextDelta("openai", { choices: [{ delta: { content: "乙" } }] }), "乙");
+  assert.equal(extractAiTextDelta("openai", { choices: [{ message: { content: "丁" } }] }), "丁");
   assert.equal(extractAiTextDelta("openai-responses", { type: "response.output_text.delta", delta: "丙" }), "丙");
 
   const source = new ReadableStream({

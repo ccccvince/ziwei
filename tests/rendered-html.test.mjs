@@ -107,6 +107,7 @@ test("server-renders primary and backup AI controls in the admin console", async
   assert.match(html, /OpenCode Go · DeepSeek \/ GLM/);
   assert.match(html, /OpenCode Go · GPT 5\.6 Luna/);
   assert.match(html, /StepFun · Step 3\.7 Flash/);
+  assert.match(html, /NVIDIA NIM（英伟达官方）/);
   assert.match(html, /应用切换/);
   assert.match(html, /邀请码管理/);
   assert.match(html, /注册方式/);
