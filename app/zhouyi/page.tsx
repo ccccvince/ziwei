@@ -18,7 +18,7 @@ import FormattedAiAnswer from "../components/FormattedAiAnswer";
 import CopyButton from "../components/CopyButton";
 import MobileAppTabBar from "../components/MobileAppTabBar";
 import MobileAiFloatButton from "../components/MobileAiFloatButton";
-import PanelCollapseBar, { isDesktopViewport } from "../components/PanelCollapseBar";
+import PanelCollapseBar from "../components/PanelCollapseBar";
 import {
   castZhouyi,
   lineValueFromCoins,
@@ -230,7 +230,7 @@ export default function ZhouyiPage() {
     } else {
       setMode("manual");
     }
-    if (!params?.get("chart") && isDesktopViewport()) {
+    if (!params?.get("chart")) {
       setPanelCollapsed(true);
     }
     setActiveChatThreadId(draft.threadId);
@@ -259,7 +259,7 @@ export default function ZhouyiPage() {
       const next = castZhouyi(values, question, method, coinTosses);
       setResult(next);
       setError("");
-      if (isDesktopViewport()) setPanelCollapsed(true);
+      setPanelCollapsed(true);
       setActiveSavedId("");
       setSaveStatus("");
       setActiveChatThreadId(null);
@@ -334,7 +334,7 @@ export default function ZhouyiPage() {
         setMode("manual");
       }
       setActiveSavedId(item.id);
-      if (isDesktopViewport()) setPanelCollapsed(true);
+      setPanelCollapsed(true);
       setSaveStatus("已打开保存的卦象");
       setError("");
       setActiveChatThreadId(null);

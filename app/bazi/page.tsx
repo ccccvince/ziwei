@@ -20,7 +20,7 @@ import BaziPosterModal from "../components/BaziPosterModal";
 import VipSynastryModal from "../components/VipSynastryModal";
 import MobileAppTabBar from "../components/MobileAppTabBar";
 import MobileAiFloatButton from "../components/MobileAiFloatButton";
-import PanelCollapseBar, { isDesktopViewport } from "../components/PanelCollapseBar";
+import PanelCollapseBar from "../components/PanelCollapseBar";
 import { saveSharedBirth, loadSharedBirth } from "../../lib/client/shared-birth";
 import { CITY_LONGITUDES, findCityLongitude, formatLongitude } from "../../lib/city-longitude";
 import {
@@ -233,7 +233,7 @@ export default function BaziPage() {
       setChartDirty(false);
       setError("");
       saveSharedBirth(nextForm);
-      if (collapseOnFinish && isDesktopViewport()) {
+      if (collapseOnFinish) {
         setPanelCollapsed(true);
       }
       if (resetChat) {
@@ -301,7 +301,7 @@ export default function BaziPage() {
       buildChart(blank, targetYear, true, false);
       return;
     }
-    if (!params?.get("chart") && isDesktopViewport()) {
+    if (!params?.get("chart")) {
       setPanelCollapsed(true);
     }
 

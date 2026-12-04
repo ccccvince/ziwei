@@ -36,7 +36,7 @@ import VipSynastryModal from "./components/VipSynastryModal";
 import CopyButton from "./components/CopyButton";
 import MobileAppTabBar from "./components/MobileAppTabBar";
 import PalaceDetailDrawer from "./components/PalaceDetailDrawer";
-import PanelCollapseBar, { isDesktopViewport } from "./components/PanelCollapseBar";
+import PanelCollapseBar from "./components/PanelCollapseBar";
 import MobileAiFloatButton from "./components/MobileAiFloatButton";
 import { saveSharedBirth, loadSharedBirth } from "../lib/client/shared-birth";
 
@@ -778,7 +778,7 @@ export default function Home() {
       setChartDirty(false);
       setError("");
       saveSharedBirth(nextForm);
-      if (collapseOnFinish && isDesktopViewport()) {
+      if (collapseOnFinish) {
         setPanelCollapsed(true);
       }
       const draft = loadChatDraft("ziwei");
