@@ -6365,8 +6365,8 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
   border: 1px solid rgba(36, 74, 68, 0.22);
   background: rgba(36, 74, 68, 0.06);
   border-radius: 999px;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   padding: 3px;
   cursor: pointer;
   align-items: center;
@@ -6381,34 +6381,34 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
   transform: scale(0.92);
 }
 .ai-pet-compact .ai-pet-svg {
-  width: 26px;
-  height: 26px;
+  width: 38px;
+  height: 34px;
 }
 
 .ai-pet-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  margin: 0 auto 14px;
+  gap: 10px;
+  margin: 0 auto 16px;
 }
 .ai-pet-empty-avatar {
   position: relative;
-  width: 72px;
-  height: 72px;
+  width: 112px;
+  height: 112px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   border: 1px solid rgba(36, 74, 68, 0.2);
   background: radial-gradient(circle at 50% 45%, rgba(36, 74, 68, 0.08), rgba(163, 71, 56, 0.04));
-  box-shadow: 0 0 0 7px rgba(36, 74, 68, 0.03);
+  box-shadow: 0 0 0 8px rgba(36, 74, 68, 0.03);
 }
 .ai-pet-empty-avatar .ai-pet-stage {
   padding: 0;
 }
 .ai-pet-empty-avatar .ai-pet-svg {
-  width: 58px;
-  height: 54px;
+  width: 96px;
+  height: 84px;
 }
 .ai-pet-empty-avatar .ai-pet-hide {
   position: absolute;
@@ -6587,12 +6587,12 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
 
 @media (max-width: 900px) {
   .ai-pet-empty-avatar {
-    width: 60px;
-    height: 60px;
+    width: 92px;
+    height: 92px;
   }
   .ai-pet-empty-avatar .ai-pet-svg {
-    width: 48px;
-    height: 45px;
+    width: 78px;
+    height: 68px;
   }
 }
 
