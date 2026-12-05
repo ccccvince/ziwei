@@ -1865,13 +1865,6 @@ export default function Home() {
                 </button>
               ))}
               <small>点一下就能提问，也可以直接输入自己的问题。</small>
-              <AiCompanionPet
-                context="ziwei"
-                loading={chatLoading}
-                messageCount={chatMessages.length}
-                variant="sidebar"
-                onSuggestPrompt={(prompt) => { void sendChat(prompt); }}
-              />
             </div>
             <div className={`chat-card${chatMessages.length === 0 ? " is-empty" : ""}`}>
               <div className="chat-head">
@@ -1894,7 +1887,13 @@ export default function Home() {
               <div className="chat-messages" aria-live="polite">
                 {chatMessages.length === 0 ? (
                   <div className="chat-empty">
-                    <span className="chat-orbit">问</span>
+                    <AiCompanionPet
+                      context="ziwei"
+                      loading={chatLoading}
+                      messageCount={chatMessages.length}
+                      variant="empty"
+                      onSuggestPrompt={(prompt) => { void sendChat(prompt); }}
+                    />
                     <p>{companionChart ? "已经加载两张命盘，可以问问彼此怎么相处、合作和沟通。" : "可以先选一个主题，也可以直接问你最关心的事。回答会把盘上的依据和日常生活放在一起说。"}</p>
                     <div className="local-preview">
                       <span>先看一眼 · {question}</span>

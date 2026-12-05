@@ -139,13 +139,13 @@ export default function AiCompanionPet({
   context,
   loading,
   messageCount,
-  variant = "sidebar",
+  variant = "empty",
   onSuggestPrompt,
 }: {
   context: PetContext;
   loading: boolean;
   messageCount: number;
-  variant?: "sidebar" | "compact";
+  variant?: "empty" | "compact";
   onSuggestPrompt?: (prompt: string) => void;
 }) {
   const [hidden, setHidden] = useState(false);
@@ -180,7 +180,7 @@ export default function AiCompanionPet({
             onSuggestPrompt(currentTip.prompt);
           }
         }}
-        title={loading ? "司天青鹤正在推演…" : currentTip.bubble}
+        title={loading ? "青鹤正在推演…" : currentTip.bubble}
         aria-label="伴读青鹤"
       >
         <QingHeSvg mood={mood} />
@@ -190,31 +190,37 @@ export default function AiCompanionPet({
 
   if (hidden) {
     return (
-      <button
-        type="button"
-        className="ai-pet-restore"
-        onClick={() => setHidden(false)}
-        title="呼出伴读青鹤"
-      >
-        唤出青鹤
-      </button>
+      <span className="chat-orbit" aria-hidden="true">
+        {context === "zhouyi" ? "易" : "问"}
+      </span>
     );
   }
 
   return (
-    <div className="ai-pet-card" aria-label="AI 伴读青鹤">
-      <button
-        type="button"
-        className="ai-pet-hide"
-        onClick={() => setHidden(true)}
-        aria-label="收起伴读青鹤"
-        title="收起青鹤"
-      >
-        ×
-      </button>
-      <div className="ai-pet-bubble">
+    <div className="ai-pet-empty" aria-label="AI 伴读青鹤">
+      <div className="ai-pet-empty-avatar">
+        <button
+          type="button"
+          className="ai-pet-stage"
+          onClick={handlePoke}
+          aria-label="轻触伴读青鹤切换灵感"
+          title="轻触青鹤，换一句灵感"
+        >
+          <QingHeSvg mood={mood} />
+        </button>
+        <button
+          type="button"
+          className="ai-pet-hide"
+          onClick={() => setHidden(true)}
+          aria-label="收起伴读青鹤"
+          title="切换为文字印章"
+        >
+          ×
+        </button>
+      </div>
+      <div className="ai-pet-empty-bubble">
         {loading ? (
-          <span>正在核对盘面推演中…</span>
+          <span>青鹤正在核对盘面推演中…</span>
         ) : currentTip.prompt && onSuggestPrompt ? (
           <button
             type="button"
@@ -225,21 +231,11 @@ export default function AiCompanionPet({
             {currentTip.bubble} <em>问 ↗</em>
           </button>
         ) : (
-          <span>{currentTip.bubble}</span>
+          <button type="button" className="ai-pet-poke-text" onClick={handlePoke}>
+            {currentTip.bubble}
+          </button>
         )}
       </div>
-      <button
-        type="button"
-        className="ai-pet-stage"
-        onClick={handlePoke}
-        aria-label="轻触伴读青鹤切换灵感"
-        title="轻触青鹤，换一句灵感"
-      >
-        <QingHeSvg mood={mood} />
-        <small className="ai-pet-name">
-          青鹤 · {mood === "thinking" ? "推演中" : mood === "happy" ? "欣然" : mood === "curious" ? "顾盼" : "伴读中"}
-        </small>
-      </button>
     </div>
   );
 }

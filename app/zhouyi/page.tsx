@@ -880,13 +880,6 @@ export default function ZhouyiPage() {
                 ? "普通用户每卦限提问 1 次；VIP 会员支持无限次深度追问动爻、变卦与应期。"
                 : "AI 会读取本卦、动爻、变卦、经典卦爻辞、卦图提示与课程笔记摘要。"}
             </small>
-            <AiCompanionPet
-              context="zhouyi"
-              loading={chatLoading}
-              messageCount={chatMessages.length}
-              variant="sidebar"
-              onSuggestPrompt={!result || isFollowUpLocked ? undefined : (prompt) => { void sendChat(prompt); }}
-            />
           </div>
           <div className={`chat-card${chatMessages.length === 0 ? " is-empty" : ""}`}>
             <div className="chat-head">
@@ -916,7 +909,13 @@ export default function ZhouyiPage() {
             <div className="chat-messages" aria-live="polite">
               {chatMessages.length === 0 ? (
                 <div className="chat-empty">
-                  <span className="chat-orbit">易</span>
+                  <AiCompanionPet
+                    context="zhouyi"
+                    loading={chatLoading}
+                    messageCount={chatMessages.length}
+                    variant="empty"
+                    onSuggestPrompt={!result || isFollowUpLocked ? undefined : (prompt) => { void sendChat(prompt); }}
+                  />
                   <p>{result ? "可以围绕这次起卦提问。回答会把经典卦爻辞、卦图提示与课程笔记分开说明。" : "完成起卦后，可以在这里继续问具体问题。"}</p>
                   {result && <div className="local-preview"><span>当前卦象</span><p>{result.primary.fullName}{result.changed ? `之${result.changed.fullName}` : ""}；{result.readingRule}</p></div>}
                 </div>
