@@ -35,6 +35,7 @@ import ChartPosterModal from "./components/ChartPosterModal";
 import VipSynastryModal from "./components/VipSynastryModal";
 import CopyButton from "./components/CopyButton";
 import PalaceDetailDrawer from "./components/PalaceDetailDrawer";
+import AiCompanionPet from "./components/AiCompanionPet";
 import PanelCollapseBar from "./components/PanelCollapseBar";
 import MobileAiFloatButton from "./components/MobileAiFloatButton";
 import { saveSharedBirth, loadSharedBirth } from "../lib/client/shared-birth";
@@ -1864,11 +1865,27 @@ export default function Home() {
                 </button>
               ))}
               <small>点一下就能提问，也可以直接输入自己的问题。</small>
+              <AiCompanionPet
+                context="ziwei"
+                loading={chatLoading}
+                messageCount={chatMessages.length}
+                variant="sidebar"
+                onSuggestPrompt={(prompt) => { void sendChat(prompt); }}
+              />
             </div>
             <div className={`chat-card${chatMessages.length === 0 ? " is-empty" : ""}`}>
               <div className="chat-head">
-                <div>
-                  <h3>问盘</h3>
+                <div className="chat-head-title">
+                  <div className="chat-head-heading">
+                    <h3>问盘</h3>
+                    <AiCompanionPet
+                      context="ziwei"
+                      loading={chatLoading}
+                      messageCount={chatMessages.length}
+                      variant="compact"
+                      onSuggestPrompt={(prompt) => { void sendChat(prompt); }}
+                    />
+                  </div>
                    <small className="chat-context">{companionChart ? "当前合盘 · 双方本命与运限" : `当前命盘 · ${displayPalaceName(selectedPalace?.name ?? "命宫")}`}</small>
                 </div>
                 <div className="chat-head-actions"><ChatHistoryPanel chartType="ziwei" activeThreadId={activeChatThreadId} disabled={chatLoading} onLoad={(thread, messages) => loadConversation(thread.id, thread.title, messages as ChatMessage[])} onNew={() => { setActiveChatThreadId(null); setChatMessages([]); setChatNotice(""); clearChatDraft("ziwei"); }} /><div className="answer-mode-switch" aria-label="解读深度"><button type="button" className={analysisMode === "standard" ? "active" : ""} onClick={() => { setAnalysisMode("standard"); setActiveChatThreadId(null); setChatMessages([]); setChatNotice(""); clearChatDraft("ziwei"); }} disabled={chatLoading}>普通解读</button><button type="button" className={analysisMode === "deep" ? "active" : ""} onClick={() => { setAnalysisMode("deep"); setActiveChatThreadId(null); setChatMessages([]); setChatNotice(""); clearChatDraft("ziwei"); }} disabled={chatLoading} title="深度解读为 VIP 专属功能">深度解读<i className="vip-hint">VIP</i></button></div><AiModelPicker value={aiProfile} onChange={setAiProfile} disabled={chatLoading} /><span className="ai-status"><i /> AI 已接入</span></div>

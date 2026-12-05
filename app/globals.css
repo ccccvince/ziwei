@@ -6338,7 +6338,7 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
   .sub-header-nav {
     display: none;
   }
-  .unified-sub-header .app-header-brand {
+.unified-sub-header .app-header-brand {
     font-size: 19px;
     color: var(--green);
     letter-spacing: 0.06em;
@@ -6346,5 +6346,205 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
   .sub-header-title {
     font-size: 16px;
     color: var(--ink);
+  }
+}
+
+/* ==========================================================================
+   AI Companion Pet (墨玉狸奴 - 适配宣纸/黛青/玄墨夜览)
+   ========================================================================== */
+.chat-head-title {
+  min-width: 0;
+}
+.chat-head-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ai-pet-compact {
+  display: none;
+  border: 1px solid rgba(36, 74, 68, 0.2);
+  background: rgba(36, 74, 68, 0.06);
+  border-radius: 999px;
+  width: 34px;
+  height: 34px;
+  padding: 3px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+.ai-pet-compact:active {
+  transform: scale(0.92);
+}
+.ai-pet-compact .ai-pet-svg {
+  width: 26px;
+  height: 26px;
+}
+
+.ai-pet-card {
+  position: relative;
+  margin-top: auto;
+  padding: 12px 10px 10px;
+  border-radius: 4px 14px 4px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.055);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.ai-pet-hide {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(244, 240, 231, 0.55);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ai-pet-hide:hover {
+  color: #f4f0e7;
+  background: rgba(255, 255, 255, 0.1);
+}
+.ai-pet-bubble {
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: rgba(244, 240, 231, 0.11);
+  border: 1px solid rgba(211, 178, 123, 0.3);
+  color: #f4efe4;
+  font-size: 11.5px;
+  line-height: 1.55;
+  text-align: center;
+}
+.ai-pet-prompt-btn {
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ai-pet-prompt-btn em {
+  font-style: normal;
+  color: #e6c47a;
+  font-weight: 600;
+  margin-left: 4px;
+}
+.ai-pet-stage {
+  border: 0;
+  background: transparent;
+  padding: 2px 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.2s ease;
+}
+.ai-pet-stage:hover {
+  transform: translateY(-2px);
+}
+.ai-pet-svg {
+  width: 66px;
+  height: 62px;
+  color: #1c2c28;
+  overflow: visible;
+}
+.ai-pet-fur {
+  fill: #1c2c28;
+}
+.ai-pet-belly {
+  fill: #f4efe4;
+  opacity: 0.92;
+}
+.ai-pet-name {
+  font-size: 11px;
+  color: #d3b27b;
+  letter-spacing: 0.06em;
+}
+.ai-pet-restore {
+  margin-top: auto;
+  align-self: flex-start;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #d3b27b;
+  padding: 6px 11px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* SVG Animations */
+.ai-pet-svg.is-idle {
+  animation: petBreathe 3.8s ease-in-out infinite;
+}
+.ai-pet-svg.is-thinking {
+  animation: petThink 1.3s ease-in-out infinite;
+}
+.ai-pet-svg.is-happy {
+  animation: petHop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.ai-pet-eyes-idle {
+  transform-origin: 40px 30px;
+  animation: petBlink 4.6s infinite;
+}
+.ai-pet-tail {
+  transform-origin: 56px 56px;
+  animation: petTailWag 3.2s ease-in-out infinite;
+}
+.ai-pet-svg.is-happy .ai-pet-tail {
+  animation-duration: 0.9s;
+}
+.ai-pet-sparkles {
+  animation: petSparkle 1.4s ease-in-out infinite;
+}
+
+@keyframes petBreathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
+}
+@keyframes petThink {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-2.5px) rotate(1.5deg); }
+}
+@keyframes petHop {
+  0% { transform: scale(1); }
+  45% { transform: translateY(-5px) scale(1.06); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes petBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.12); }
+}
+@keyframes petTailWag {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(9deg); }
+}
+@keyframes petSparkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+[data-theme="dark"] .ai-pet-compact {
+  background: rgba(127, 208, 192, 0.1);
+  border-color: rgba(127, 208, 192, 0.28);
+}
+
+@media (max-width: 900px) {
+  .ai-pet-card,
+  .ai-pet-restore {
+    display: none;
+  }
+  .ai-pet-compact {
+    display: inline-flex;
   }
 }

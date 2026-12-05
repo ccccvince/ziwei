@@ -17,6 +17,7 @@ import ThemeToggle from "../components/ThemeToggle";
 import FormattedAiAnswer from "../components/FormattedAiAnswer";
 import CopyButton from "../components/CopyButton";
 import MobileAiFloatButton from "../components/MobileAiFloatButton";
+import AiCompanionPet from "../components/AiCompanionPet";
 import PanelCollapseBar from "../components/PanelCollapseBar";
 import {
   castZhouyi,
@@ -879,10 +880,29 @@ export default function ZhouyiPage() {
                 ? "普通用户每卦限提问 1 次；VIP 会员支持无限次深度追问动爻、变卦与应期。"
                 : "AI 会读取本卦、动爻、变卦、经典卦爻辞、卦图提示与课程笔记摘要。"}
             </small>
+            <AiCompanionPet
+              context="zhouyi"
+              loading={chatLoading}
+              messageCount={chatMessages.length}
+              variant="sidebar"
+              onSuggestPrompt={!result || isFollowUpLocked ? undefined : (prompt) => { void sendChat(prompt); }}
+            />
           </div>
           <div className={`chat-card${chatMessages.length === 0 ? " is-empty" : ""}`}>
             <div className="chat-head">
-              <div><span className="answer-label">周易解卦</span><h3>问卦</h3></div>
+              <div className="chat-head-title">
+                <span className="answer-label">周易解卦</span>
+                <div className="chat-head-heading">
+                  <h3>问卦</h3>
+                  <AiCompanionPet
+                    context="zhouyi"
+                    loading={chatLoading}
+                    messageCount={chatMessages.length}
+                    variant="compact"
+                    onSuggestPrompt={!result || isFollowUpLocked ? undefined : (prompt) => { void sendChat(prompt); }}
+                  />
+                </div>
+              </div>
               <div className="chat-head-actions">
                 <ChatHistoryPanel chartType="zhouyi" activeThreadId={activeChatThreadId} disabled={chatLoading} onLoad={(thread, messages) => loadConversation(thread.id, messages as ChatMessage[])} onNew={() => { setActiveChatThreadId(null); setChatMessages([]); setChatNotice(""); clearChatDraft("zhouyi"); }} />
                 <div className="answer-mode-switch" aria-label="解读深度">
