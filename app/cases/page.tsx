@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import MobileAppTabBar from "../components/MobileAppTabBar";
 import SubpageHeader from "../components/SubpageHeader";
 
 type SavedChart = {
@@ -149,7 +148,6 @@ export default function CasesPage() {
         <p className="archive-footnote">登录后，档案可在其他设备同步查看。<Link href="/profile">前往我的 ›</Link></p>
       </div>
       {pendingDelete && <div className="app-confirm-backdrop"><section className="app-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="archive-delete-title"><h2 id="archive-delete-title">删除这份档案？</h2><p>「{pendingDelete.label}」删除后无法恢复。</p>{error && <p role="alert">{error}</p>}<div><button type="button" disabled={deleting} onClick={() => setPendingDelete(null)}>取消</button><button type="button" className="is-destructive" disabled={deleting} onClick={() => void deleteChart()} autoFocus>{deleting ? "删除中…" : "删除"}</button></div></section></div>}
-      <MobileAppTabBar />
     </main>
   );
 }

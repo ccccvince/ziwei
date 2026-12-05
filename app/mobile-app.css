@@ -99,69 +99,12 @@
 .app-profile-footer { margin: 32px 0 0; text-align: center; color: var(--ink-soft); font-size: 11px; }
 
 @media (max-width: 900px) {
-  body { background: var(--app-background); padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)); }
-  .site-header .account-shell, .academy-header .account-shell { display: none; }
-  .site-header .feedback-shell, .site-header .landing-trigger, .site-header .vip-strip { display: none; }
-  .site-header { min-height: 108px; padding: max(10px, env(safe-area-inset-top)) 16px 10px; gap: 6px 12px; border-bottom: 1px solid var(--app-divider); background: var(--app-surface); }
-  .brand strong { font-size: 22px; }
-  .site-header .header-product-nav { border-radius: 12px; background: var(--app-background); gap: 4px; padding: 3px; }
-  .site-header .header-product-nav .header-mode-link, .site-header .header-product-nav .header-synastry-button { height: 36px; border: 0; border-radius: 9px; font-size: 14px; letter-spacing: 0; background: transparent; }
-  .site-header .header-product-nav .active { background: var(--green); color: #fff; }
-  .site-header .header-tools { gap: 8px; }
-  .site-header .theme-toggle, .site-header .announcement-trigger { width: 36px; height: 36px; border-radius: 10px; border-color: var(--app-divider); }
-  .mobile-section-nav { padding: 8px 24px 8px 16px; gap: 8px; background: var(--app-surface); border-bottom-color: var(--app-divider); mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%); }
-  .mobile-section-nav a { font-size: 12px; min-height: 40px; display: inline-flex; align-items: center; padding: 8px 12px; letter-spacing: 0; }
-  .mobile-app-tabbar { min-height: calc(46px + env(safe-area-inset-bottom, 0px)); padding: 3px 8px max(3px, env(safe-area-inset-bottom, 0px)); background: var(--app-surface); border-color: var(--app-divider); box-shadow: 0 -2px 14px rgba(15,27,24,.025); }
-  [data-theme="dark"] .mobile-app-tabbar { background: var(--app-surface); }
-  .app-tab-item { max-width: 180px; min-height: 40px; padding: 2px 0; gap: 2px; color: var(--ink-soft); }
-  .app-tab-item .tab-icon { width: 40px; height: 22px; border-radius: 9px; }
-  .app-tab-item .tab-icon svg { width: 18px; height: 18px; }
-  .app-tab-item .tab-label { font-family: inherit; font-size: 10.5px; line-height: 1; letter-spacing: 0; }
-  .app-tab-item.active, [data-theme="dark"] .app-tab-item.active { color: var(--green); }
-  .app-tab-item.active .tab-icon { background: var(--app-accent-soft); transform: none; }
-  .app-tab-item.active .tab-label { font-weight: 600; }
-  .app-tab-item .tab-dot { display: none; }
-  .float-seal-inner { width: 42px; height: 42px; border-radius: 12px; background: var(--green); box-shadow: 0 3px 12px rgba(15,27,24,.18); }
-  [data-theme="dark"] .float-seal-inner { background: var(--green); box-shadow: 0 3px 12px rgba(0,0,0,.2); }
-  .float-pulse-ring { display: none; }
   .app-page-header { min-height: 58px; padding: max(10px, env(safe-area-inset-top)) 18px 10px; }
   .archive-container, .app-profile-container { padding: 24px 18px 32px; }
   .archive-filter { overflow-x: auto; flex-wrap: nowrap; padding-right: 18px; scrollbar-width: none; mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%); }
   .archive-filter::-webkit-scrollbar { display: none; }
   .archive-filter button { flex: 0 0 auto; min-height: 42px; white-space: nowrap; }
   .archive-list { grid-template-columns: 1fr; }
-  .birth-panel { padding: 22px 18px; background: var(--app-surface); border-color: var(--app-divider); }
-  .birth-panel h1 { margin: 8px 0 10px; font-family: inherit; font-size: 24px; font-weight: 600; letter-spacing: 0; }
-  .birth-panel form { max-width: none; gap: 16px; }
-  .field > span, .date-fieldset legend, .gender-row > span { font-size: 13px; letter-spacing: 0; }
-  .field em { font-size: 11px; }
-  .birth-panel input:not([type="checkbox"]), .birth-panel select { border: 1px solid var(--app-divider); border-radius: 10px; min-height: 46px; background: var(--app-background); padding-left: 12px; }
-  .birth-panel .segmented, .birth-panel .gender-control { border-radius: 10px; overflow: hidden; }
-  .birth-panel .form-actions { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
-  .birth-panel .primary-button, .birth-panel .save-button { min-height: 48px; border-radius: 12px; font-size: 14px; }
-  .birth-panel .saved-library { display: none; }
-  .chart-stage { padding-left: 16px; padding-right: 16px; }
-  .chart-stage > .question-panel { margin-top: 24px; padding: 16px 0 0; border-radius: 18px; border: 0; background: transparent; box-shadow: none; }
-  .question-tabs { padding: 4px 20px 10px 4px; gap: 8px; mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%); }
-  .question-tabs > span, .question-tabs small { display: none; }
-  .question-tabs button { border-radius: 12px; min-height: 42px; }
-  .chart-stage > .question-panel .question-tabs button { background: var(--app-surface); color: var(--ink-soft); border-color: var(--app-divider); }
-  .chart-stage > .question-panel .question-tabs button.active { background: var(--app-accent-soft); color: var(--green); }
-  .chat-card { border-radius: 18px; background: var(--app-surface); box-shadow: none; border-color: var(--app-divider); }
-  .chat-head { align-items: start; flex-wrap: wrap; padding: 18px 16px; gap: 14px; }
-  .chat-head h3 { font-family: inherit; font-size: 20px; font-weight: 600; letter-spacing: 0; }
-  .chat-head-actions { flex-direction: row; align-items: center; justify-content: start; width: 100%; gap: 8px; }
-  .answer-mode-switch { margin: 0; border-radius: 10px; }
-  .answer-mode-switch button { min-height: 36px; border-radius: 8px; }
-  .ai-model-picker { min-width: 0; }
-  .ai-model-picker select { max-width: min(230px, calc(100vw - 110px)); }
-  .ai-status { font-size: 11px; }
-  .chat-messages { min-height: 220px; padding: 20px 16px; }
-  .chat-bubble.user { width: fit-content; max-width: 88%; }
-  .chat-bubble.user > div { border-radius: 16px 4px 16px 16px; padding: 10px 14px; line-height: 1.7; }
-  .chat-empty > p { font-size: 14px; }
-  .chat-composer { border-radius: 14px; box-shadow: none; }
-  .chat-history-popover { border-radius: 18px; }
   .academy-shell { background: var(--app-background); }
   .academy-header { min-height: 58px; padding: max(10px, env(safe-area-inset-top)) 18px 10px; background: var(--app-surface); border-color: var(--app-divider); }
   .academy-header-left, .academy-header-right { display: flex; align-items: center; gap: 10px; }
@@ -181,7 +124,7 @@
   .academy-article-modal { border-radius: 22px; background: var(--app-surface); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mobile-app-tabbar *, .academy-card { animation: none; transition: none; }
+  .academy-card { animation: none; transition: none; }
 }
 /* Keep the browser fallback visible for older Android shells without a downloader. */
 .update-download-notice { margin: 16px 0 0; font-size: 14px; line-height: 1.65; color: var(--text-primary); }

@@ -16,7 +16,6 @@ import AiModelPicker, { type AiProfileSelection } from "../components/AiModelPic
 import ThemeToggle from "../components/ThemeToggle";
 import FormattedAiAnswer from "../components/FormattedAiAnswer";
 import CopyButton from "../components/CopyButton";
-import MobileAppTabBar from "../components/MobileAppTabBar";
 import MobileAiFloatButton from "../components/MobileAiFloatButton";
 import PanelCollapseBar from "../components/PanelCollapseBar";
 import {
@@ -676,6 +675,9 @@ export default function ZhouyiPage() {
          <a href="#zhouyi-cast">起卦</a>
          <a href="#zhouyi-result">卦象</a>
          <a href="#zhouyi-chat">解卦</a>
+         <Link href="/cases">档案</Link>
+         <Link href="/academy">学堂</Link>
+         <Link href="/vip">会员</Link>
        </nav>
 
        <section className={`zhouyi-workspace ${panelCollapsed ? "is-panel-collapsed" : ""}`} id="zhouyi-cast">
@@ -1019,7 +1021,6 @@ export default function ZhouyiPage() {
       <footer><div className="footer-brand"><span className="seal small">知</span><div><strong>知微</strong><small>周易起卦</small></div></div><p>卦图与课程笔记均来自用户提供的附件。经典卦爻辞、卦图解释与课程笔记会分层呈现，起卦结果不构成事实判断或专业建议。<strong className="footer-privacy">隐私说明：排盘计算在本地完成，不会自动上传您的生辰信息。</strong></p></footer>
 
       <MobileAiFloatButton targetId="zhouyi-chat" ariaLabel="智能解卦问答" title="向 AI 咨询当前卦象" />
-      <MobileAppTabBar />
     </main>
   );
 }

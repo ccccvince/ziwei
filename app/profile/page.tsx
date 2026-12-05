@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import MobileAppTabBar from "../components/MobileAppTabBar";
 import SubpageHeader from "../components/SubpageHeader";
 import FeedbackPanel from "../components/FeedbackPanel";
 import VipMark from "../components/VipMark";
@@ -268,7 +267,6 @@ export default function ProfilePage() {
         <p className="app-profile-footer">知微 · 紫微 / 八字 / 周易</p>
       </div>
       <AppUpdateModal open={updateOpen} versionInfo={versionInfo} onClose={() => setUpdateOpen(false)} />
-      <MobileAppTabBar />
     </main>
   );
 }

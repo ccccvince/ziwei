@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import SubpageHeader from "../components/SubpageHeader";
-import MobileAppTabBar from "../components/MobileAppTabBar";
 import { AlipayPaymentModal } from "../components/AlipayPaymentModal";
 import { VipCardRedeemModal } from "../components/VipCardRedeemModal";
 import {
@@ -743,8 +742,6 @@ export default function VipPage() {
           loadUserData();
         }}
       />
-
-      <MobileAppTabBar />
     </main>
   );
 }

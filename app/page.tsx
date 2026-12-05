@@ -34,7 +34,6 @@ import ThemeToggle from "./components/ThemeToggle";
 import ChartPosterModal from "./components/ChartPosterModal";
 import VipSynastryModal from "./components/VipSynastryModal";
 import CopyButton from "./components/CopyButton";
-import MobileAppTabBar from "./components/MobileAppTabBar";
 import PalaceDetailDrawer from "./components/PalaceDetailDrawer";
 import PanelCollapseBar from "./components/PanelCollapseBar";
 import MobileAiFloatButton from "./components/MobileAiFloatButton";
@@ -1473,6 +1472,9 @@ export default function Home() {
         <a href="#chat">问盘</a>
         <a href="#evidence">依据</a>
         <a href="#about">说明</a>
+        <Link href="/cases">档案</Link>
+        <Link href="/academy">学堂</Link>
+        <Link href="/vip">会员</Link>
       </nav>
 
       <section className={`workspace ${panelCollapsed ? "is-panel-collapsed" : ""}`} id="top">
@@ -2090,7 +2092,6 @@ export default function Home() {
         chartType="ziwei"
       />
       <MobileAiFloatButton targetId="chat" ariaLabel="智能解盘问答" title="向 AI 咨询当前命盘" />
-      <MobileAppTabBar />
     </main>
   );
 }

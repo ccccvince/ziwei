@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import MobileAppTabBar from "../components/MobileAppTabBar";
 import SubpageHeader from "../components/SubpageHeader";
 
 type Article = {
@@ -157,9 +156,6 @@ export default function AcademyPage() {
           </div>
         </div>
       )}
-
-      {/* Persistent Bottom 4-Tab Bar */}
-      <MobileAppTabBar />
     </main>
   );
 }

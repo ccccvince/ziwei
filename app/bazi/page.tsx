@@ -18,7 +18,6 @@ import FormattedAiAnswer from "../components/FormattedAiAnswer";
 import CopyButton from "../components/CopyButton";
 import BaziPosterModal from "../components/BaziPosterModal";
 import VipSynastryModal from "../components/VipSynastryModal";
-import MobileAppTabBar from "../components/MobileAppTabBar";
 import MobileAiFloatButton from "../components/MobileAiFloatButton";
 import PanelCollapseBar from "../components/PanelCollapseBar";
 import { saveSharedBirth, loadSharedBirth } from "../../lib/client/shared-birth";
@@ -694,6 +693,9 @@ export default function BaziPage() {
          <a href="#bazi-elements">五行</a>
          <a href="#bazi-luck">大运</a>
          <a href="#bazi-chat">问盘</a>
+         <Link href="/cases">档案</Link>
+         <Link href="/academy">学堂</Link>
+         <Link href="/vip">会员</Link>
        </nav>
 
        <section className={`bazi-workspace ${panelCollapsed ? "is-panel-collapsed" : ""}`} id="top">
@@ -873,7 +875,6 @@ export default function BaziPage() {
         chartType="bazi"
       />
       <MobileAiFloatButton targetId="bazi-chat" ariaLabel="智能八字问答" title="向 AI 咨询当前八字命盘" />
-      <MobileAppTabBar />
     </main>
   );
 }
