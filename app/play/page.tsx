@@ -258,84 +258,131 @@ export default function PlayPage() {
         ctx.fill();
       }
 
-      // Tail feathers
-      ctx.fillStyle = isDark ? "#234a43" : "#1e443d";
-      ctx.beginPath();
-      ctx.moveTo(-12, 2);
-      ctx.quadraticCurveTo(-24, -2, -28, 7);
-      ctx.quadraticCurveTo(-20, 9, -12, 7);
-      ctx.closePath();
-      ctx.fill();
-
-      // Body
-      ctx.fillStyle = "#fcfaf4";
-      ctx.strokeStyle = isDark ? "#8cd4c5" : "#244a44";
+      // Trailing slender legs in flight
+      ctx.strokeStyle = "#c8a464";
       ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.ellipse(0, 2, 16, 10.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Animated wing
-      const wingLift = Math.sin(wing) * 11;
-      ctx.fillStyle = isDark ? "#3e7a6f" : "#244a44";
-      ctx.beginPath();
-      ctx.moveTo(-5, 0);
-      ctx.quadraticCurveTo(2, -16 - wingLift, -16, -6 - wingLift * 0.6);
-      ctx.quadraticCurveTo(-8, 4, -5, 4);
-      ctx.closePath();
-      ctx.fill();
-
-      // Neck & Head
-      ctx.strokeStyle = isDark ? "#8cd4c5" : "#244a44";
-      ctx.lineWidth = 8.2;
       ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(10, 0);
-      ctx.quadraticCurveTo(16, -8, 19, -13);
+      ctx.moveTo(-10, 5);
+      ctx.lineTo(-27, 9);
+      ctx.moveTo(-12, 7);
+      ctx.lineTo(-29, 12);
       ctx.stroke();
 
-      ctx.strokeStyle = "#fcfaf4";
-      ctx.lineWidth = 5.4;
+      // Layered tail plumes
+      ctx.fillStyle = isDark ? "#193b35" : "#17332e";
       ctx.beginPath();
-      ctx.moveTo(10, 0);
-      ctx.quadraticCurveTo(16, -8, 19, -13);
-      ctx.stroke();
+      ctx.moveTo(-13, 1);
+      ctx.quadraticCurveTo(-26, -3, -32, 4);
+      ctx.quadraticCurveTo(-24, 9, -13, 6);
+      ctx.closePath();
+      ctx.fill();
 
-      ctx.fillStyle = "#fcfaf4";
+      ctx.fillStyle = isDark ? "#2d6459" : "#25544b";
+      ctx.beginPath();
+      ctx.moveTo(-12, -1);
+      ctx.quadraticCurveTo(-25, -7, -30, -1);
+      ctx.quadraticCurveTo(-22, 4, -12, 3);
+      ctx.closePath();
+      ctx.fill();
+
+      // Far wing
+      const wingLift = Math.sin(wing) * 12;
+      ctx.fillStyle = isDark ? "#26544b" : "#2d6459";
+      ctx.beginPath();
+      ctx.moveTo(-2, -1);
+      ctx.quadraticCurveTo(6, -18 - wingLift * 0.85, -14, -12 - wingLift * 0.55);
+      ctx.quadraticCurveTo(-6, 1, -2, 2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Sleek body
+      ctx.fillStyle = "#fffdf7";
       ctx.strokeStyle = isDark ? "#8cd4c5" : "#244a44";
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(20, -14, 7.5, 0, Math.PI * 2);
+      ctx.moveTo(-14, 3);
+      ctx.quadraticCurveTo(0, -8, 16, -2);
+      ctx.quadraticCurveTo(18, 6, 4, 9);
+      ctx.quadraticCurveTo(-8, 10, -14, 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Primary celadon wing with feather sheen
+      ctx.fillStyle = isDark ? "#43877a" : "#2f665c";
+      ctx.beginPath();
+      ctx.moveTo(-6, 0);
+      ctx.quadraticCurveTo(3, -18 - wingLift, -19, -8 - wingLift * 0.65);
+      ctx.quadraticCurveTo(-11, 4, -4, 4);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = isDark ? "#a7d5ca" : "#8cc3b7";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-6, -2);
+      ctx.quadraticCurveTo(-2, -10 - wingLift * 0.6, -13, -6 - wingLift * 0.4);
+      ctx.stroke();
+
+      // Graceful S-curved neck
+      ctx.strokeStyle = isDark ? "#8cd4c5" : "#244a44";
+      ctx.lineWidth = 7.4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(11, 0);
+      ctx.bezierCurveTo(17, -2, 16, -11, 22, -14);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#fffdf7";
+      ctx.lineWidth = 4.8;
+      ctx.beginPath();
+      ctx.moveTo(11, 0);
+      ctx.bezierCurveTo(17, -2, 16, -11, 22, -14);
+      ctx.stroke();
+
+      // Refined oval head
+      ctx.fillStyle = "#fffdf7";
+      ctx.strokeStyle = isDark ? "#8cd4c5" : "#244a44";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(23, -14.5, 7.6, 6.2, -0.12, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
       // Cinnabar crown
-      ctx.fillStyle = "#a34738";
+      ctx.fillStyle = "#b34535";
       ctx.beginPath();
-      ctx.ellipse(19.5, -20.5, 4, 2, 0, 0, Math.PI * 2);
+      ctx.ellipse(22.5, -19.8, 4.2, 2.1, -0.1, 0, Math.PI * 2);
       ctx.fill();
 
-      // Beak
+      // Tapered gold beak
       ctx.fillStyle = "#d3b27b";
+      ctx.strokeStyle = "#8a682d";
+      ctx.lineWidth = 0.8;
       ctx.beginPath();
-      ctx.moveTo(26, -15);
-      ctx.lineTo(36, -13);
-      ctx.lineTo(26, -11.5);
+      ctx.moveTo(29.5, -15.5);
+      ctx.lineTo(40, -13.5);
+      ctx.lineTo(29.5, -12);
       ctx.closePath();
       ctx.fill();
+      ctx.stroke();
 
       // Eye
       if (happy > 0) {
-        ctx.strokeStyle = "#1e443d";
+        ctx.strokeStyle = "#193b35";
         ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.arc(22, -14, 2.4, Math.PI, 0);
+        ctx.arc(25, -14.5, 2.2, Math.PI, 0);
         ctx.stroke();
       } else {
-        ctx.fillStyle = "#1e443d";
+        ctx.fillStyle = "#193b35";
         ctx.beginPath();
-        ctx.arc(22, -14.2, 1.9, 0, Math.PI * 2);
+        ctx.arc(25, -14.8, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(25.6, -15.3, 0.65, 0, Math.PI * 2);
         ctx.fill();
       }
 

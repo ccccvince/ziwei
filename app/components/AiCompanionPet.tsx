@@ -29,103 +29,166 @@ function QingHeSvg({ mood }: { mood: PetMood }) {
   return (
     <svg
       className={`ai-pet-svg is-${mood}`}
-      viewBox="0 0 84 78"
+      viewBox="0 0 96 88"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      {/* Subtle cloud / ground shadow */}
-      <ellipse cx="42" cy="71" rx="18" ry="3.2" fill="#d3b27b" opacity="0.24" />
+      <defs>
+        <linearGradient id="qh-body-grad" x1="28" y1="22" x2="68" y2="66" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#fffdf7" />
+          <stop offset="65%" stopColor="#f3ecdc" />
+          <stop offset="100%" stopColor="#e2d9c5" />
+        </linearGradient>
+        <linearGradient id="qh-wing-grad" x1="36" y1="32" x2="82" y2="56" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#72b0a2" />
+          <stop offset="55%" stopColor="#2e6359" />
+          <stop offset="100%" stopColor="#193b35" />
+        </linearGradient>
+        <linearGradient id="qh-wing-light" x1="34" y1="36" x2="72" y2="50" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#a7d5ca" />
+          <stop offset="100%" stopColor="#468377" />
+        </linearGradient>
+        <linearGradient id="qh-crown-grad" x1="24" y1="9" x2="36" y2="16" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#cf5542" />
+          <stop offset="100%" stopColor="#943326" />
+        </linearGradient>
+      </defs>
 
-      {/* Slender legs */}
-      <path d="M38 56L37 68M37 68L33 70M37 68L40 70" stroke="#d3b27b" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M47 56L48 68M48 68L45 70M48 68L51 70" stroke="#d3b27b" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+      {/* Soft ink-wash cloud halo */}
+      <ellipse cx="48" cy="78" rx="22" ry="3.2" fill="#244a44" opacity="0.12" />
+      <path d="M22 73C29 70 37 70 43 72C49 74 58 74 66 71" stroke="#d3b27b" strokeWidth="1.1" strokeLinecap="round" opacity="0.45" />
 
-      {/* Tail feathers */}
-      <path d="M54 49C64 47 71 52 73 58C66 57 60 55 54 54Z" fill="#1e443d" />
-      <path d="M55 46C65 42 73 45 75 51C68 51 61 50 55 50Z" fill="#2c5b53" />
+      {/* Graceful slender legs (one poised slightly) */}
+      <path d="M44 59L43 76M43 76L38 78M43 76L46 78" stroke="#b99049" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M51 58L53 69L57 74M57 74L54 76M57 74L60 75" stroke="#b99049" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" opacity="0.88" />
 
-      {/* Back Wing */}
+      {/* Far wing (subtle depth behind body) */}
       <path
         className="ai-pet-wing-back"
-        d="M36 37C46 28 60 28 66 36C60 44 48 48 36 45Z"
-        fill="#346c62"
+        d="M42 41C53 28 70 27 80 35C73 43 59 48 44 46Z"
+        fill="#244f47"
+        opacity="0.82"
       />
 
-      {/* Body (宣纸白腹 + 黛青描边) */}
-      <ellipse cx="43" cy="48" rx="16" ry="12" fill="#fcfaf4" stroke="#244a44" strokeWidth="1.6" />
-      <path d="M31 44C36 38 50 38 56 44C52 36 38 35 31 44Z" fill="#7ab5a8" opacity="0.55" />
+      {/* Layered dark-jade tail plumes */}
+      <path d="M58 51C69 48 79 52 84 59C75 59 66 57 57 55Z" fill="#17332e" />
+      <path d="M60 48C72 44 82 47 86 53C77 54 68 53 59 52Z" fill="#25544b" />
+      <path d="M62 45C73 40 81 42 84 47C76 48 68 48 61 48Z" fill="#3c776b" />
 
-      {/* Front Wing */}
+      {/* Flowing S-curve body & neck silhouette */}
       <path
-        className="ai-pet-wing-front"
-        d="M37 41C47 34 61 36 65 44C57 51 45 53 36 49Z"
-        fill="#2c5b53"
+        d="M35 42C30 46 28 54 35 59C43 64 58 61 65 52C70 46 66 39 56 39C48 39 41 38 35 42Z"
+        fill="url(#qh-body-grad)"
+        stroke="#244a44"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
       />
-      <path d="M42 44C49 41 56 42 60 45" stroke="#8cc3b7" strokeWidth="1.5" strokeLinecap="round" opacity="0.75" />
 
-      {/* Neck & Head Group (can tilt in curious/thinking mood) */}
+      {/* Primary layered celadon wing */}
+      <g className="ai-pet-wing-front">
+        <path
+          d="M40 43C50 33 69 34 78 44C70 53 54 56 40 51Z"
+          fill="url(#qh-wing-grad)"
+          stroke="#193b35"
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M42 43C51 37 64 38 71 44C63 48 51 49 42 46Z"
+          fill="url(#qh-wing-light)"
+          opacity="0.72"
+        />
+        <path
+          d="M48 44C55 41 63 42 69 45M46 47C53 45 61 46 66 49"
+          stroke="#e8f3ef"
+          strokeWidth="0.9"
+          strokeLinecap="round"
+          opacity="0.65"
+        />
+      </g>
+
+      {/* Graceful S-curved Neck & Head Group */}
       <g className="ai-pet-head">
-        {/* Graceful curved neck with ink outline */}
+        {/* Neck */}
         <path
-          d="M33 45C29 38 29 31 32 24"
+          d="M37 46C31 41 27 33 28 24C29 18 32 15 35 16C36 22 35 28 38 35C40 39 43 43 41 47Z"
+          fill="url(#qh-body-grad)"
           stroke="#244a44"
-          strokeWidth="12"
-          strokeLinecap="round"
+          strokeWidth="1.35"
+          strokeLinejoin="round"
         />
+        {/* Ink-jade throat accent */}
         <path
-          d="M33 45C29 38 29 31 32 24"
-          stroke="#fcfaf4"
-          strokeWidth="9"
-          strokeLinecap="round"
-        />
-        <path
-          d="M35.5 43C33 37 33 32 34.5 26"
+          d="M34 39C32 34 32 28 33 23"
           stroke="#2c5b53"
-          strokeWidth="2.6"
+          strokeWidth="1.8"
           strokeLinecap="round"
-          opacity="0.35"
+          opacity="0.45"
         />
 
-        {/* Head */}
-        <circle cx="33" cy="21" r="10.5" fill="#fcfaf4" stroke="#244a44" strokeWidth="1.6" />
+        {/* Refined Oval Head */}
+        <ellipse
+          cx="30.5"
+          cy="18.5"
+          rx="8.5"
+          ry="7.2"
+          transform="rotate(-8 30.5 18.5)"
+          fill="#fffdf7"
+          stroke="#244a44"
+          strokeWidth="1.35"
+        />
 
-        {/* Cinnabar Crown (丹顶) */}
-        <ellipse cx="34" cy="12.2" rx="5.2" ry="2.8" fill="#a34738" />
-        <path d="M29 14C32 11.5 37 11.5 39 14.5" stroke="#c85a48" strokeWidth="1.6" strokeLinecap="round" />
+        {/* Characteristic crane dark-jade cheek/neck ribbon */}
+        <path
+          d="M31.5 18.5C34.5 19.5 36.5 22.5 35.5 27"
+          stroke="#244a44"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          opacity="0.72"
+        />
+
+        {/* Cinnabar Crown (朱砂丹顶) */}
+        <path
+          d="M27 12.8C29.5 10.2 34.5 10.4 36.5 13.5C34 14.5 29.5 14.4 27 12.8Z"
+          fill="url(#qh-crown-grad)"
+        />
 
         {/* Cheek Blush */}
-        <ellipse cx="30" cy="24.5" rx="2.6" ry="1.5" fill="#d46a5a" opacity={mood === "happy" ? "0.7" : "0.35"} />
+        <ellipse cx="27.2" cy="21.5" rx="2.3" ry="1.3" fill="#d46a5a" opacity={mood === "happy" ? "0.72" : "0.35"} />
 
-        {/* Beak */}
+        {/* Slender Tapered Gold Beak */}
         <path
-          d={mood === "happy" ? "M23 21.5L12 22.8L23 24.8Z" : "M23 21L12.5 22.6L23 23.8Z"}
+          d={mood === "happy" ? "M22.5 18.2L9.5 19.6L22.5 21.5Z" : "M22.5 18L10 19.5L22.5 20.8Z"}
           fill="#d3b27b"
+          stroke="#8a682d"
+          strokeWidth="0.9"
+          strokeLinejoin="round"
         />
         {mood === "happy" && (
-          <path d="M22.5 23.2L16.5 23.3" stroke="#9e7a3d" strokeWidth="1" strokeLinecap="round" />
+          <path d="M22 19.8L15 20" stroke="#8a682d" strokeWidth="0.8" strokeLinecap="round" />
         )}
 
         {/* Expressive Eyes */}
         {mood === "happy" ? (
-          <path d="M27.2 20.5C28.8 18.2 31.8 18.2 33.4 20.5" stroke="#1e443d" strokeWidth="2.1" strokeLinecap="round" />
+          <path d="M25.2 17.8C26.5 15.8 29.2 15.8 30.5 17.8" stroke="#193b35" strokeWidth="1.8" strokeLinecap="round" />
         ) : mood === "thinking" ? (
           <>
-            <circle cx="30.2" cy="20" r="2.7" fill="#1e443d" />
-            <circle cx="30.2" cy="20" r="1.3" fill="#e6c47a" />
-            <circle cx="30.8" cy="19.3" r="0.6" fill="#fff" />
-            <path d="M27.4 16.5L32.8 17.4" stroke="#2c5b53" strokeWidth="1.3" strokeLinecap="round" />
+            <circle cx="27.8" cy="17.5" r="2.2" fill="#193b35" />
+            <circle cx="27.8" cy="17.5" r="1" fill="#e6c47a" />
+            <circle cx="28.4" cy="16.9" r="0.55" fill="#fff" />
+            <path d="M25.5 14.4L30.2 15.2" stroke="#244a44" strokeWidth="1.1" strokeLinecap="round" />
           </>
         ) : mood === "curious" ? (
           <>
-            <circle cx="30.2" cy="20.2" r="2.9" fill="#1e443d" />
-            <circle cx="31" cy="19.3" r="1" fill="#fff" />
-            <path d="M27.5 16.2C29.5 14.8 31.5 15 33 16.2" stroke="#2c5b53" strokeWidth="1.3" strokeLinecap="round" />
+            <circle cx="27.8" cy="17.6" r="2.3" fill="#193b35" />
+            <circle cx="28.5" cy="16.8" r="0.85" fill="#fff" />
+            <path d="M25.5 14.1C27.2 12.9 29 13.1 30.2 14.2" stroke="#244a44" strokeWidth="1.1" strokeLinecap="round" />
           </>
         ) : (
           <g className="ai-pet-eyes-idle">
-            <circle cx="30.2" cy="20" r="2.6" fill="#1e443d" />
-            <circle cx="31" cy="19.2" r="0.9" fill="#fff" />
+            <circle cx="27.8" cy="17.5" r="2.1" fill="#193b35" />
+            <circle cx="28.4" cy="16.8" r="0.8" fill="#fff" />
           </g>
         )}
       </g>
@@ -133,8 +196,8 @@ function QingHeSvg({ mood }: { mood: PetMood }) {
       {/* Gold Star Sparkles when thinking or happy */}
       {(mood === "thinking" || mood === "happy") && (
         <g className="ai-pet-sparkles">
-          <path d="M16 10L17.2 12.8L20 14L17.2 15.2L16 18L14.8 15.2L12 14L14.8 12.8Z" fill="#d3b27b" />
-          <path d="M62 15L63 17.4L65.4 18.4L63 19.4L62 21.8L61 19.4L58.6 18.4L61 17.4Z" fill="#d3b27b" />
+          <path d="M13 8L14.2 10.8L17 12L14.2 13.2L13 16L11.8 13.2L9 12L11.8 10.8Z" fill="#d3b27b" />
+          <path d="M76 16L77 18.4L79.4 19.4L77 20.4L76 22.8L75 20.4L72.6 19.4L75 18.4Z" fill="#d3b27b" />
         </g>
       )}
     </svg>
