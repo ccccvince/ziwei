@@ -25,179 +25,135 @@ const PET_TIPS: Record<PetContext, Array<{ bubble: string; prompt?: string }>> =
   ],
 };
 
-function QingHeSvg({ mood }: { mood: PetMood }) {
+function XuanNiaoSvg({ mood }: { mood: PetMood }) {
   return (
     <svg
-      className={`ai-pet-svg is-${mood}`}
-      viewBox="0 0 96 88"
+      className={`ai-pet-svg xuanniao-svg is-${mood}`}
+      viewBox="0 0 112 96"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id="qh-body-grad" x1="28" y1="22" x2="68" y2="66" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#fffdf7" />
-          <stop offset="65%" stopColor="#f3ecdc" />
-          <stop offset="100%" stopColor="#e2d9c5" />
-        </linearGradient>
-        <linearGradient id="qh-wing-grad" x1="36" y1="32" x2="82" y2="56" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#72b0a2" />
-          <stop offset="55%" stopColor="#2e6359" />
-          <stop offset="100%" stopColor="#193b35" />
-        </linearGradient>
-        <linearGradient id="qh-wing-light" x1="34" y1="36" x2="72" y2="50" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#a7d5ca" />
-          <stop offset="100%" stopColor="#468377" />
-        </linearGradient>
-        <linearGradient id="qh-crown-grad" x1="24" y1="9" x2="36" y2="16" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#cf5542" />
-          <stop offset="100%" stopColor="#943326" />
-        </linearGradient>
-      </defs>
-
-      {/* Soft ink-wash cloud halo */}
-      <ellipse cx="48" cy="78" rx="22" ry="3.2" fill="#244a44" opacity="0.12" />
-      <path d="M22 73C29 70 37 70 43 72C49 74 58 74 66 71" stroke="#d3b27b" strokeWidth="1.1" strokeLinecap="round" opacity="0.45" />
-
-      {/* Graceful slender legs (one poised slightly) */}
-      <path d="M44 59L43 76M43 76L38 78M43 76L46 78" stroke="#b99049" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M51 58L53 69L57 74M57 74L54 76M57 74L60 75" stroke="#b99049" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" opacity="0.88" />
-
-      {/* Far wing (subtle depth behind body) */}
-      <path
-        className="ai-pet-wing-back"
-        d="M42 41C53 28 70 27 80 35C73 43 59 48 44 46Z"
-        fill="#244f47"
-        opacity="0.82"
-      />
-
-      {/* Layered dark-jade tail plumes */}
-      <path d="M58 51C69 48 79 52 84 59C75 59 66 57 57 55Z" fill="#17332e" />
-      <path d="M60 48C72 44 82 47 86 53C77 54 68 53 59 52Z" fill="#25544b" />
-      <path d="M62 45C73 40 81 42 84 47C76 48 68 48 61 48Z" fill="#3c776b" />
-
-      {/* Flowing S-curve body & neck silhouette */}
-      <path
-        d="M35 42C30 46 28 54 35 59C43 64 58 61 65 52C70 46 66 39 56 39C48 39 41 38 35 42Z"
-        fill="url(#qh-body-grad)"
-        stroke="#244a44"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      />
-
-      {/* Primary layered celadon wing */}
-      <g className="ai-pet-wing-front">
+      {/* Sweeping Tail Plumes (4 bold ShanHaiJing plumes on left) */}
+      <g className="xn-tail">
         <path
-          d="M40 43C50 33 69 34 78 44C70 53 54 56 40 51Z"
-          fill="url(#qh-wing-grad)"
-          stroke="#193b35"
-          strokeWidth="1.1"
-          strokeLinejoin="round"
+          d="M42 63C31 66 22 61 20 51C24 56 31 59 41 58Z"
+          className="xn-ink"
         />
         <path
-          d="M42 43C51 37 64 38 71 44C63 48 51 49 42 46Z"
-          fill="url(#qh-wing-light)"
-          opacity="0.72"
+          d="M43 59C30 57 24 44 26 30C29 41 34 50 44 54Z"
+          className="xn-ink"
         />
         <path
-          d="M48 44C55 41 63 42 69 45M46 47C53 45 61 46 66 49"
-          stroke="#e8f3ef"
-          strokeWidth="0.9"
-          strokeLinecap="round"
-          opacity="0.65"
+          d="M46 56C35 50 32 35 35 23C37 35 40 46 48 52Z"
+          className="xn-ink"
+        />
+        <path
+          d="M50 54C41 45 40 31 44 21C45 32 47 43 52 50Z"
+          className="xn-ink"
+        />
+        {/* Tail base body */}
+        <path
+          d="M38 61C43 54 53 53 60 59C54 65 44 66 38 61Z"
+          className="xn-ink"
         />
       </g>
 
-      {/* Graceful S-curved Neck & Head Group */}
-      <g className="ai-pet-head">
-        {/* Neck */}
+      {/* Left Grand Upswept Wing with carved feather blades */}
+      <g className="ai-pet-wing-back">
         <path
-          d="M37 46C31 41 27 33 28 24C29 18 32 15 35 16C36 22 35 28 38 35C40 39 43 43 41 47Z"
-          fill="url(#qh-body-grad)"
-          stroke="#244a44"
-          strokeWidth="1.35"
+          d="M62 55C54 44 50 31 51 16C55 23 58 31 63 39C65 45 66 51 62 55Z"
+          className="xn-ink"
+        />
+        {/* Individual carved feather rays */}
+        <path
+          d="M52 24L60 32M50 31L59 38M49 38L58 43M50 45L59 48M53 51L61 52"
+          className="xn-ink-stroke"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+        />
+      </g>
+
+      {/* Poised Talons / Legs */}
+      <g className="xn-legs">
+        <path
+          d="M61 63L55 71L66 80M66 80L61 83M66 80L72 82"
+          className="xn-ink-stroke"
+          strokeWidth="3"
+          strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {/* Ink-jade throat accent */}
         <path
-          d="M34 39C32 34 32 28 33 23"
-          stroke="#2c5b53"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          opacity="0.45"
-        />
-
-        {/* Refined Oval Head */}
-        <ellipse
-          cx="30.5"
-          cy="18.5"
-          rx="8.5"
-          ry="7.2"
-          transform="rotate(-8 30.5 18.5)"
-          fill="#fffdf7"
-          stroke="#244a44"
-          strokeWidth="1.35"
-        />
-
-        {/* Characteristic crane dark-jade cheek/neck ribbon */}
-        <path
-          d="M31.5 18.5C34.5 19.5 36.5 22.5 35.5 27"
-          stroke="#244a44"
+          d="M66 64L70 76L66 80"
+          className="xn-ink-stroke"
           strokeWidth="2.4"
           strokeLinecap="round"
-          opacity="0.72"
-        />
-
-        {/* Cinnabar Crown (朱砂丹顶) */}
-        <path
-          d="M27 12.8C29.5 10.2 34.5 10.4 36.5 13.5C34 14.5 29.5 14.4 27 12.8Z"
-          fill="url(#qh-crown-grad)"
-        />
-
-        {/* Cheek Blush */}
-        <ellipse cx="27.2" cy="21.5" rx="2.3" ry="1.3" fill="#d46a5a" opacity={mood === "happy" ? "0.72" : "0.35"} />
-
-        {/* Slender Tapered Gold Beak */}
-        <path
-          d={mood === "happy" ? "M22.5 18.2L9.5 19.6L22.5 21.5Z" : "M22.5 18L10 19.5L22.5 20.8Z"}
-          fill="#d3b27b"
-          stroke="#8a682d"
-          strokeWidth="0.9"
           strokeLinejoin="round"
         />
-        {mood === "happy" && (
-          <path d="M22 19.8L15 20" stroke="#8a682d" strokeWidth="0.8" strokeLinecap="round" />
-        )}
+      </g>
 
-        {/* Expressive Eyes */}
+      {/* Body & S-Curved Neck */}
+      <g className="ai-pet-head">
+        {/* Flowing Body + S-Neck */}
+        <path
+          d="M56 61C63 66 74 63 77 54C79 47 74 41 69 36C65 32 64 25 69 21C71 19 74 19 76 21C74 24 72 28 74 33C79 39 85 47 82 58C78 68 64 71 55 64Z"
+          className="xn-ink"
+        />
+
+        {/* Twin Crown Crest Ribbons (凤冠双翎) */}
+        <path
+          d="M68 18C63 13 58 12 54 9C59 10 64 11 70 16Z"
+          className="xn-accent"
+        />
+        <path
+          d="M71 17C67 11 63 9 60 6C65 8 69 10 73 16Z"
+          className="xn-ink"
+        />
+
+        {/* Proud Head & Sharp Beak */}
+        <ellipse cx="73.5" cy="20" rx="5.6" ry="4.5" className="xn-ink" />
+        <path d="M78.5 18.5L88 21L78 22.8Z" className="xn-gold" />
+
+        {/* Expressive Eye (carved out in paper/gold so it reads clearly) */}
         {mood === "happy" ? (
-          <path d="M25.2 17.8C26.5 15.8 29.2 15.8 30.5 17.8" stroke="#193b35" strokeWidth="1.8" strokeLinecap="round" />
+          <path
+            d="M71.8 19.8C73 18.2 75.2 18.2 76.2 19.8"
+            className="xn-eye-cut"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
         ) : mood === "thinking" ? (
           <>
-            <circle cx="27.8" cy="17.5" r="2.2" fill="#193b35" />
-            <circle cx="27.8" cy="17.5" r="1" fill="#e6c47a" />
-            <circle cx="28.4" cy="16.9" r="0.55" fill="#fff" />
-            <path d="M25.5 14.4L30.2 15.2" stroke="#244a44" strokeWidth="1.1" strokeLinecap="round" />
-          </>
-        ) : mood === "curious" ? (
-          <>
-            <circle cx="27.8" cy="17.6" r="2.3" fill="#193b35" />
-            <circle cx="28.5" cy="16.8" r="0.85" fill="#fff" />
-            <path d="M25.5 14.1C27.2 12.9 29 13.1 30.2 14.2" stroke="#244a44" strokeWidth="1.1" strokeLinecap="round" />
+            <circle cx="74" cy="19.5" r="1.8" className="xn-gold" />
+            <circle cx="74.4" cy="19.2" r="0.6" fill="#fff" />
           </>
         ) : (
           <g className="ai-pet-eyes-idle">
-            <circle cx="27.8" cy="17.5" r="2.1" fill="#193b35" />
-            <circle cx="28.4" cy="16.8" r="0.8" fill="#fff" />
+            <circle cx="74" cy="19.5" r="1.7" className="xn-eye-fill" />
+            <circle cx="74.5" cy="19" r="0.55" fill="#172522" />
           </g>
         )}
+      </g>
+
+      {/* Right Forward Wing */}
+      <g className="ai-pet-wing-front">
+        <path
+          d="M80 57C88 53 93 43 91 31C87 38 83 45 78 50Z"
+          className="xn-ink"
+        />
+        <path
+          d="M90 34L83 41M91 40L83 45M90 46L82 49M88 52L80 53"
+          className="xn-ink-stroke"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
       </g>
 
       {/* Gold Star Sparkles when thinking or happy */}
       {(mood === "thinking" || mood === "happy") && (
         <g className="ai-pet-sparkles">
-          <path d="M13 8L14.2 10.8L17 12L14.2 13.2L13 16L11.8 13.2L9 12L11.8 10.8Z" fill="#d3b27b" />
-          <path d="M76 16L77 18.4L79.4 19.4L77 20.4L76 22.8L75 20.4L72.6 19.4L75 18.4Z" fill="#d3b27b" />
+          <path d="M16 14L17.3 17L20.3 18.3L17.3 19.6L16 22.6L14.7 19.6L11.7 18.3L14.7 17Z" className="xn-gold" />
+          <path d="M96 14L97 16.4L99.4 17.4L97 18.4L96 20.8L95 18.4L92.6 17.4L95 16.4Z" className="xn-gold" />
         </g>
       )}
     </svg>
@@ -249,10 +205,10 @@ export default function AiCompanionPet({
             onSuggestPrompt(currentTip.prompt);
           }
         }}
-        title={loading ? "青鹤正在推演…" : currentTip.bubble}
-        aria-label="伴读青鹤"
+        title={loading ? "玄鸟正在推演…" : currentTip.bubble}
+        aria-label="伴读玄鸟"
       >
-        <QingHeSvg mood={mood} />
+        <XuanNiaoSvg mood={mood} />
       </button>
     );
   }
@@ -266,22 +222,22 @@ export default function AiCompanionPet({
   }
 
   return (
-    <div className="ai-pet-empty" aria-label="AI 伴读青鹤">
+    <div className="ai-pet-empty" aria-label="AI 伴读玄鸟">
       <div className="ai-pet-empty-avatar">
         <button
           type="button"
           className="ai-pet-stage"
           onClick={handlePoke}
-          aria-label="轻触伴读青鹤切换灵感"
-          title="轻触青鹤，换一句灵感"
+          aria-label="轻触伴读玄鸟切换灵感"
+          title="轻触玄鸟，换一句灵感"
         >
-          <QingHeSvg mood={mood} />
+          <XuanNiaoSvg mood={mood} />
         </button>
         <button
           type="button"
           className="ai-pet-hide"
           onClick={() => setHidden(true)}
-          aria-label="收起伴读青鹤"
+          aria-label="收起伴读玄鸟"
           title="切换为文字印章"
         >
           ×
@@ -289,7 +245,7 @@ export default function AiCompanionPet({
       </div>
       <div className="ai-pet-empty-bubble">
         {loading ? (
-          <span>青鹤正在核对盘面推演中…</span>
+          <span>玄鸟正在核对盘面推演中…</span>
         ) : currentTip.prompt && onSuggestPrompt ? (
           <button
             type="button"
