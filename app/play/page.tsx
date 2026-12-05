@@ -268,14 +268,17 @@ export default function PlayPage() {
       ctx.fill();
 
       // Body
-      ctx.fillStyle = "#f4efe4";
+      ctx.fillStyle = "#fcfaf4";
+      ctx.strokeStyle = isDark ? "#8cd4c5" : "#244a44";
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.ellipse(0, 2, 16, 10.5, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
 
       // Animated wing
       const wingLift = Math.sin(wing) * 11;
-      ctx.fillStyle = isDark ? "#3e7a6f" : "#2c5b53";
+      ctx.fillStyle = isDark ? "#3e7a6f" : "#244a44";
       ctx.beginPath();
       ctx.moveTo(-5, 0);
       ctx.quadraticCurveTo(2, -16 - wingLift, -16, -6 - wingLift * 0.6);
@@ -284,18 +287,28 @@ export default function PlayPage() {
       ctx.fill();
 
       // Neck & Head
-      ctx.strokeStyle = "#f4efe4";
-      ctx.lineWidth = 6.5;
+      ctx.strokeStyle = isDark ? "#8cd4c5" : "#244a44";
+      ctx.lineWidth = 8.2;
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(10, 0);
       ctx.quadraticCurveTo(16, -8, 19, -13);
       ctx.stroke();
 
-      ctx.fillStyle = "#f4efe4";
+      ctx.strokeStyle = "#fcfaf4";
+      ctx.lineWidth = 5.4;
+      ctx.beginPath();
+      ctx.moveTo(10, 0);
+      ctx.quadraticCurveTo(16, -8, 19, -13);
+      ctx.stroke();
+
+      ctx.fillStyle = "#fcfaf4";
+      ctx.strokeStyle = isDark ? "#8cd4c5" : "#244a44";
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.arc(20, -14, 7.5, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
 
       // Cinnabar crown
       ctx.fillStyle = "#a34738";

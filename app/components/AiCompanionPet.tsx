@@ -52,8 +52,8 @@ function QingHeSvg({ mood }: { mood: PetMood }) {
         fill="#346c62"
       />
 
-      {/* Body (宣纸白腹 + 青羽背) */}
-      <ellipse cx="43" cy="48" rx="16" ry="12" fill="#f4efe4" />
+      {/* Body (宣纸白腹 + 黛青描边) */}
+      <ellipse cx="43" cy="48" rx="16" ry="12" fill="#fcfaf4" stroke="#244a44" strokeWidth="1.6" />
       <path d="M31 44C36 38 50 38 56 44C52 36 38 35 31 44Z" fill="#7ab5a8" opacity="0.55" />
 
       {/* Front Wing */}
@@ -66,23 +66,29 @@ function QingHeSvg({ mood }: { mood: PetMood }) {
 
       {/* Neck & Head Group (can tilt in curious/thinking mood) */}
       <g className="ai-pet-head">
-        {/* Graceful curved neck */}
+        {/* Graceful curved neck with ink outline */}
         <path
           d="M33 45C29 38 29 31 32 24"
-          stroke="#f4efe4"
-          strokeWidth="9.5"
+          stroke="#244a44"
+          strokeWidth="12"
+          strokeLinecap="round"
+        />
+        <path
+          d="M33 45C29 38 29 31 32 24"
+          stroke="#fcfaf4"
+          strokeWidth="9"
           strokeLinecap="round"
         />
         <path
           d="M35.5 43C33 37 33 32 34.5 26"
           stroke="#2c5b53"
-          strokeWidth="3"
+          strokeWidth="2.6"
           strokeLinecap="round"
           opacity="0.35"
         />
 
         {/* Head */}
-        <circle cx="33" cy="21" r="10.5" fill="#f4efe4" />
+        <circle cx="33" cy="21" r="10.5" fill="#fcfaf4" stroke="#244a44" strokeWidth="1.6" />
 
         {/* Cinnabar Crown (丹顶) */}
         <ellipse cx="34" cy="12.2" rx="5.2" ry="2.8" fill="#a34738" />
