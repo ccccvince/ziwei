@@ -1896,7 +1896,7 @@ export default function Home() {
                       variant="empty"
                       onSuggestPrompt={(prompt) => { void sendChat(prompt); }}
                     />
-                    <p>{companionChart ? "已经加载两张命盘，可以问问彼此怎么相处、合作和沟通。" : "可以先选一个主题，也可以直接问你最关心的事。回答会把盘上的依据和日常生活放在一起说。"}</p>
+                    {companionChart && <p>已经加载两张命盘，可以问问彼此怎么相处、合作和沟通。</p>}
                     <div className="local-preview">
                       <span>先看一眼 · {question}</span>
                       <p>{questionAnswer}</p>

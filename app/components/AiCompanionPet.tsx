@@ -29,131 +29,191 @@ function XuanNiaoSvg({ mood }: { mood: PetMood }) {
   return (
     <svg
       className={`ai-pet-svg xuanniao-svg is-${mood}`}
-      viewBox="0 0 112 96"
+      viewBox="0 0 120 104"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      {/* Sweeping Tail Plumes (4 bold ShanHaiJing plumes on left) */}
+      {/* Delicate cloud mist under feet */}
+      <path
+        d="M28 89C41 85 55 86 67 88C78 90 89 89 96 86"
+        className="xn-gold-stroke"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        opacity="0.45"
+      />
+
+      {/* Four Graceful Sweeping Tail Plumes (tapered calligraphic curves) */}
       <g className="xn-tail">
         <path
-          d="M42 63C31 66 22 61 20 51C24 56 31 59 41 58Z"
+          d="M45 69C33 73 21 69 16 58C23 63 32 64 44 63Z"
           className="xn-ink"
         />
         <path
-          d="M43 59C30 57 24 44 26 30C29 41 34 50 44 54Z"
+          d="M46 65C32 63 23 50 22 35C27 45 34 55 46 59Z"
           className="xn-ink"
         />
         <path
-          d="M46 56C35 50 32 35 35 23C37 35 40 46 48 52Z"
+          d="M49 61C37 54 32 39 34 25C37 37 42 49 50 56Z"
           className="xn-ink"
         />
         <path
-          d="M50 54C41 45 40 31 44 21C45 32 47 43 52 50Z"
-          className="xn-ink"
+          d="M53 58C44 48 41 33 44 21C46 33 49 45 55 53Z"
+          className="xn-ink-soft"
         />
-        {/* Tail base body */}
+        {/* Subtle gold & cinnabar tail tips */}
         <path
-          d="M38 61C43 54 53 53 60 59C54 65 44 66 38 61Z"
-          className="xn-ink"
+          d="M22 35C23 39 25 43 27 46"
+          className="xn-gold-stroke"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+          opacity="0.7"
+        />
+        <path
+          d="M34 25C34.5 29 36 33 38 37"
+          className="xn-accent-stroke"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+          opacity="0.85"
         />
       </g>
 
-      {/* Left Grand Upswept Wing with carved feather blades */}
+      {/* Left Grand Upswept Wing (6 individually sculpted feather blades) */}
       <g className="ai-pet-wing-back">
         <path
-          d="M62 55C54 44 50 31 51 16C55 23 58 31 63 39C65 45 66 51 62 55Z"
+          d="M62 58C57 44 54 29 55 14C59 23 63 35 66 49C67 53 65 57 62 58Z"
           className="xn-ink"
         />
-        {/* Individual carved feather rays */}
         <path
-          d="M52 24L60 32M50 31L59 38M49 38L58 43M50 45L59 48M53 51L61 52"
-          className="xn-ink-stroke"
-          strokeWidth="3.2"
+          d="M61 52C52 44 45 34 44 22C49 30 56 39 63 47Z"
+          className="xn-ink"
+        />
+        <path
+          d="M60 54C50 48 42 40 40 30C47 36 54 43 62 50Z"
+          className="xn-ink-soft"
+        />
+        <path
+          d="M60 56C49 52 41 47 39 39C46 43 54 48 61 53Z"
+          className="xn-ink"
+        />
+        <path
+          d="M59 58C49 56 42 53 40 47C47 49 54 52 60 56Z"
+          className="xn-ink-soft"
+        />
+        {/* Fine gold wing vein */}
+        <path
+          d="M57 22C59 32 61 42 63 51"
+          className="xn-gold-stroke"
+          strokeWidth="1.1"
           strokeLinecap="round"
+          opacity="0.65"
         />
       </g>
 
-      {/* Poised Talons / Legs */}
+      {/* Poised Slender Crane Legs & Talons */}
       <g className="xn-legs">
         <path
-          d="M61 63L55 71L66 80M66 80L61 83M66 80L72 82"
-          className="xn-ink-stroke"
-          strokeWidth="3"
+          d="M64 68L59 77L70 86M70 86L64 89M70 86L76 88"
+          className="xn-gold-stroke"
+          strokeWidth="2.1"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         <path
-          d="M66 64L70 76L66 80"
-          className="xn-ink-stroke"
-          strokeWidth="2.4"
+          d="M70 69L73 80L70 86"
+          className="xn-gold-stroke"
+          strokeWidth="1.8"
           strokeLinecap="round"
           strokeLinejoin="round"
+          opacity="0.85"
         />
       </g>
 
-      {/* Body & S-Curved Neck */}
+      {/* Sculpted Body & Graceful S-Curved Neck */}
       <g className="ai-pet-head">
-        {/* Flowing Body + S-Neck */}
+        {/* Tail-to-breast body curve */}
         <path
-          d="M56 61C63 66 74 63 77 54C79 47 74 41 69 36C65 32 64 25 69 21C71 19 74 19 76 21C74 24 72 28 74 33C79 39 85 47 82 58C78 68 64 71 55 64Z"
+          d="M43 65C48 58 58 57 65 61C73 65 82 61 84 52C86 44 80 38 74 34C69 30 68 23 73 19C75 17 79 17 81 20C79 23 77 27 79 32C85 38 92 47 88 59C83 71 67 75 56 71C50 69 45 68 43 65Z"
           className="xn-ink"
         />
 
-        {/* Twin Crown Crest Ribbons (凤冠双翎) */}
+        {/* Subtle gold breast plumage curves */}
         <path
-          d="M68 18C63 13 58 12 54 9C59 10 64 11 70 16Z"
+          d="M66 64C74 64 81 59 83 51M69 59C76 58 80 54 81 48"
+          className="xn-gold-stroke"
+          strokeWidth="1.1"
+          strokeLinecap="round"
+          opacity="0.65"
+        />
+
+        {/* Twin Flowing Phoenix Crown Ribbons (朱砂凤冠双翎) */}
+        <path
+          d="M72 17C66 11 59 10 53 7C59 7 66 8 74 14Z"
           className="xn-accent"
         />
         <path
-          d="M71 17C67 11 63 9 60 6C65 8 69 10 73 16Z"
+          d="M75 16C71 10 66 7 61 4C67 5 72 8 77 15Z"
           className="xn-ink"
         />
 
-        {/* Proud Head & Sharp Beak */}
-        <ellipse cx="73.5" cy="20" rx="5.6" ry="4.5" className="xn-ink" />
-        <path d="M78.5 18.5L88 21L78 22.8Z" className="xn-gold" />
+        {/* Refined Head */}
+        <ellipse cx="77.5" cy="19" rx="6.2" ry="4.8" transform="rotate(-6 77.5 19)" className="xn-ink" />
+        {/* Tapered Gold Beak */}
+        <path d="M83 17.5L94 20.2L82.5 21.8Z" className="xn-gold" />
 
-        {/* Expressive Eye (carved out in paper/gold so it reads clearly) */}
+        {/* Expressive Eye */}
         {mood === "happy" ? (
           <path
-            d="M71.8 19.8C73 18.2 75.2 18.2 76.2 19.8"
+            d="M75.5 18.8C76.8 17.1 79.2 17.1 80.3 18.8"
             className="xn-eye-cut"
-            strokeWidth="1.6"
+            strokeWidth="1.7"
             strokeLinecap="round"
           />
         ) : mood === "thinking" ? (
           <>
-            <circle cx="74" cy="19.5" r="1.8" className="xn-gold" />
-            <circle cx="74.4" cy="19.2" r="0.6" fill="#fff" />
+            <circle cx="78" cy="18.5" r="2" className="xn-gold" />
+            <circle cx="78.5" cy="18.1" r="0.65" fill="#fff" />
           </>
         ) : (
           <g className="ai-pet-eyes-idle">
-            <circle cx="74" cy="19.5" r="1.7" className="xn-eye-fill" />
-            <circle cx="74.5" cy="19" r="0.55" fill="#172522" />
+            <circle cx="78" cy="18.5" r="1.9" className="xn-eye-fill" />
+            <circle cx="78.5" cy="18" r="0.6" fill="#172522" />
           </g>
         )}
       </g>
 
-      {/* Right Forward Wing */}
+      {/* Right Forward Wing (5 sculpted upward feathers) */}
       <g className="ai-pet-wing-front">
         <path
-          d="M80 57C88 53 93 43 91 31C87 38 83 45 78 50Z"
+          d="M84 59C93 52 99 39 97 24C92 33 88 43 82 52Z"
           className="xn-ink"
         />
         <path
-          d="M90 34L83 41M91 40L83 45M90 46L82 49M88 52L80 53"
-          className="xn-ink-stroke"
-          strokeWidth="3"
+          d="M84 56C94 50 101 40 102 30C96 37 90 45 83 52Z"
+          className="xn-ink-soft"
+        />
+        <path
+          d="M83 57C93 53 100 46 102 38C96 43 89 49 82 54Z"
+          className="xn-ink"
+        />
+        <path
+          d="M82 58C91 56 98 52 100 46C94 49 88 53 81 56Z"
+          className="xn-ink-soft"
+        />
+        <path
+          d="M94 31C92 40 88 48 84 54"
+          className="xn-gold-stroke"
+          strokeWidth="1.1"
           strokeLinecap="round"
+          opacity="0.65"
         />
       </g>
 
       {/* Gold Star Sparkles when thinking or happy */}
       {(mood === "thinking" || mood === "happy") && (
         <g className="ai-pet-sparkles">
-          <path d="M16 14L17.3 17L20.3 18.3L17.3 19.6L16 22.6L14.7 19.6L11.7 18.3L14.7 17Z" className="xn-gold" />
-          <path d="M96 14L97 16.4L99.4 17.4L97 18.4L96 20.8L95 18.4L92.6 17.4L95 16.4Z" className="xn-gold" />
+          <path d="M16 14L17.4 17.2L20.6 18.6L17.4 20L16 23.2L14.6 20L11.4 18.6L14.6 17.2Z" className="xn-gold" />
+          <path d="M104 13L105.1 15.6L107.7 16.7L105.1 17.8L104 20.4L102.9 17.8L100.3 16.7L102.9 15.6Z" className="xn-gold" />
         </g>
       )}
     </svg>

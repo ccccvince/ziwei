@@ -6394,21 +6394,20 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
 }
 .ai-pet-empty-avatar {
   position: relative;
-  width: 112px;
-  height: 112px;
+  width: 124px;
+  height: 124px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(36, 74, 68, 0.2);
-  background: radial-gradient(circle at 50% 45%, rgba(36, 74, 68, 0.08), rgba(163, 71, 56, 0.04));
-  box-shadow: 0 0 0 8px rgba(36, 74, 68, 0.03);
+  border: 1px solid rgba(36, 74, 68, 0.14);
+  background: radial-gradient(circle at 50% 45%, rgba(36, 74, 68, 0.06), rgba(211, 178, 123, 0.06));
 }
 .ai-pet-empty-avatar .ai-pet-stage {
   padding: 0;
 }
 .ai-pet-empty-avatar .ai-pet-svg {
-  width: 96px;
-  height: 84px;
+  width: 112px;
+  height: 98px;
 }
 .ai-pet-empty-avatar .ai-pet-hide {
   position: absolute;
@@ -6475,14 +6474,23 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
 .xuanniao-svg .xn-ink {
   fill: #1b2d29;
 }
+.xuanniao-svg .xn-ink-soft {
+  fill: #2d554d;
+}
 .xuanniao-svg .xn-ink-stroke {
   stroke: #1b2d29;
 }
 .xuanniao-svg .xn-accent {
   fill: #a34738;
 }
+.xuanniao-svg .xn-accent-stroke {
+  stroke: #a34738;
+}
 .xuanniao-svg .xn-gold {
   fill: #c69c53;
+}
+.xuanniao-svg .xn-gold-stroke {
+  stroke: #c69c53;
 }
 .xuanniao-svg .xn-eye-fill {
   fill: #f7f1e5;
@@ -6493,14 +6501,23 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
 [data-theme="dark"] .xuanniao-svg .xn-ink {
   fill: #e5decb;
 }
+[data-theme="dark"] .xuanniao-svg .xn-ink-soft {
+  fill: #9dc7bd;
+}
 [data-theme="dark"] .xuanniao-svg .xn-ink-stroke {
   stroke: #e5decb;
 }
 [data-theme="dark"] .xuanniao-svg .xn-accent {
   fill: #ee8a7b;
 }
+[data-theme="dark"] .xuanniao-svg .xn-accent-stroke {
+  stroke: #ee8a7b;
+}
 [data-theme="dark"] .xuanniao-svg .xn-gold {
   fill: #e6c47a;
+}
+[data-theme="dark"] .xuanniao-svg .xn-gold-stroke {
+  stroke: #e6c47a;
 }
 [data-theme="dark"] .xuanniao-svg .xn-eye-fill {
   fill: #17211e;
@@ -6587,12 +6604,12 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
 
 @media (max-width: 900px) {
   .ai-pet-empty-avatar {
-    width: 92px;
-    height: 92px;
+    width: 102px;
+    height: 102px;
   }
   .ai-pet-empty-avatar .ai-pet-svg {
-    width: 78px;
-    height: 68px;
+    width: 90px;
+    height: 78px;
   }
 }
 
