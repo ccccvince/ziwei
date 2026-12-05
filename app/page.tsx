@@ -1460,6 +1460,7 @@ export default function Home() {
             <i className="header-nav-divider" aria-hidden="true" />
             <Link className="header-mode-link header-desktop-nav-link" href="/cases">档案</Link>
             <Link className="header-mode-link header-desktop-nav-link" href="/academy">学堂</Link>
+            <Link className="header-mode-link header-desktop-nav-link" href="/play">雅趣</Link>
             <Link className="header-mode-link header-desktop-nav-link" href="/vip">会员</Link>
           </div>
           <VipFeatureStrip />
@@ -1475,6 +1476,7 @@ export default function Home() {
         <a href="#about">说明</a>
         <Link href="/cases">档案</Link>
         <Link href="/academy">学堂</Link>
+        <Link href="/play">雅趣</Link>
         <Link href="/vip">会员</Link>
       </nav>
 

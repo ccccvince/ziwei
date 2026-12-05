@@ -4,7 +4,7 @@ import Link from "next/link";
 import AccountPanel from "./AccountPanel";
 import ThemeToggle from "./ThemeToggle";
 
-export type SubpageRouteKey = "cases" | "academy" | "profile" | "vip";
+export type SubpageRouteKey = "cases" | "academy" | "profile" | "vip" | "play";
 
 const DESKTOP_NAV_ITEMS: Array<{ key: string; href: string; label: string }> = [
   { key: "ziwei", href: "/", label: "紫微" },
@@ -12,6 +12,7 @@ const DESKTOP_NAV_ITEMS: Array<{ key: string; href: string; label: string }> = [
   { key: "zhouyi", href: "/zhouyi", label: "周易" },
   { key: "cases", href: "/cases", label: "档案" },
   { key: "academy", href: "/academy", label: "学堂" },
+  { key: "play", href: "/play", label: "雅趣" },
   { key: "vip", href: "/vip", label: "会员" },
 ];
 

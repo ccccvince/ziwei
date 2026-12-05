@@ -669,7 +669,7 @@ export default function ZhouyiPage() {
     <main className="app-shell zhouyi-shell">
       <header className="site-header">
         <Link className="brand" href="/" aria-label="知微首页"><span className="seal">知</span><span><strong>知微</strong></span></Link>
-        <div className="header-actions"><div className="header-product-nav" aria-label="命理工具与全站导航"><Link className="header-mode-link" href="/">紫微</Link><Link className="header-mode-link" href="/bazi">八字</Link><Link className="header-mode-link active" href="/zhouyi" aria-current="page">周易</Link><Link className="header-synastry-button" href="/?synastry=1#synastry">合盘</Link><i className="header-nav-divider" aria-hidden="true" /><Link className="header-mode-link header-desktop-nav-link" href="/cases">档案</Link><Link className="header-mode-link header-desktop-nav-link" href="/academy">学堂</Link><Link className="header-mode-link header-desktop-nav-link" href="/vip">会员</Link></div><VipFeatureStrip /><div className="header-tools"><ThemeToggle /><AnnouncementPanel /><FeedbackPanel /><AccountPanel /></div></div>
+        <div className="header-actions"><div className="header-product-nav" aria-label="命理工具与全站导航"><Link className="header-mode-link" href="/">紫微</Link><Link className="header-mode-link" href="/bazi">八字</Link><Link className="header-mode-link active" href="/zhouyi" aria-current="page">周易</Link><Link className="header-synastry-button" href="/?synastry=1#synastry">合盘</Link><i className="header-nav-divider" aria-hidden="true" /><Link className="header-mode-link header-desktop-nav-link" href="/cases">档案</Link><Link className="header-mode-link header-desktop-nav-link" href="/academy">学堂</Link><Link className="header-mode-link header-desktop-nav-link" href="/play">雅趣</Link><Link className="header-mode-link header-desktop-nav-link" href="/vip">会员</Link></div><VipFeatureStrip /><div className="header-tools"><ThemeToggle /><AnnouncementPanel /><FeedbackPanel /><AccountPanel /></div></div>
        </header>
 
        <nav className="mobile-section-nav" aria-label="本页快捷导航">
@@ -678,6 +678,7 @@ export default function ZhouyiPage() {
          <a href="#zhouyi-chat">解卦</a>
          <Link href="/cases">档案</Link>
          <Link href="/academy">学堂</Link>
+         <Link href="/play">雅趣</Link>
          <Link href="/vip">会员</Link>
        </nav>
 
