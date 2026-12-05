@@ -25,108 +25,110 @@ const PET_TIPS: Record<PetContext, Array<{ bubble: string; prompt?: string }>> =
   ],
 };
 
-function InkCatSvg({ mood }: { mood: PetMood }) {
+function QingHeSvg({ mood }: { mood: PetMood }) {
   return (
     <svg
       className={`ai-pet-svg is-${mood}`}
-      viewBox="0 0 80 76"
+      viewBox="0 0 84 78"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      {/* Tail */}
+      {/* Subtle cloud / ground shadow */}
+      <ellipse cx="42" cy="71" rx="18" ry="3.2" fill="#d3b27b" opacity="0.24" />
+
+      {/* Slender legs */}
+      <path d="M38 56L37 68M37 68L33 70M37 68L40 70" stroke="#d3b27b" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M47 56L48 68M48 68L45 70M48 68L51 70" stroke="#d3b27b" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+
+      {/* Tail feathers */}
+      <path d="M54 49C64 47 71 52 73 58C66 57 60 55 54 54Z" fill="#1e443d" />
+      <path d="M55 46C65 42 73 45 75 51C68 51 61 50 55 50Z" fill="#2c5b53" />
+
+      {/* Back Wing */}
       <path
-        className="ai-pet-tail"
-        d="M58 58C68 57 73 48 69 40C67 36 63 37 64 41C65 45 62 51 56 52"
-        stroke="currentColor"
-        strokeWidth="4.5"
-        strokeLinecap="round"
+        className="ai-pet-wing-back"
+        d="M36 37C46 28 60 28 66 36C60 44 48 48 36 45Z"
+        fill="#346c62"
       />
-      {/* Body */}
-      <ellipse cx="40" cy="54" rx="18" ry="15" className="ai-pet-fur" />
-      <ellipse cx="40" cy="56" rx="10" ry="10" className="ai-pet-belly" />
-      {/* Cinnabar collar & gold bell */}
+
+      {/* Body (宣纸白腹 + 青羽背) */}
+      <ellipse cx="43" cy="48" rx="16" ry="12" fill="#f4efe4" />
+      <path d="M31 44C36 38 50 38 56 44C52 36 38 35 31 44Z" fill="#7ab5a8" opacity="0.55" />
+
+      {/* Front Wing */}
       <path
-        d="M27 44C32 47 48 47 53 44"
-        stroke="#a34738"
-        strokeWidth="3.2"
-        strokeLinecap="round"
+        className="ai-pet-wing-front"
+        d="M37 41C47 34 61 36 65 44C57 51 45 53 36 49Z"
+        fill="#2c5b53"
       />
-      <circle cx="40" cy="48" r="2.8" fill="#d3b27b" />
-      {/* Ears */}
-      <path d="M22 30L19 12L33 22Z" className="ai-pet-fur" />
-      <path d="M58 30L61 12L47 22Z" className="ai-pet-fur" />
-      <path d="M23 26L21.5 16.5L30 22.5Z" fill="#d99a8e" opacity="0.7" />
-      <path d="M57 26L58.5 16.5L50 22.5Z" fill="#d99a8e" opacity="0.7" />
-      {/* Head */}
-      <ellipse cx="40" cy="31" rx="20" ry="16" className="ai-pet-fur" />
-      {/* Forehead mark */}
-      <path
-        d="M36 18.5L40 22L44 18.5"
-        stroke="#d3b27b"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        opacity="0.85"
-      />
-      {/* Cheeks */}
-      <ellipse cx="26.5" cy="35" rx="3.2" ry="1.8" fill="#c85a48" opacity={mood === "happy" ? "0.65" : "0.35"} />
-      <ellipse cx="53.5" cy="35" rx="3.2" ry="1.8" fill="#c85a48" opacity={mood === "happy" ? "0.65" : "0.35"} />
+      <path d="M42 44C49 41 56 42 60 45" stroke="#8cc3b7" strokeWidth="1.5" strokeLinecap="round" opacity="0.75" />
 
-      {/* Eyes by mood */}
-      {mood === "happy" ? (
-        <>
-          <path d="M27 31C28.8 28.2 32.2 28.2 34 31" stroke="#f7f1e5" strokeWidth="2.2" strokeLinecap="round" />
-          <path d="M46 31C47.8 28.2 51.2 28.2 53 31" stroke="#f7f1e5" strokeWidth="2.2" strokeLinecap="round" />
-        </>
-      ) : mood === "thinking" ? (
-        <>
-          <circle cx="30.5" cy="30" r="3.4" fill="#e6c47a" />
-          <circle cx="49.5" cy="30" r="3.4" fill="#e6c47a" />
-          <circle cx="31.5" cy="29.3" r="1.4" fill="#172522" />
-          <circle cx="50.5" cy="29.3" r="1.4" fill="#172522" />
-          <circle cx="32.2" cy="28.6" r="0.6" fill="#fff" />
-          <circle cx="51.2" cy="28.6" r="0.6" fill="#fff" />
-        </>
-      ) : mood === "curious" ? (
-        <>
-          <ellipse cx="30.5" cy="30" rx="3.4" ry="3.8" fill="#e6c47a" />
-          <path d="M46 30.5C47.8 28.4 51.2 28.4 53 30.5" stroke="#f7f1e5" strokeWidth="2.1" strokeLinecap="round" />
-          <circle cx="30.8" cy="29.8" r="1.5" fill="#172522" />
-          <circle cx="31.5" cy="28.8" r="0.7" fill="#fff" />
-        </>
-      ) : (
-        <g className="ai-pet-eyes-idle">
-          <circle cx="30.5" cy="30" r="3.2" fill="#e6c47a" />
-          <circle cx="49.5" cy="30" r="3.2" fill="#e6c47a" />
-          <circle cx="30.5" cy="30" r="1.4" fill="#172522" />
-          <circle cx="49.5" cy="30" r="1.4" fill="#172522" />
-          <circle cx="31.4" cy="28.9" r="0.7" fill="#fff" />
-          <circle cx="50.4" cy="28.9" r="0.7" fill="#fff" />
-        </g>
-      )}
+      {/* Neck & Head Group (can tilt in curious/thinking mood) */}
+      <g className="ai-pet-head">
+        {/* Graceful curved neck */}
+        <path
+          d="M33 45C29 38 29 31 32 24"
+          stroke="#f4efe4"
+          strokeWidth="9.5"
+          strokeLinecap="round"
+        />
+        <path
+          d="M35.5 43C33 37 33 32 34.5 26"
+          stroke="#2c5b53"
+          strokeWidth="3"
+          strokeLinecap="round"
+          opacity="0.35"
+        />
 
-      {/* Nose & Mouth */}
-      <path d="M38.5 34.2L40 35.6L41.5 34.2Z" fill="#d99a8e" />
-      {mood === "happy" ? (
-        <path d="M36.5 37C38 39 40 38.6 40 36.8C40 38.6 42 39 43.5 37" stroke="#f7f1e5" strokeWidth="1.5" strokeLinecap="round" />
-      ) : (
-        <path d="M37.2 37.2C38.4 38.3 39.8 38 40 36.6C40.2 38 41.6 38.3 42.8 37.2" stroke="#f7f1e5" strokeWidth="1.4" strokeLinecap="round" />
-      )}
+        {/* Head */}
+        <circle cx="33" cy="21" r="10.5" fill="#f4efe4" />
 
-      {/* Whiskers */}
-      <path d="M18 32L24 33M17.5 35.5L24 35.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.55" />
-      <path d="M62 32L56 33M62.5 35.5L56 35.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.55" />
+        {/* Cinnabar Crown (丹顶) */}
+        <ellipse cx="34" cy="12.2" rx="5.2" ry="2.8" fill="#a34738" />
+        <path d="M29 14C32 11.5 37 11.5 39 14.5" stroke="#c85a48" strokeWidth="1.6" strokeLinecap="round" />
 
-      {/* Paws */}
-      <ellipse cx="32" cy="67" rx="4.2" ry="2.6" className="ai-pet-belly" />
-      <ellipse cx="48" cy="67" rx="4.2" ry="2.6" className="ai-pet-belly" />
+        {/* Cheek Blush */}
+        <ellipse cx="30" cy="24.5" rx="2.6" ry="1.5" fill="#d46a5a" opacity={mood === "happy" ? "0.7" : "0.35"} />
 
-      {/* Sparkles when thinking or happy */}
+        {/* Beak */}
+        <path
+          d={mood === "happy" ? "M23 21.5L12 22.8L23 24.8Z" : "M23 21L12.5 22.6L23 23.8Z"}
+          fill="#d3b27b"
+        />
+        {mood === "happy" && (
+          <path d="M22.5 23.2L16.5 23.3" stroke="#9e7a3d" strokeWidth="1" strokeLinecap="round" />
+        )}
+
+        {/* Expressive Eyes */}
+        {mood === "happy" ? (
+          <path d="M27.2 20.5C28.8 18.2 31.8 18.2 33.4 20.5" stroke="#1e443d" strokeWidth="2.1" strokeLinecap="round" />
+        ) : mood === "thinking" ? (
+          <>
+            <circle cx="30.2" cy="20" r="2.7" fill="#1e443d" />
+            <circle cx="30.2" cy="20" r="1.3" fill="#e6c47a" />
+            <circle cx="30.8" cy="19.3" r="0.6" fill="#fff" />
+            <path d="M27.4 16.5L32.8 17.4" stroke="#2c5b53" strokeWidth="1.3" strokeLinecap="round" />
+          </>
+        ) : mood === "curious" ? (
+          <>
+            <circle cx="30.2" cy="20.2" r="2.9" fill="#1e443d" />
+            <circle cx="31" cy="19.3" r="1" fill="#fff" />
+            <path d="M27.5 16.2C29.5 14.8 31.5 15 33 16.2" stroke="#2c5b53" strokeWidth="1.3" strokeLinecap="round" />
+          </>
+        ) : (
+          <g className="ai-pet-eyes-idle">
+            <circle cx="30.2" cy="20" r="2.6" fill="#1e443d" />
+            <circle cx="31" cy="19.2" r="0.9" fill="#fff" />
+          </g>
+        )}
+      </g>
+
+      {/* Gold Star Sparkles when thinking or happy */}
       {(mood === "thinking" || mood === "happy") && (
         <g className="ai-pet-sparkles">
-          <path d="M14 14L15.2 17L18 18.2L15.2 19.4L14 22.2L12.8 19.4L10 18.2L12.8 17Z" fill="#d3b27b" />
-          <path d="M65 11L66 13.4L68.4 14.4L66 15.4L65 17.8L64 15.4L61.6 14.4L64 13.4Z" fill="#d3b27b" />
+          <path d="M16 10L17.2 12.8L20 14L17.2 15.2L16 18L14.8 15.2L12 14L14.8 12.8Z" fill="#d3b27b" />
+          <path d="M62 15L63 17.4L65.4 18.4L63 19.4L62 21.8L61 19.4L58.6 18.4L61 17.4Z" fill="#d3b27b" />
         </g>
       )}
     </svg>
@@ -178,10 +180,10 @@ export default function AiCompanionPet({
             onSuggestPrompt(currentTip.prompt);
           }
         }}
-        title={loading ? "墨玉狸奴正在推演…" : currentTip.bubble}
-        aria-label="伴读小猫墨玉"
+        title={loading ? "司天青鹤正在推演…" : currentTip.bubble}
+        aria-label="伴读青鹤"
       >
-        <InkCatSvg mood={mood} />
+        <QingHeSvg mood={mood} />
       </button>
     );
   }
@@ -192,21 +194,21 @@ export default function AiCompanionPet({
         type="button"
         className="ai-pet-restore"
         onClick={() => setHidden(false)}
-        title="呼出伴读小猫"
+        title="呼出伴读青鹤"
       >
-        唤出狸奴 🐾
+        唤出青鹤
       </button>
     );
   }
 
   return (
-    <div className="ai-pet-card" aria-label="AI 伴读小猫">
+    <div className="ai-pet-card" aria-label="AI 伴读青鹤">
       <button
         type="button"
         className="ai-pet-hide"
         onClick={() => setHidden(true)}
-        aria-label="收起伴读小猫"
-        title="收起小猫"
+        aria-label="收起伴读青鹤"
+        title="收起青鹤"
       >
         ×
       </button>
@@ -230,12 +232,12 @@ export default function AiCompanionPet({
         type="button"
         className="ai-pet-stage"
         onClick={handlePoke}
-        aria-label="轻触伴读小猫切换灵感"
-        title="摸摸小猫，换一句灵感"
+        aria-label="轻触伴读青鹤切换灵感"
+        title="轻触青鹤，换一句灵感"
       >
-        <InkCatSvg mood={mood} />
+        <QingHeSvg mood={mood} />
         <small className="ai-pet-name">
-          墨玉 · {mood === "thinking" ? "推演中" : mood === "happy" ? "开心" : mood === "curious" ? "好奇" : "伴读中"}
+          青鹤 · {mood === "thinking" ? "推演中" : mood === "happy" ? "欣然" : mood === "curious" ? "顾盼" : "伴读中"}
         </small>
       </button>
     </div>
