@@ -27,12 +27,23 @@ const PET_TIPS: Record<PetContext, Array<{ bubble: string; prompt?: string }>> =
 
 function XuanNiaoArt({ mood, compact = false }: { mood: PetMood; compact?: boolean }) {
   return (
-    <img
-      src="/images/xuanniao.jpg"
-      alt=""
+    <span
+      className={`ai-pet-rig${compact ? " is-compact" : ""} is-${mood}`}
       aria-hidden="true"
-      className={`ai-pet-img${compact ? " is-compact" : ""} is-${mood}`}
-    />
+    >
+      <img
+        src="/images/xuanniao-base.jpg"
+        alt=""
+        className="ai-pet-layer ai-pet-layer-base"
+        draggable={false}
+      />
+      <img
+        src="/images/xuanniao-wing.png"
+        alt=""
+        className="ai-pet-layer ai-pet-layer-wing"
+        draggable={false}
+      />
+    </span>
   );
 }
 
@@ -99,7 +110,7 @@ export default function AiCompanionPet({
 
   return (
     <div className="ai-pet-empty" aria-label="AI 伴读玄鸟">
-      <div className="ai-pet-empty-avatar">
+      <div className={`ai-pet-empty-avatar is-${mood}`}>
         <button
           type="button"
           className="ai-pet-stage"
@@ -107,7 +118,7 @@ export default function AiCompanionPet({
           aria-label="轻触伴读玄鸟切换灵感"
           title="轻触玄鸟，换一句灵感"
         >
-          <XuanNiaoArt mood={mood} compact />
+          <XuanNiaoArt mood={mood} />
         </button>
         <button
           type="button"

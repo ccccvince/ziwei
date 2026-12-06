@@ -6361,9 +6361,10 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
   gap: 8px;
 }
 .ai-pet-compact {
+  position: relative;
   display: inline-flex;
   border: 1.5px solid rgba(170, 138, 84, 0.52);
-  background: #f8f5eb;
+  background: #fbf5e5;
   border-radius: 999px;
   width: 44px;
   height: 44px;
@@ -6382,12 +6383,6 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
 .ai-pet-compact:active {
   transform: scale(0.92);
 }
-.ai-pet-img.is-compact {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 42% 20%;
-}
 
 .ai-pet-empty {
   display: flex;
@@ -6403,10 +6398,16 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
   border-radius: 66px 66px 16px 16px;
   display: block;
   border: 1px solid rgba(170, 138, 84, 0.42);
-  background: #f8f4e9;
+  background: #fbf5e5;
   box-shadow: 0 10px 26px rgba(23, 37, 34, 0.1);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.ai-pet-empty-avatar.is-thinking {
+  border-color: rgba(198, 156, 83, 0.78);
+  animation: xnAuraPulse 1.6s ease-in-out infinite;
 }
 .ai-pet-empty-avatar .ai-pet-stage {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
@@ -6414,27 +6415,150 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
   border-radius: inherit;
   overflow: hidden;
 }
-.ai-pet-img {
+
+/* Layered 2.5D XuanNiao Rig (exact 700x1024 coordinate space) */
+.ai-pet-rig {
+  position: relative;
   display: block;
   width: 100%;
+  aspect-ratio: 700 / 1024;
+  top: -4px;
+  transform-origin: 50% 60%;
+  will-change: transform;
+}
+.ai-pet-rig.is-compact {
+  position: absolute;
+  width: 152%;
+  aspect-ratio: 700 / 1024;
+  left: -15%;
+  top: -7%;
+}
+.ai-pet-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 24%;
+  object-fit: fill;
+  display: block;
+  pointer-events: none;
+  user-select: none;
 }
-.ai-pet-img.is-idle {
-  animation: petBreathe 4.2s ease-in-out infinite;
+.ai-pet-layer-base {
+  z-index: 1;
 }
-.ai-pet-img.is-thinking {
-  animation: petThink 1.4s ease-in-out infinite;
+.ai-pet-layer-wing {
+  z-index: 2;
+  transform-origin: 49.7% 35.9%;
+  will-change: transform;
 }
-.ai-pet-img.is-happy {
-  animation: petHop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+.ai-pet-rig.is-idle {
+  animation: xnRigFloat 3.6s ease-in-out infinite;
 }
-.ai-pet-img.is-curious {
-  transform: scale(1.03);
+.ai-pet-rig.is-idle .ai-pet-layer-wing {
+  animation: xnWingFlapIdle 2.9s ease-in-out infinite;
 }
-[data-theme="dark"] .ai-pet-img {
+.ai-pet-rig.is-thinking {
+  animation: xnRigThink 0.9s ease-in-out infinite;
+}
+.ai-pet-rig.is-thinking .ai-pet-layer-wing {
+  animation: xnWingFlapActive 0.82s ease-in-out infinite;
+}
+.ai-pet-rig.is-happy {
+  animation: xnRigHop 0.72s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+.ai-pet-rig.is-happy .ai-pet-layer-wing {
+  animation: xnWingFlapJoy 0.68s ease-in-out 2;
+}
+.ai-pet-rig.is-curious {
+  animation: xnRigFloat 2.8s ease-in-out infinite;
+}
+.ai-pet-rig.is-curious .ai-pet-layer-wing {
+  animation: xnWingFlapJoy 0.65s ease-in-out 1, xnWingFlapIdle 2.9s ease-in-out 0.7s infinite;
+}
+.ai-pet-stage:hover .ai-pet-rig .ai-pet-layer-wing {
+  animation-duration: 1.35s;
+}
+[data-theme="dark"] .ai-pet-layer {
   filter: brightness(0.92) contrast(1.04);
+}
+@keyframes xnWingFlapIdle {
+  0%, 100% {
+    transform: rotate(0deg) scaleY(1) skewY(0deg);
+  }
+  18% {
+    transform: rotate(15deg) scaleY(0.91) skewY(3.5deg);
+  }
+  36% {
+    transform: rotate(-8deg) scaleY(1.03) skewY(-2deg);
+  }
+  52% {
+    transform: rotate(9deg) scaleY(0.95) skewY(2deg);
+  }
+  68% {
+    transform: rotate(-2deg) scaleY(1.01) skewY(-0.5deg);
+  }
+}
+@keyframes xnWingFlapActive {
+  0%, 100% {
+    transform: rotate(-10deg) scaleY(1.04) skewY(-2.5deg);
+  }
+  48% {
+    transform: rotate(20deg) scaleY(0.87) skewY(4.5deg);
+  }
+}
+@keyframes xnWingFlapJoy {
+  0%, 100% {
+    transform: rotate(0deg) scaleY(1) skewY(0deg);
+  }
+  35% {
+    transform: rotate(-13deg) scaleY(1.05) skewY(-3deg);
+  }
+  70% {
+    transform: rotate(18deg) scaleY(0.89) skewY(4deg);
+  }
+}
+@keyframes xnRigFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes xnRigThink {
+  0%, 100% {
+    transform: translateY(0) rotate(-0.8deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(1deg);
+  }
+}
+@keyframes xnRigHop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  42% {
+    transform: translateY(-5px) scale(1.035);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes xnAuraPulse {
+  0%, 100% {
+    box-shadow: 0 10px 26px rgba(23, 37, 34, 0.1), 0 0 0 0 rgba(198, 156, 83, 0.28);
+  }
+  50% {
+    box-shadow: 0 12px 28px rgba(23, 37, 34, 0.14), 0 0 0 6px rgba(198, 156, 83, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-pet-rig,
+  .ai-pet-layer-wing,
+  .ai-pet-empty-avatar.is-thinking {
+    animation: none !important;
+  }
 }
 .ai-pet-empty-avatar .ai-pet-hide {
   position: absolute;
