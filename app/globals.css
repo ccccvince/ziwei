@@ -6363,12 +6363,12 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
 .ai-pet-compact {
   position: relative;
   display: inline-flex;
-  border: 1.5px solid rgba(170, 138, 84, 0.52);
-  background: #fbf5e5;
+  border: 1.5px solid rgba(170, 138, 84, 0.48);
+  background: #faf6ee;
   border-radius: 999px;
   width: 44px;
   height: 44px;
-  padding: 0;
+  padding: 2px;
   overflow: hidden;
   cursor: pointer;
   align-items: center;
@@ -6388,175 +6388,199 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin: 0 auto 16px;
 }
 .ai-pet-empty-avatar {
   position: relative;
-  width: 132px;
-  height: 168px;
-  border-radius: 66px 66px 16px 16px;
-  display: block;
-  border: 1px solid rgba(170, 138, 84, 0.42);
-  background: #fbf5e5;
-  box-shadow: 0 10px 26px rgba(23, 37, 34, 0.1);
-  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  width: 122px;
+  height: 122px;
+  display: grid;
+  place-items: center;
 }
-.ai-pet-empty-avatar.is-thinking {
-  border-color: rgba(198, 156, 83, 0.78);
-  animation: xnAuraPulse 1.6s ease-in-out infinite;
+.ai-pet-empty-avatar::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 68px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(61, 45, 36, 0.2) 0%, rgba(61, 45, 36, 0) 74%);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 0;
+  animation: qShadowIdle 3.2s ease-in-out infinite;
+}
+.ai-pet-empty-avatar.is-thinking::after {
+  animation: qShadowBounce 0.56s ease-in-out infinite;
+}
+.ai-pet-empty-avatar.is-happy::after {
+  animation: qShadowHop 0.72s ease-in-out;
 }
 .ai-pet-empty-avatar .ai-pet-stage {
   position: relative;
-  display: block;
+  z-index: 1;
+  display: grid;
+  place-items: center;
   width: 100%;
   height: 100%;
   padding: 0;
-  border-radius: inherit;
-  overflow: hidden;
+  overflow: visible;
 }
 
-/* Layered 2.5D XuanNiao Rig (exact 700x1024 coordinate space) */
+/* Chibi Q-version 2-frame XuanNiao Sprite */
 .ai-pet-rig {
   position: relative;
   display: block;
-  width: 100%;
-  aspect-ratio: 700 / 1024;
-  top: -4px;
-  transform-origin: 50% 60%;
+  width: 116px;
+  height: 116px;
+  transform-origin: 50% 88%;
   will-change: transform;
 }
 .ai-pet-rig.is-compact {
-  position: absolute;
-  width: 152%;
-  aspect-ratio: 700 / 1024;
-  left: -15%;
-  top: -7%;
+  width: 38px;
+  height: 38px;
+  transform-origin: 50% 82%;
 }
-.ai-pet-layer {
+.ai-pet-frame {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: fill;
+  object-fit: contain;
   display: block;
   pointer-events: none;
   user-select: none;
 }
-.ai-pet-layer-base {
-  z-index: 1;
+.ai-pet-frame-down {
+  opacity: 1;
 }
-.ai-pet-layer-wing {
-  z-index: 2;
-  transform-origin: 49.7% 35.9%;
-  will-change: transform;
+.ai-pet-frame-up {
+  opacity: 0;
 }
 
+/* Idle: gentle Q-bounce + periodic cheerful double wing-flap */
 .ai-pet-rig.is-idle {
-  animation: xnRigFloat 3.6s ease-in-out infinite;
+  animation: qBodyIdle 3.2s ease-in-out infinite;
 }
-.ai-pet-rig.is-idle .ai-pet-layer-wing {
-  animation: xnWingFlapIdle 2.9s ease-in-out infinite;
+.ai-pet-rig.is-idle .ai-pet-frame-down {
+  animation: qFrameDownIdle 3.2s steps(1, end) infinite;
 }
+.ai-pet-rig.is-idle .ai-pet-frame-up {
+  animation: qFrameUpIdle 3.2s steps(1, end) infinite;
+}
+
+/* Thinking: lively continuous flapping + energetic bounce */
 .ai-pet-rig.is-thinking {
-  animation: xnRigThink 0.9s ease-in-out infinite;
+  animation: qBodyThink 0.56s ease-in-out infinite;
 }
-.ai-pet-rig.is-thinking .ai-pet-layer-wing {
-  animation: xnWingFlapActive 0.82s ease-in-out infinite;
+.ai-pet-rig.is-thinking .ai-pet-frame-down {
+  animation: qFrameDownFast 0.56s steps(1, end) infinite;
 }
+.ai-pet-rig.is-thinking .ai-pet-frame-up {
+  animation: qFrameUpFast 0.56s steps(1, end) infinite;
+}
+
+/* Happy: joyful Q-elastic jump + rapid wing flap */
 .ai-pet-rig.is-happy {
-  animation: xnRigHop 0.72s cubic-bezier(0.34, 1.45, 0.64, 1);
+  animation: qBodyHop 0.72s cubic-bezier(0.34, 1.48, 0.64, 1);
 }
-.ai-pet-rig.is-happy .ai-pet-layer-wing {
-  animation: xnWingFlapJoy 0.68s ease-in-out 2;
+.ai-pet-rig.is-happy .ai-pet-frame-down {
+  animation: qFrameDownFast 0.32s steps(1, end) 3;
 }
+.ai-pet-rig.is-happy .ai-pet-frame-up {
+  animation: qFrameUpFast 0.32s steps(1, end) 3;
+}
+
+/* Curious: cute head tilt + playful wing flutter */
 .ai-pet-rig.is-curious {
-  animation: xnRigFloat 2.8s ease-in-out infinite;
+  animation: qBodyCurious 0.75s ease-in-out, qBodyIdle 3.2s ease-in-out 0.75s infinite;
 }
-.ai-pet-rig.is-curious .ai-pet-layer-wing {
-  animation: xnWingFlapJoy 0.65s ease-in-out 1, xnWingFlapIdle 2.9s ease-in-out 0.7s infinite;
+.ai-pet-rig.is-curious .ai-pet-frame-down {
+  animation: qFrameDownFast 0.36s steps(1, end) 2, qFrameDownIdle 3.2s steps(1, end) 0.75s infinite;
 }
-.ai-pet-stage:hover .ai-pet-rig .ai-pet-layer-wing {
-  animation-duration: 1.35s;
+.ai-pet-rig.is-curious .ai-pet-frame-up {
+  animation: qFrameUpFast 0.36s steps(1, end) 2, qFrameUpIdle 3.2s steps(1, end) 0.75s infinite;
 }
-[data-theme="dark"] .ai-pet-layer {
-  filter: brightness(0.92) contrast(1.04);
+
+/* Hover perk-up */
+.ai-pet-stage:hover .ai-pet-rig.is-idle {
+  animation: qBodyThink 0.64s ease-in-out infinite;
 }
-@keyframes xnWingFlapIdle {
-  0%, 100% {
-    transform: rotate(0deg) scaleY(1) skewY(0deg);
-  }
-  18% {
-    transform: rotate(15deg) scaleY(0.91) skewY(3.5deg);
-  }
-  36% {
-    transform: rotate(-8deg) scaleY(1.03) skewY(-2deg);
-  }
-  52% {
-    transform: rotate(9deg) scaleY(0.95) skewY(2deg);
-  }
-  68% {
-    transform: rotate(-2deg) scaleY(1.01) skewY(-0.5deg);
-  }
+.ai-pet-stage:hover .ai-pet-rig.is-idle .ai-pet-frame-down {
+  animation: qFrameDownFast 0.64s steps(1, end) infinite;
 }
-@keyframes xnWingFlapActive {
-  0%, 100% {
-    transform: rotate(-10deg) scaleY(1.04) skewY(-2.5deg);
-  }
-  48% {
-    transform: rotate(20deg) scaleY(0.87) skewY(4.5deg);
-  }
+.ai-pet-stage:hover .ai-pet-rig.is-idle .ai-pet-frame-up {
+  animation: qFrameUpFast 0.64s steps(1, end) infinite;
 }
-@keyframes xnWingFlapJoy {
-  0%, 100% {
-    transform: rotate(0deg) scaleY(1) skewY(0deg);
-  }
-  35% {
-    transform: rotate(-13deg) scaleY(1.05) skewY(-3deg);
-  }
-  70% {
-    transform: rotate(18deg) scaleY(0.89) skewY(4deg);
-  }
+
+[data-theme="dark"] .ai-pet-frame {
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.32)) brightness(0.95);
 }
-@keyframes xnRigFloat {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-2px);
-  }
+
+@keyframes qFrameDownIdle {
+  0%, 100% { opacity: 1; }
+  54%, 63% { opacity: 0; }
+  64%, 71% { opacity: 1; }
+  72%, 81% { opacity: 0; }
+  82% { opacity: 1; }
 }
-@keyframes xnRigThink {
-  0%, 100% {
-    transform: translateY(0) rotate(-0.8deg);
-  }
-  50% {
-    transform: translateY(-3px) rotate(1deg);
-  }
+@keyframes qFrameUpIdle {
+  0%, 100% { opacity: 0; }
+  54%, 63% { opacity: 1; }
+  64%, 71% { opacity: 0; }
+  72%, 81% { opacity: 1; }
+  82% { opacity: 0; }
 }
-@keyframes xnRigHop {
-  0% {
-    transform: translateY(0) scale(1);
-  }
-  42% {
-    transform: translateY(-5px) scale(1.035);
-  }
-  100% {
-    transform: translateY(0) scale(1);
-  }
+@keyframes qFrameDownFast {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
 }
-@keyframes xnAuraPulse {
-  0%, 100% {
-    box-shadow: 0 10px 26px rgba(23, 37, 34, 0.1), 0 0 0 0 rgba(198, 156, 83, 0.28);
-  }
-  50% {
-    box-shadow: 0 12px 28px rgba(23, 37, 34, 0.14), 0 0 0 6px rgba(198, 156, 83, 0);
-  }
+@keyframes qFrameUpFast {
+  0%, 49% { opacity: 0; }
+  50%, 100% { opacity: 1; }
+}
+@keyframes qBodyIdle {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  25% { transform: translateY(0) scale(1.025, 0.975); }
+  54% { transform: translateY(-4px) scale(0.98, 1.03); }
+  64% { transform: translateY(0) scale(1.02, 0.98); }
+  72% { transform: translateY(-5px) scale(0.975, 1.035); }
+  84% { transform: translateY(0) scale(1.015, 0.985); }
+}
+@keyframes qBodyThink {
+  0%, 100% { transform: translateY(0) scale(1.03, 0.96); }
+  50% { transform: translateY(-6px) scale(0.96, 1.04); }
+}
+@keyframes qBodyHop {
+  0% { transform: translateY(0) scale(1, 1); }
+  18% { transform: translateY(2px) scale(1.08, 0.92); }
+  48% { transform: translateY(-10px) scale(0.95, 1.06); }
+  76% { transform: translateY(1px) scale(1.04, 0.96); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes qBodyCurious {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: translateY(-3px) rotate(-6deg); }
+  70% { transform: translateY(-2px) rotate(4deg); }
+}
+@keyframes qShadowIdle {
+  0%, 100%, 64%, 84% { transform: translateX(-50%) scaleX(1); opacity: 0.85; }
+  54%, 72% { transform: translateX(-50%) scaleX(0.84); opacity: 0.55; }
+}
+@keyframes qShadowBounce {
+  0%, 100% { transform: translateX(-50%) scaleX(1.04); opacity: 0.85; }
+  50% { transform: translateX(-50%) scaleX(0.76); opacity: 0.45; }
+}
+@keyframes qShadowHop {
+  0%, 100% { transform: translateX(-50%) scaleX(1); opacity: 0.85; }
+  48% { transform: translateX(-50%) scaleX(0.68); opacity: 0.35; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ai-pet-rig,
-  .ai-pet-layer-wing,
-  .ai-pet-empty-avatar.is-thinking {
+  .ai-pet-frame,
+  .ai-pet-empty-avatar::after {
     animation: none !important;
   }
 }
@@ -6740,12 +6764,11 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
 }
 
 [data-theme="dark"] .ai-pet-compact {
-  background: rgba(127, 208, 192, 0.1);
+  background: rgba(127, 208, 192, 0.12);
   border-color: rgba(127, 208, 192, 0.28);
 }
-[data-theme="dark"] .ai-pet-empty-avatar {
-  background: rgba(127, 208, 192, 0.08);
-  border-color: rgba(127, 208, 192, 0.24);
+[data-theme="dark"] .ai-pet-empty-avatar::after {
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0) 74%);
 }
 [data-theme="dark"] .ai-pet-empty-bubble {
   background: rgba(127, 208, 192, 0.12);
@@ -6755,9 +6778,16 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
 
 @media (max-width: 900px) {
   .ai-pet-empty-avatar {
-    width: 112px;
-    height: 144px;
-    border-radius: 56px 56px 14px 14px;
+    width: 106px;
+    height: 106px;
+  }
+  .ai-pet-rig {
+    width: 100px;
+    height: 100px;
+  }
+  .ai-pet-rig.is-compact {
+    width: 38px;
+    height: 38px;
   }
 }
 

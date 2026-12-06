@@ -32,15 +32,15 @@ function XuanNiaoArt({ mood, compact = false }: { mood: PetMood; compact?: boole
       aria-hidden="true"
     >
       <img
-        src="/images/xuanniao-base.jpg"
+        src="/images/xuanniao-q-down.png"
         alt=""
-        className="ai-pet-layer ai-pet-layer-base"
+        className="ai-pet-frame ai-pet-frame-down"
         draggable={false}
       />
       <img
-        src="/images/xuanniao-wing.png"
+        src="/images/xuanniao-q-up.png"
         alt=""
-        className="ai-pet-layer ai-pet-layer-wing"
+        className="ai-pet-frame ai-pet-frame-up"
         draggable={false}
       />
     </span>
