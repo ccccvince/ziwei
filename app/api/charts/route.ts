@@ -3,7 +3,7 @@ import { isUserVipActive } from "../../../lib/server/auth";
 
 export const runtime = "edge";
 
-type ZiweiBaziForm = {
+type SingleBirthForm = {
   chartType: "ziwei" | "bazi";
   name: string;
   calendar: "solar" | "lunar";
@@ -21,6 +21,11 @@ type ZiweiBaziForm = {
   algorithm: "default" | "zhongzhou";
   yearDivide: "normal" | "exact";
   dayDivide: "current" | "forward";
+};
+
+type ZiweiBaziForm = SingleBirthForm & {
+  synastry?: boolean;
+  companion?: SingleBirthForm;
 };
 
 type ZhouyiForm = {
@@ -62,6 +67,39 @@ function boundedInteger(value: unknown, min: number, max: number, field: string)
   return String(parsed);
 }
 
+function parseSingleBirth(value: unknown, fallbackChartType: "ziwei" | "bazi", prefix = ""): SingleBirthForm {
+  if (!value || typeof value !== "object") throw new Error(`${prefix}资料不完整`);
+  const input = value as Record<string, unknown>;
+  const chartType = input.chartType === "bazi" ? "bazi" : input.chartType === "ziwei" ? "ziwei" : fallbackChartType;
+  const calendar = input.calendar === "lunar" ? "lunar" : "solar";
+  const gender = input.gender === "女" ? "女" : "男";
+  const algorithm = input.algorithm === "zhongzhou" ? "zhongzhou" : "default";
+  const yearDivide = input.yearDivide === "exact" ? "exact" : "normal";
+  const dayDivide = input.dayDivide === "forward" ? "forward" : "current";
+  const longitude = Number(input.longitude ?? 120);
+  if (!Number.isFinite(longitude) || longitude < 73 || longitude > 135) throw new Error(`${prefix}经度格式不正确`);
+
+  return {
+    chartType,
+    name: typeof input.name === "string" ? input.name.trim().slice(0, 60) : "",
+    calendar,
+    year: boundedInteger(input.year, 1900, 2099, `${prefix}年份`),
+    month: boundedInteger(input.month, 1, 12, `${prefix}月份`),
+    day: boundedInteger(input.day, 1, 31, `${prefix}日期`),
+    hour: boundedInteger(input.hour, 0, 23, `${prefix}小时`),
+    minute: boundedInteger(input.minute, 0, 59, `${prefix}分钟`),
+    gender,
+    isLeap: Boolean(input.isLeap),
+    fixLeap: input.fixLeap !== false,
+    trueSolar: Boolean(input.trueSolar),
+    birthPlace: typeof input.birthPlace === "string" ? input.birthPlace.trim().slice(0, 40) : "",
+    longitude: String(longitude),
+    algorithm,
+    yearDivide,
+    dayDivide,
+  };
+}
+
 function parseForm(value: unknown): ChartForm {
   if (!value || typeof value !== "object") throw new Error("资料不完整");
   const input = value as Record<string, unknown>;
@@ -98,33 +136,16 @@ function parseForm(value: unknown): ChartForm {
   }
 
   const chartType = input.chartType === "bazi" ? "bazi" : "ziwei";
-  const calendar = input.calendar === "lunar" ? "lunar" : "solar";
-  const gender = input.gender === "女" ? "女" : "男";
-  const algorithm = input.algorithm === "zhongzhou" ? "zhongzhou" : "default";
-  const yearDivide = input.yearDivide === "exact" ? "exact" : "normal";
-  const dayDivide = input.dayDivide === "forward" ? "forward" : "current";
-  const longitude = Number(input.longitude ?? 120);
-  if (!Number.isFinite(longitude) || longitude < 73 || longitude > 135) throw new Error("经度格式不正确");
-
-  return {
-    chartType,
-    name: typeof input.name === "string" ? input.name.trim().slice(0, 60) : "",
-    calendar,
-    year: boundedInteger(input.year, 1900, 2099, "年份"),
-    month: boundedInteger(input.month, 1, 12, "月份"),
-    day: boundedInteger(input.day, 1, 31, "日期"),
-    hour: boundedInteger(input.hour, 0, 23, "小时"),
-    minute: boundedInteger(input.minute, 0, 59, "分钟"),
-    gender,
-    isLeap: Boolean(input.isLeap),
-    fixLeap: input.fixLeap !== false,
-    trueSolar: Boolean(input.trueSolar),
-    birthPlace: typeof input.birthPlace === "string" ? input.birthPlace.trim().slice(0, 40) : "",
-    longitude: String(longitude),
-    algorithm,
-    yearDivide,
-    dayDivide,
-  };
+  const primary = parseSingleBirth(input, chartType);
+  if (input.synastry === true) {
+    const companion = parseSingleBirth(input.companion, chartType, "乙方");
+    return {
+      ...primary,
+      synastry: true,
+      companion,
+    };
+  }
+  return primary;
 }
 
 function present(row: ChartRow) {
@@ -145,9 +166,11 @@ export async function GET(request: Request) {
       ? "json_extract(payload, '$.chartType') = 'bazi'"
       : type === "zhouyi"
         ? "json_extract(payload, '$.chartType') = 'zhouyi'"
-        : type === "ziwei"
-          ? "COALESCE(json_extract(payload, '$.chartType'), 'ziwei') = 'ziwei'"
-          : "1 = 1";
+        : type === "synastry"
+          ? "json_extract(payload, '$.synastry') = 1"
+          : type === "ziwei"
+            ? "COALESCE(json_extract(payload, '$.chartType'), 'ziwei') = 'ziwei'"
+            : "1 = 1";
     const result = await visitor.db.prepare(
       `SELECT id, label, payload, created_at AS createdAt, updated_at AS updatedAt
        FROM saved_charts WHERE user_id = ? AND ${condition} ORDER BY updated_at DESC LIMIT 60`,
@@ -167,8 +190,13 @@ export async function POST(request: Request) {
     const body = await request.json() as Record<string, unknown>;
     const form = parseForm(body.form);
     const requestedId = typeof body.id === "string" && /^[0-9a-f-]{36}$/i.test(body.id) ? body.id : "";
-    const label = (typeof body.label === "string" ? body.label.trim() : form.name).slice(0, 60) || "未命名命盘";
-    const payload = JSON.stringify({ ...form, name: label });
+    const isSynastry = form.chartType !== "zhouyi" && Boolean(form.synastry && form.companion);
+    const defaultLabel = isSynastry && form.chartType !== "zhouyi" && form.companion
+      ? `${form.name || "甲方"} × ${form.companion.name || "乙方"}`
+      : form.name;
+    const label = (typeof body.label === "string" && body.label.trim() ? body.label.trim() : defaultLabel).slice(0, 60) || (isSynastry ? "合盘档案" : "未命名命盘");
+    const payload = JSON.stringify(isSynastry ? form : { ...form, name: label });
+    const storedGender = isSynastry ? "合盘" : form.gender;
     const now = Math.floor(Date.now() / 1000);
 
     let id = requestedId;
@@ -183,7 +211,7 @@ export async function POST(request: Request) {
         `UPDATE saved_charts
          SET label = ?, gender = ?, calendar = ?, payload = ?, updated_at = ?
          WHERE id = ? AND user_id = ?`,
-      ).bind(label, form.gender, form.calendar, payload, now, id, visitor.id).run();
+      ).bind(label, storedGender, form.calendar, payload, now, id, visitor.id).run();
     } else {
       const isVip = isUserVipActive(visitor.account);
       const maxCharts = !visitor.account ? 5 : isVip ? 50 : 10;
@@ -208,7 +236,7 @@ export async function POST(request: Request) {
         `INSERT INTO saved_charts
          (id, user_id, label, gender, calendar, payload, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      ).bind(id, visitor.id, label, form.gender, form.calendar, payload, now, now).run();
+      ).bind(id, visitor.id, label, storedGender, form.calendar, payload, now, now).run();
     }
 
     await recordUsageEvent(visitor, "chart_save");
@@ -230,9 +258,11 @@ export async function DELETE(request: Request) {
       ? "json_extract(payload, '$.chartType') = 'bazi'"
       : type === "zhouyi"
         ? "json_extract(payload, '$.chartType') = 'zhouyi'"
-        : type === "ziwei"
-          ? "COALESCE(json_extract(payload, '$.chartType'), 'ziwei') = 'ziwei'"
-          : "1 = 1";
+        : type === "synastry"
+          ? "json_extract(payload, '$.synastry') = 1"
+          : type === "ziwei"
+            ? "COALESCE(json_extract(payload, '$.chartType'), 'ziwei') = 'ziwei'"
+            : "1 = 1";
     const existing = await visitor.db.prepare(`SELECT id FROM saved_charts WHERE user_id = ? AND ${condition}`).bind(visitor.id).all<{ id: string }>();
     await visitor.db.prepare(`DELETE FROM saved_charts WHERE user_id = ? AND ${condition}`).bind(visitor.id).run();
     for (let index = 0; index < (existing.results?.length ?? 0); index += 1) await recordUsageEvent(visitor, "chart_delete");

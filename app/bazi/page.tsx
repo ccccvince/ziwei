@@ -34,7 +34,8 @@ import {
 } from "../../lib/bazi/calculate";
 
 type ChatMessage = ChatHistoryMessage;
-type SavedBaziChart = { id: string; label: string; form: BaziForm; createdAt: string; updatedAt: string };
+type SavedBaziForm = BaziForm & { synastry?: boolean; companion?: BaziForm };
+type SavedBaziChart = { id: string; label: string; form: SavedBaziForm; createdAt: string; updatedAt: string };
 
 const DEFAULT_FORM: BaziForm = {
   chartType: "bazi",
@@ -127,6 +128,8 @@ export default function BaziPage() {
   const [companionChart, setCompanionChart] = useState<BaziChart | null>(null);
   const [synastry, setSynastry] = useState<BaziSynastry | null>(null);
   const [synastryError, setSynastryError] = useState("");
+  const [synastrySaveStatus, setSynastrySaveStatus] = useState("");
+  const [activeSynastrySavedId, setActiveSynastrySavedId] = useState("");
   const [isVip, setIsVip] = useState(false);
   const [vipSynastryModalOpen, setVipSynastryModalOpen] = useState(false);
   const [chartDirty, setChartDirty] = useState(false);
@@ -389,11 +392,12 @@ export default function BaziPage() {
     if (!buildChart(form, targetYear, false)) return;
     setChartsLoading(true);
     setSaveStatus("");
+    const targetSingleId = activeSavedId && activeSavedId === activeSynastrySavedId ? undefined : (activeSavedId || undefined);
     try {
       const response = await fetch("/api/charts", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ id: activeSavedId || undefined, label: form.name, form }),
+        body: JSON.stringify({ id: targetSingleId, label: form.name, form }),
       });
       const payload = await response.json() as { chart?: SavedBaziChart; error?: string };
       if (!response.ok || !payload.chart) throw new Error(payload.error || "保存失败");
@@ -407,10 +411,85 @@ export default function BaziPage() {
     }
   }
 
+  async function saveSynastryChart() {
+    if (!synastry || !companionChart) {
+      setSynastrySaveStatus("请先生成合盘后再保存档案");
+      return;
+    }
+    try {
+      calculateBazi(form, targetYear);
+      calculateBazi(companionForm, targetYear);
+    } catch (cause) {
+      setSynastrySaveStatus(cause instanceof Error ? cause.message : "请先检查双方出生资料");
+      return;
+    }
+    setChartsLoading(true);
+    setSynastrySaveStatus("正在保存合盘档案…");
+    const synastryLabel = `${form.name || "甲方"} × ${companionForm.name || "乙方"}`;
+    const payloadForm: SavedBaziForm = {
+      ...form,
+      chartType: "bazi",
+      synastry: true,
+      companion: { ...companionForm, chartType: "bazi" },
+    };
+    try {
+      const response = await fetch("/api/charts", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: activeSynastrySavedId || undefined, label: synastryLabel, form: payloadForm }),
+      });
+      const payload = await response.json() as { chart?: SavedBaziChart; error?: string };
+      if (!response.ok || !payload.chart) throw new Error(payload.error || "保存合盘失败");
+      setActiveSavedId(payload.chart.id);
+      setActiveSynastrySavedId(payload.chart.id);
+      setSavedCharts((current) => [payload.chart!, ...current.filter((item) => item.id !== payload.chart!.id)]);
+      setSynastrySaveStatus(activeSynastrySavedId ? "合盘档案已更新" : "合盘档案已保存");
+      window.setTimeout(() => setSynastrySaveStatus(""), 2800);
+    } catch (cause) {
+      setSynastrySaveStatus(cause instanceof Error ? cause.message : "保存失败");
+    } finally {
+      setChartsLoading(false);
+    }
+  }
+
   function openSavedChart(item: SavedBaziChart) {
+    if (item.form.synastry && item.form.companion) {
+      const { synastry: _synastry, companion, ...primaryRaw } = item.form;
+      void _synastry;
+      const nextPrimary: BaziForm = { ...DEFAULT_FORM, ...primaryRaw, chartType: "bazi" };
+      const nextCompanion: BaziForm = { ...DEFAULT_COMPANION_FORM, ...companion, chartType: "bazi" };
+      setForm(nextPrimary);
+      setCompanionForm(nextCompanion);
+      setActiveSavedId(item.id);
+      setActiveSynastrySavedId(item.id);
+      setShowSynastry(true);
+      setSynastryError("");
+      setSynastrySaveStatus("");
+      setSaveStatus(`已打开合盘「${item.label}」`);
+      try {
+        const primaryChart = calculateBazi(nextPrimary, targetYear);
+        const compChart = calculateBazi(nextCompanion, targetYear);
+        setChart(primaryChart);
+        setCompanionChart(compChart);
+        setSynastry(analyzeBaziSynastry(primaryChart, compChart));
+        setChartDirty(false);
+        setError("");
+        setPanelCollapsed(true);
+        setActiveChatThreadId(null);
+        setChatMessages([]);
+        setChatNotice("");
+        window.setTimeout(() => document.getElementById("bazi-synastry-result")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+      } catch (cause) {
+        setSynastryError(cause instanceof Error ? cause.message : "合盘档案无法打开");
+      }
+      return;
+    }
+
     const next = { ...DEFAULT_FORM, ...item.form, chartType: "bazi" as const, name: item.label };
     setForm(next);
     setActiveSavedId(item.id);
+    setActiveSynastrySavedId("");
+    setSynastrySaveStatus("");
     setSaveStatus("已打开保存的八字");
     buildChart(next, targetYear, true, true);
     document.getElementById("bazi-chart")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -424,6 +503,7 @@ export default function BaziPage() {
       if (!response.ok) throw new Error("delete failed");
       setSavedCharts((current) => current.filter((entry) => entry.id !== item.id));
       if (activeSavedId === item.id) setActiveSavedId("");
+      if (activeSynastrySavedId === item.id) setActiveSynastrySavedId("");
     } catch {
       setSaveStatus("暂时无法删除");
     } finally {
@@ -438,6 +518,8 @@ export default function BaziPage() {
     setPanelCollapsed(false);
     buildChart(next, targetYear, true, false);
     setActiveSavedId("");
+    setActiveSynastrySavedId("");
+    setSynastrySaveStatus("");
     setSaveStatus("已新建空白八字");
     setCompanionChart(null);
     setSynastry(null);
@@ -453,6 +535,7 @@ export default function BaziPage() {
       if (!response.ok) throw new Error("clear failed");
       setSavedCharts([]);
       setActiveSavedId("");
+      setActiveSynastrySavedId("");
       setSaveStatus("已清空八字命盘");
     } catch {
       setSaveStatus("暂时无法清空");
@@ -737,7 +820,7 @@ export default function BaziPage() {
 
           <section className="saved-library" id="bazi-saved" aria-label="我的八字">
             <div className="saved-library-head"><div><span>我的八字</span><strong>{savedCharts.length}</strong></div><div className="saved-actions"><button type="button" onClick={startNewChart}>＋ 新建</button><button type="button" onClick={() => void clearSavedCharts()} disabled={!savedCharts.length}>清空</button></div></div>
-            {chartsLoading && savedCharts.length === 0 ? <p className="saved-empty">正在读取…</p> : savedCharts.length === 0 ? <p className="saved-empty">还没有保存的八字。</p> : <div className="saved-list">{savedCharts.map((item) => <article className={activeSavedId === item.id ? "active" : ""} key={item.id}><button type="button" className="saved-open" onClick={() => openSavedChart(item)}><span>{item.label}</span><small>{item.form.year}.{item.form.month}.{item.form.day} · {item.form.gender}</small></button><button type="button" className="saved-delete" onClick={() => void deleteSavedChart(item)} aria-label={`删除${item.label}`}>×</button></article>)}</div>}
+            {chartsLoading && savedCharts.length === 0 ? <p className="saved-empty">正在读取…</p> : savedCharts.length === 0 ? <p className="saved-empty">还没有保存的八字。</p> : <div className="saved-list">{savedCharts.map((item) => <article className={activeSavedId === item.id ? "active" : ""} key={item.id}><button type="button" className="saved-open" onClick={() => openSavedChart(item)}><span>{item.form.synastry && <em className="saved-synastry-tag">合盘</em>}{item.label}</span><small>{item.form.synastry && item.form.companion ? `八字合盘 · ${item.form.year}.${item.form.month}.${item.form.day} × ${item.form.companion.year}.${item.form.companion.month}.${item.form.companion.day}` : `${item.form.year}.${item.form.month}.${item.form.day} · ${item.form.gender}`}</small></button><button type="button" className="saved-delete" onClick={() => void deleteSavedChart(item)} aria-label={`删除${item.label}`}>×</button></article>)}</div>}
             <p>登录后可在其他设备同步；未登录时仍保存在当前浏览器。</p>
           </section>
         </aside>
@@ -752,8 +835,10 @@ export default function BaziPage() {
               switchLabel="切换八字"
               items={savedCharts.map((item) => ({
                 id: item.id,
-                label: item.label,
-                meta: `${item.form.calendar === "solar" ? "公历" : "农历"} · ${item.form.year}.${item.form.month}.${item.form.day} · ${item.form.gender}`,
+                label: item.form.synastry ? `[合盘] ${item.label}` : item.label,
+                meta: item.form.synastry && item.form.companion
+                  ? `八字合盘 · ${item.form.year}.${item.form.month}.${item.form.day} × ${item.form.companion.year}.${item.form.companion.month}.${item.form.companion.day}`
+                  : `${item.form.calendar === "solar" ? "公历" : "农历"} · ${item.form.year}.${item.form.month}.${item.form.day} · ${item.form.gender}`,
               }))}
               activeId={activeSavedId}
               onExpand={() => setPanelCollapsed(false)}
@@ -822,8 +907,35 @@ export default function BaziPage() {
         <div className="synastry-heading">
           <span className="section-kicker">八字合盘</span>
           <h2>加入乙方八字</h2>
-          <p>分别核对两人的日主、月令、日支和大运，再看跨盘干支关系。结果会直接进入下方同一个 AI 问盘。</p>
-          <button type="button" className="synastry-copy-basis" onClick={() => setCompanionForm((current) => ({ ...current, dayDivide: form.dayDivide, trueSolar: form.trueSolar, birthPlace: form.birthPlace, longitude: form.longitude }))}>沿用甲方排盘口径</button>
+          <p>分别核对两人的日主、月令、日支和大运，再看跨盘干支关系。结果会直接进入下方同一个 AI 问盘，也可保存为合盘档案。</p>
+          <div className="synastry-head-tools">
+            {savedCharts.some((item) => !item.form.synastry) && (
+              <select
+                className="synastry-pick-select"
+                aria-label="从档案填入乙方"
+                defaultValue=""
+                onChange={(event) => {
+                  const picked = savedCharts.find((item) => item.id === event.target.value);
+                  if (!picked) return;
+                  const { synastry: _s, companion: _c, ...singleRaw } = picked.form;
+                  void _s;
+                  void _c;
+                  setCompanionForm({ ...DEFAULT_COMPANION_FORM, ...singleRaw, chartType: "bazi", name: picked.label });
+                  setCompanionChart(null);
+                  setSynastry(null);
+                  setActiveSynastrySavedId("");
+                  setSynastryError("");
+                  event.target.value = "";
+                }}
+              >
+                <option value="">从档案填入乙方…</option>
+                {savedCharts.filter((item) => !item.form.synastry).map((item) => (
+                  <option value={item.id} key={item.id}>{item.label}（{item.form.year}.{item.form.month}.{item.form.day}）</option>
+                ))}
+              </select>
+            )}
+            <button type="button" className="synastry-copy-basis" onClick={() => setCompanionForm((current) => ({ ...current, dayDivide: form.dayDivide, trueSolar: form.trueSolar, birthPlace: form.birthPlace, longitude: form.longitude }))}>沿用甲方排盘口径</button>
+          </div>
         </div>
         <form className="synastry-card" onSubmit={buildSynastry}>
           <label className="field full-field"><span>乙方称呼 <em>选填</em></span><input value={companionForm.name} onChange={(event) => updateCompanionForm("name", event.target.value)} placeholder="例如：对方八字" /></label>
@@ -840,7 +952,8 @@ export default function BaziPage() {
         </form>
 
         {synastry && companionChart && <div className="synastry-result" id="bazi-synastry-result">
-          <div className="synastry-result-head"><div><span className="section-kicker">合盘结果</span><h3>{form.name || "甲方"} × {companionForm.name || "乙方"}</h3></div><button type="button" onClick={() => document.getElementById("bazi-chat")?.scrollIntoView({ behavior: "smooth", block: "start" })}>继续问 AI <span>↗</span></button></div>
+          <div className="synastry-result-head"><div><span className="section-kicker">合盘结果</span><h3>{form.name || "甲方"} × {companionForm.name || "乙方"}</h3></div><div className="synastry-result-actions"><button type="button" className="synastry-save-btn" onClick={() => void saveSynastryChart()} disabled={chartsLoading}>{activeSynastrySavedId ? "更新合盘档案" : "保存合盘档案"}</button><button type="button" onClick={() => document.getElementById("bazi-chat")?.scrollIntoView({ behavior: "smooth", block: "start" })}>继续问 AI <span>↗</span></button></div></div>
+          {synastrySaveStatus && <p className="synastry-save-notice" role="status">{synastrySaveStatus}</p>}
           <div className="synastry-highlights">{synastry.highlights.map((item) => <p key={item}>{item}</p>)}</div>
           <div className="synastry-axis-grid bazi-synastry-axes">{synastry.axes.map((axis) => <article key={axis.title}><span>{axis.title}</span><div className="bazi-synastry-sides"><b>甲 · {axis.left}</b><b>乙 · {axis.right}</b></div><strong>{axis.evidence}</strong><p>{axis.reading}</p></article>)}</div>
           <div className="bazi-synastry-cross"><span>跨盘干支关系</span>{synastry.crossRelations.length ? <ul>{synastry.crossRelations.map((item) => <li key={item}>{item}</li>)}</ul> : <p>未检出直接天干五合或地支六合、冲、刑、害、破。</p>}</div>

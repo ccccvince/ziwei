@@ -76,4 +76,44 @@ test("archive combines both chart types, preserves birth settings and isolates d
   assert.equal(clearZhouyi.status, 200);
   const afterClear = await (await request("/api/charts?type=zhouyi", { headers: { cookie } })).json();
   assert.equal(afterClear.charts.length, 0);
+
+  // Synastry archives (Ziwei & Bazi) preserve both primary and companion birth profiles
+  const companion = {
+    chartType: "ziwei", name: "乙方测试", gender: "男", calendar: "solar",
+    year: "1993", month: "9", day: "10", hour: "8", minute: "15",
+    isLeap: false, fixLeap: true, trueSolar: false, birthPlace: "北京", longitude: "116.4",
+    algorithm: "default", yearDivide: "normal", dayDivide: "current",
+  };
+  const synastryRes = await request("/api/charts", {
+    method: "POST", headers: { "content-type": "application/json", cookie },
+    body: JSON.stringify({
+      label: "测试命盘 × 乙方测试",
+      form: { ...form, chartType: "ziwei", synastry: true, companion },
+    }),
+  });
+  assert.equal(synastryRes.status, 200);
+  const savedSynastry = (await synastryRes.json()).chart;
+  assert.equal(savedSynastry.label, "测试命盘 × 乙方测试");
+  assert.equal(savedSynastry.form.synastry, true);
+  assert.equal(savedSynastry.form.name, "测试命盘");
+  assert.equal(savedSynastry.form.companion.name, "乙方测试");
+  assert.equal(savedSynastry.form.companion.year, "1993");
+
+  const baziSynastryRes = await request("/api/charts", {
+    method: "POST", headers: { "content-type": "application/json", cookie },
+    body: JSON.stringify({
+      form: { ...form, chartType: "bazi", name: "甲八字", synastry: true, companion: { ...companion, chartType: "bazi", name: "乙八字" } },
+    }),
+  });
+  assert.equal(baziSynastryRes.status, 200);
+  const savedBaziSynastry = (await baziSynastryRes.json()).chart;
+  assert.equal(savedBaziSynastry.label, "甲八字 × 乙八字");
+  assert.equal(savedBaziSynastry.form.synastry, true);
+
+  const synastryList = await (await request("/api/charts?type=synastry", { headers: { cookie } })).json();
+  assert.equal(synastryList.charts.length, 2);
+  const ziweiList = await (await request("/api/charts?type=ziwei", { headers: { cookie } })).json();
+  assert.ok(ziweiList.charts.some((c) => c.id === savedSynastry.id && c.form.synastry === true));
+  const baziList = await (await request("/api/charts?type=bazi", { headers: { cookie } })).json();
+  assert.ok(baziList.charts.some((c) => c.id === savedBaziSynastry.id && c.form.synastry === true));
 });

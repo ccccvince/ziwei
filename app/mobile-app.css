@@ -24,6 +24,7 @@
 .archive-card-main { display: flex; align-items: center; gap: 14px; min-height: 112px; padding: 18px; }
 .archive-symbol { flex: 0 0 46px; height: 52px; display: grid; place-items: center; border-radius: 13px; background: var(--app-accent-soft); color: var(--green); font-family: var(--font-serif); font-size: 25px; }
 .archive-symbol.bazi { color: var(--cinnabar); background: rgba(163,71,56,.07); }
+.archive-symbol.synastry { color: #8c5a2b; background: rgba(198,156,83,.15); border-color: rgba(198,156,83,.35); }
 .archive-symbol.zhouyi { color: var(--gold, #aa8a54); background: rgba(170,138,84,.1); }
 .archive-card-info { min-width: 0; flex: 1; }
 .archive-card-info h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0 0 7px; font-size: 17px; font-weight: 600; }

@@ -152,10 +152,15 @@ type FormState = {
 
 type ChatMessage = ChatHistoryMessage;
 
+type SavedChartForm = FormState & {
+  synastry?: boolean;
+  companion?: FormState;
+};
+
 type SavedChart = {
   id: string;
   label: string;
-  form: FormState;
+  form: SavedChartForm;
   createdAt: string;
   updatedAt: string;
 };
@@ -680,6 +685,8 @@ export default function Home() {
   const [vipSynastryModalOpen, setVipSynastryModalOpen] = useState(false);
   const [landingOpen, setLandingOpen] = useState(false);
   const [synastryError, setSynastryError] = useState("");
+  const [synastrySaveStatus, setSynastrySaveStatus] = useState("");
+  const [activeSynastrySavedId, setActiveSynastrySavedId] = useState<string | null>(null);
   const [chartDirty, setChartDirty] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [scope, setScope] = useState<"natal" | "yearly">("natal");
@@ -1135,11 +1142,12 @@ export default function Home() {
 
     setChartsLoading(true);
     setSaveStatus("正在保存…");
+    const targetSingleId = activeSavedId && activeSavedId === activeSynastrySavedId ? null : activeSavedId;
     try {
       const response = await fetch("/api/charts", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ id: activeSavedId, label: form.name || "未命名命盘", form }),
+        body: JSON.stringify({ id: targetSingleId, label: form.name || "未命名命盘", form }),
       });
       const payload = await response.json() as { chart?: SavedChart; error?: string };
       if (!response.ok || !payload.chart) throw new Error(payload.error || "保存失败");
@@ -1147,7 +1155,7 @@ export default function Home() {
       setActiveSavedId(saved.id);
       setSavedCharts((current) => [saved, ...current.filter((item) => item.id !== saved.id)]);
       window.localStorage.setItem("xuanshu-profile-v1", JSON.stringify(form));
-      setSaveStatus(activeSavedId ? "命盘已更新" : "命盘已保存");
+      setSaveStatus(targetSingleId ? "命盘已更新" : "命盘已保存");
       window.setTimeout(() => setSaveStatus(""), 2600);
     } catch (cause) {
       setSaveStatus(cause instanceof Error ? cause.message : "保存失败，请稍后再试");
@@ -1156,9 +1164,92 @@ export default function Home() {
     }
   }
 
-  function openSavedChart(item: SavedChart) {
+  async function saveSynastryChart() {
+    if (!chart || !companionChart) {
+      setSynastrySaveStatus("请先生成合盘后再保存档案");
+      return;
+    }
+    try {
+      await Promise.all([createChart(form), createChart(companionForm)]);
+    } catch (cause) {
+      setSynastrySaveStatus(cause instanceof Error ? cause.message : "请先检查双方出生资料");
+      return;
+    }
+
+    setChartsLoading(true);
+    setSynastrySaveStatus("正在保存合盘档案…");
+    const synastryLabel = `${form.name || "甲方"} × ${companionForm.name || "乙方"}`;
+    const payloadForm: SavedChartForm = {
+      ...form,
+      chartType: "ziwei",
+      synastry: true,
+      companion: { ...companionForm, chartType: "ziwei" },
+    };
+    try {
+      const response = await fetch("/api/charts", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: activeSynastrySavedId, label: synastryLabel, form: payloadForm }),
+      });
+      const payload = await response.json() as { chart?: SavedChart; error?: string };
+      if (!response.ok || !payload.chart) throw new Error(payload.error || "保存合盘失败");
+      const saved = payload.chart;
+      setActiveSavedId(saved.id);
+      setActiveSynastrySavedId(saved.id);
+      setSavedCharts((current) => [saved, ...current.filter((item) => item.id !== saved.id)]);
+      setSynastrySaveStatus(activeSynastrySavedId ? "合盘档案已更新" : "合盘档案已保存");
+      window.setTimeout(() => setSynastrySaveStatus(""), 2800);
+    } catch (cause) {
+      setSynastrySaveStatus(cause instanceof Error ? cause.message : "保存失败，请稍后再试");
+    } finally {
+      setChartsLoading(false);
+    }
+  }
+
+  async function openSavedChart(item: SavedChart) {
+    if (item.form.synastry && item.form.companion) {
+      const { synastry: _synastry, companion, ...primaryRaw } = item.form;
+      void _synastry;
+      const nextPrimary = { ...DEFAULT_FORM, ...primaryRaw, chartType: "ziwei" as const } as FormState;
+      const nextCompanion = { ...DEFAULT_COMPANION_FORM, ...companion, chartType: "ziwei" as const } as FormState;
+      setForm(nextPrimary);
+      setCompanionForm(nextCompanion);
+      setActiveSavedId(item.id);
+      setActiveSynastrySavedId(item.id);
+      setShowSynastry(true);
+      setChatMessages([]);
+      setChatNotice("");
+      setSynastryError("");
+      setSynastrySaveStatus("");
+      setSaveStatus(`已打开合盘「${item.label}」`);
+      const version = ++castVersionRef.current;
+      try {
+        const [nextChart, nextCompChart] = await Promise.all([
+          createChart(nextPrimary),
+          createChart(nextCompanion),
+        ]);
+        if (version !== castVersionRef.current) return;
+        const soulIndex = nextChart.palaces.findIndex(
+          (palace) => palace.earthlyBranch === nextChart.earthlyBranchOfSoulPalace,
+        );
+        setChart(nextChart);
+        setSelectedIndex(soulIndex >= 0 ? soulIndex : 0);
+        setCompanionChart(nextCompChart);
+        setChartDirty(false);
+        setError("");
+        setPanelCollapsed(true);
+        window.setTimeout(() => document.getElementById("synastry-result")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+      } catch (cause) {
+        if (version !== castVersionRef.current) return;
+        setSynastryError(cause instanceof Error ? cause.message : "合盘档案无法打开");
+      }
+      return;
+    }
+
     const next = { ...DEFAULT_FORM, ...item.form, name: item.label } as FormState;
     setForm(next);
+    setActiveSynastrySavedId(null);
+    setSynastrySaveStatus("");
     void applyChart(next, true);
     setActiveSavedId(item.id);
     setChatMessages([]);
@@ -1175,6 +1266,7 @@ export default function Home() {
       if (!response.ok) throw new Error("删除失败");
       setSavedCharts((current) => current.filter((chartItem) => chartItem.id !== item.id));
       if (activeSavedId === item.id) setActiveSavedId(null);
+      if (activeSynastrySavedId === item.id) setActiveSynastrySavedId(null);
       setSaveStatus("命盘已删除");
     } catch {
       setSaveStatus("暂时无法删除，请稍后再试");
@@ -1204,6 +1296,7 @@ export default function Home() {
       if (!response.ok) throw new Error("清空失败");
       setSavedCharts([]);
       setActiveSavedId(null);
+      setActiveSynastrySavedId(null);
       setSaveStatus("已清空全部命盘");
     } catch {
       setSaveStatus("暂时无法清空，请稍后再试");
@@ -1222,6 +1315,8 @@ export default function Home() {
     setPanelCollapsed(false);
     void applyChart(next, false);
     setActiveSavedId(null);
+    setActiveSynastrySavedId(null);
+    setSynastrySaveStatus("");
     setChatMessages([]);
     setChatNotice("");
     setSaveStatus("已新建空白命盘");
@@ -1574,11 +1669,18 @@ export default function Home() {
               <div className="saved-list">
                 {savedCharts.map((item) => (
                   <article className={activeSavedId === item.id ? "active" : ""} key={item.id}>
-                    <button type="button" className="saved-open" onClick={() => openSavedChart(item)}>
-                      <span>{item.label}</span>
-                      <small>{item.form.calendar === "solar" ? "公历" : "农历"} · {item.form.year}.{item.form.month}.{item.form.day} · {item.form.gender}</small>
+                    <button type="button" className="saved-open" onClick={() => void openSavedChart(item)}>
+                      <span>
+                        {item.form.synastry && <em className="saved-synastry-tag">合盘</em>}
+                        {item.label}
+                      </span>
+                      <small>
+                        {item.form.synastry && item.form.companion
+                          ? `紫微合盘 · ${item.form.year}.${item.form.month}.${item.form.day} × ${item.form.companion.year}.${item.form.companion.month}.${item.form.companion.day}`
+                          : `${item.form.calendar === "solar" ? "公历" : "农历"} · ${item.form.year}.${item.form.month}.${item.form.day} · ${item.form.gender}`}
+                      </small>
                     </button>
-                    <button type="button" className="saved-share" onClick={() => void shareChart(item)} disabled={shareWorking === item.id} aria-label={`分享${item.label}`} title="生成分享链接">链</button>
+                    {!item.form.synastry && <button type="button" className="saved-share" onClick={() => void shareChart(item)} disabled={shareWorking === item.id} aria-label={`分享${item.label}`} title="生成分享链接">链</button>}
                     <button type="button" className="saved-delete" onClick={() => void deleteSavedChart(item)} aria-label={`删除${item.label}`}>×</button>
                   </article>
                 ))}
@@ -1611,14 +1713,16 @@ export default function Home() {
               switchLabel="切换命盘"
               items={savedCharts.map((item) => ({
                 id: item.id,
-                label: item.label,
-                meta: `${item.form.calendar === "solar" ? "公历" : "农历"} · ${item.form.year}.${item.form.month}.${item.form.day} · ${item.form.gender}`,
+                label: item.form.synastry ? `[合盘] ${item.label}` : item.label,
+                meta: item.form.synastry && item.form.companion
+                  ? `紫微合盘 · ${item.form.year}.${item.form.month}.${item.form.day} × ${item.form.companion.year}.${item.form.companion.month}.${item.form.companion.day}`
+                  : `${item.form.calendar === "solar" ? "公历" : "农历"} · ${item.form.year}.${item.form.month}.${item.form.day} · ${item.form.gender}`,
               }))}
               activeId={activeSavedId}
               onExpand={() => setPanelCollapsed(false)}
               onSelect={(id) => {
                 const found = savedCharts.find((item) => item.id === id);
-                if (found) openSavedChart(found);
+                if (found) void openSavedChart(found);
               }}
               onManage={() => {
                 setPanelCollapsed(false);
@@ -1842,7 +1946,36 @@ export default function Home() {
           <h2 id="synastry-title">合盘</h2>
         </div>
         <div className="synastry-card">
-          <div className="synastry-card-head"><div><span>乙方出生资料</span><strong>{chart ? `甲方 · ${form.name || "未命名"}` : "请先完成甲方排盘"}</strong></div><button type="button" onClick={() => setCompanionForm((current) => ({ ...current, algorithm: form.algorithm, yearDivide: form.yearDivide, dayDivide: form.dayDivide, fixLeap: form.fixLeap, trueSolar: form.trueSolar, birthPlace: form.birthPlace, longitude: form.longitude }))}>沿用甲方口径</button></div>
+          <div className="synastry-card-head">
+            <div><span>乙方出生资料</span><strong>{chart ? `甲方 · ${form.name || "未命名"}` : "请先完成甲方排盘"}</strong></div>
+            <div className="synastry-head-tools">
+              {savedCharts.some((item) => !item.form.synastry) && (
+                <select
+                  className="synastry-pick-select"
+                  aria-label="从档案填入乙方"
+                  defaultValue=""
+                  onChange={(event) => {
+                    const picked = savedCharts.find((item) => item.id === event.target.value);
+                    if (!picked) return;
+                    const { synastry: _s, companion: _c, ...singleRaw } = picked.form;
+                    void _s;
+                    void _c;
+                    setCompanionForm({ ...DEFAULT_COMPANION_FORM, ...singleRaw, name: picked.label });
+                    setCompanionChart(null);
+                    setActiveSynastrySavedId(null);
+                    setSynastryError("");
+                    event.target.value = "";
+                  }}
+                >
+                  <option value="">从档案填入乙方…</option>
+                  {savedCharts.filter((item) => !item.form.synastry).map((item) => (
+                    <option value={item.id} key={item.id}>{item.label}（{item.form.year}.{item.form.month}.{item.form.day}）</option>
+                  ))}
+                </select>
+              )}
+              <button type="button" onClick={() => setCompanionForm((current) => ({ ...current, algorithm: form.algorithm, yearDivide: form.yearDivide, dayDivide: form.dayDivide, fixLeap: form.fixLeap, trueSolar: form.trueSolar, birthPlace: form.birthPlace, longitude: form.longitude }))}>沿用甲方口径</button>
+            </div>
+          </div>
           <label className="field full-field"><span>命盘称呼 <em>选填</em></span><input value={companionForm.name} onChange={(event) => updateCompanionForm("name", event.target.value)} placeholder="例如：乙方" /></label>
           <div className="segmented" aria-label="乙方历法选择"><button type="button" className={companionForm.calendar === "solar" ? "active" : ""} onClick={() => updateCompanionForm("calendar", "solar")}>公历</button><button type="button" className={companionForm.calendar === "lunar" ? "active" : ""} onClick={() => updateCompanionForm("calendar", "lunar")}>农历</button></div>
           <fieldset className="date-fieldset"><legend>{companionForm.calendar === "solar" ? "公历出生日期" : "农历出生日期"}</legend><label><input inputMode="numeric" value={companionForm.year} onChange={(event) => updateCompanionForm("year", event.target.value)} aria-label="乙方出生年份" /><span>年</span></label><label><input inputMode="numeric" value={companionForm.month} onChange={(event) => updateCompanionForm("month", event.target.value)} aria-label="乙方出生月份" /><span>月</span></label><label><input inputMode="numeric" value={companionForm.day} onChange={(event) => updateCompanionForm("day", event.target.value)} aria-label="乙方出生日期" /><span>日</span></label></fieldset>
@@ -1853,9 +1986,9 @@ export default function Home() {
           <details className="advanced"><summary>乙方排盘口径 <span>高级</span></summary><div className="advanced-body"><label className="select-field"><span>安星方法</span><select value={companionForm.algorithm} onChange={(event) => updateCompanionForm("algorithm", event.target.value as FormState["algorithm"])}><option value="default">通行安星法</option><option value="zhongzhou">中州派安星法</option></select></label><label className="select-field"><span>换年分界</span><select value={companionForm.yearDivide} onChange={(event) => updateCompanionForm("yearDivide", event.target.value as FormState["yearDivide"])}><option value="normal">正月初一</option><option value="exact">立春</option></select></label><label className="select-field"><span>晚子时</span><select value={companionForm.dayDivide} onChange={(event) => updateCompanionForm("dayDivide", event.target.value as FormState["dayDivide"])}><option value="current">计入当日</option><option value="forward">计入次日</option></select></label><label className="check-row"><input type="checkbox" checked={companionForm.fixLeap} onChange={(event) => updateCompanionForm("fixLeap", event.target.checked)} /><span>闰月十五日前后校正</span></label></div></details>
           {synastryError && <p className="error-message" aria-live="polite">{synastryError}</p>}
           <button className="primary-button synastry-submit" type="button" onClick={buildSynastry}>开始看合盘 <span>→</span></button>
-          <small className="synastry-privacy">排好后，下方问盘会自动带上两张命盘；保存时只保存甲方命盘。</small>
+          <small className="synastry-privacy">排好后，下方问盘会自动带上两张命盘；可保存为合盘档案，随时在「我的命盘」与「档案」页重新打开。</small>
         </div>
-        {synastryAnalysis && <div className="synastry-result" id="synastry-result"><div className="synastry-result-head"><div><span>合盘 · 相处重点</span><h3>{form.name || "甲方"} × {companionForm.name || "乙方"}</h3></div><b>本命与运限同看</b></div><div className="synastry-highlights">{synastryAnalysis.highlights.map((item) => <p key={item}>↳ {item}</p>)}</div><div className="synastry-timing"><div className="synastry-timing-head"><span>双方当前运限</span><small>按上方查看日期 {targetDate} 计算</small></div><div className="synastry-timing-grid">{synastryAnalysis.timing.map((item) => <article key={item.label}><strong>{item.label}</strong><span>虚岁 {item.nominalAge ?? "—"}</span><p><b>大限</b>{item.decadal} · {item.decadalPalace}</p><p><b>流年</b>{item.yearly} · {item.yearlyPalace}</p></article>)}</div></div><div className="synastry-axis-grid">{synastryAnalysis.axes.map((axis) => <article key={axis.title}><span>{axis.title}</span><h4>甲方 · {axis.leftStars}</h4><h4>乙方 · {axis.rightStars}</h4><p>{axis.reading}</p><small>{axis.leftName} ↔ {axis.rightName}</small></article>)}</div><div className="synastry-companion-chart"><div className="synastry-timing-head"><span>乙方命盘与运限</span><small>同一日期下显示乙方流年命宫与大限区间</small></div><div className="synastry-mini-grid">{companionChart.palaces.map((palace) => { const isDecadal = companionHoroscope?.decadal.index === palace.index; const isYearly = companionHoroscope?.yearly.index === palace.index; return <article key={`${palace.index}-${palace.name}`} className={`${isDecadal ? "decadal" : ""} ${isYearly ? "yearly" : ""}`}><div><strong>{palace.name}</strong><small>{palace.heavenlyStem}{palace.earthlyBranch}</small></div><p>{starNames(palace)}</p><span>大限 {palace.decadal.range[0]}–{palace.decadal.range[1]} 岁</span>{isDecadal && <b>当前大限</b>}{isYearly && <em>当前流年</em>}</article>; })}</div></div><p className="synastry-caveat">{synastryAnalysis.caveat}</p><button type="button" className="synastry-chat-link" onClick={() => document.getElementById("chat")?.scrollIntoView({ behavior: "smooth", block: "start" })}>继续问这两张盘 <span>↓</span></button></div>}
+        {synastryAnalysis && <div className="synastry-result" id="synastry-result"><div className="synastry-result-head"><div><span>合盘 · 相处重点</span><h3>{form.name || "甲方"} × {companionForm.name || "乙方"}</h3></div><div className="synastry-result-actions"><button type="button" className="synastry-save-btn" onClick={() => void saveSynastryChart()} disabled={chartsLoading}>{activeSynastrySavedId ? "更新合盘档案" : "保存合盘档案"}</button><b>本命与运限同看</b></div></div>{synastrySaveStatus && <p className="synastry-save-notice" role="status">{synastrySaveStatus}</p>}<div className="synastry-highlights">{synastryAnalysis.highlights.map((item) => <p key={item}>↳ {item}</p>)}</div><div className="synastry-timing"><div className="synastry-timing-head"><span>双方当前运限</span><small>按上方查看日期 {targetDate} 计算</small></div><div className="synastry-timing-grid">{synastryAnalysis.timing.map((item) => <article key={item.label}><strong>{item.label}</strong><span>虚岁 {item.nominalAge ?? "—"}</span><p><b>大限</b>{item.decadal} · {item.decadalPalace}</p><p><b>流年</b>{item.yearly} · {item.yearlyPalace}</p></article>)}</div></div><div className="synastry-axis-grid">{synastryAnalysis.axes.map((axis) => <article key={axis.title}><span>{axis.title}</span><h4>甲方 · {axis.leftStars}</h4><h4>乙方 · {axis.rightStars}</h4><p>{axis.reading}</p><small>{axis.leftName} ↔ {axis.rightName}</small></article>)}</div><div className="synastry-companion-chart"><div className="synastry-timing-head"><span>乙方命盘与运限</span><small>同一日期下显示乙方流年命宫与大限区间</small></div><div className="synastry-mini-grid">{companionChart.palaces.map((palace) => { const isDecadal = companionHoroscope?.decadal.index === palace.index; const isYearly = companionHoroscope?.yearly.index === palace.index; return <article key={`${palace.index}-${palace.name}`} className={`${isDecadal ? "decadal" : ""} ${isYearly ? "yearly" : ""}`}><div><strong>{palace.name}</strong><small>{palace.heavenlyStem}{palace.earthlyBranch}</small></div><p>{starNames(palace)}</p><span>大限 {palace.decadal.range[0]}–{palace.decadal.range[1]} 岁</span>{isDecadal && <b>当前大限</b>}{isYearly && <em>当前流年</em>}</article>; })}</div></div><p className="synastry-caveat">{synastryAnalysis.caveat}</p><button type="button" className="synastry-chat-link" onClick={() => document.getElementById("chat")?.scrollIntoView({ behavior: "smooth", block: "start" })}>继续问这两张盘 <span>↓</span></button></div>}
       </section>}
 
           <div className="question-panel" id="chat">
