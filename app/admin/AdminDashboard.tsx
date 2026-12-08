@@ -174,16 +174,48 @@ type StatusData = {
     estimatedTokenQuestions: number;
     cacheHitQuestions: number;
   };
-  trend: Array<{ day: string; users: number; saves: number; ai: number; inputTokens: number; outputTokens: number }>;
-  tokenModels: Array<{ model: string; requests: number; inputTokens: number; outputTokens: number; totalTokens: number }>;
+  trend: Array<{ day: string; users: number; saves: number; ai: number; inputTokens: number; outputTokens: number; costUsd: number }>;
+  tokenModels: Array<{
+    model: string;
+    requests: number;
+    inputTokens: number;
+    outputTokens: number;
+    totalTokens: number;
+    inputUsdPer1M: number;
+    outputUsdPer1M: number;
+    pricingSource: "custom" | "builtin" | "fallback";
+    inputCostUsd: number;
+    outputCostUsd: number;
+    totalCostUsd: number;
+  }>;
+  aiCost: {
+    currency: "USD";
+    totalCostUsd: number;
+    inputCostUsd: number;
+    outputCostUsd: number;
+    todayCostUsd: number;
+    last7DaysCostUsd: number;
+    last30DaysCostUsd: number;
+    savedCostUsd: number;
+    billableQuestions: number;
+    avgCostPerQuestionUsd: number;
+    unmatchedModels: string[];
+    customRates: Array<{
+      model: string;
+      inputUsdPer1M: number;
+      outputUsdPer1M: number;
+      updatedAt: string;
+    }>;
+  };
   aiCache: {
     entries: number;
     hits: number;
     savedTokens: number;
+    savedCostUsd: number;
     oldestAt: number | null;
     newestAt: number | null;
     ttlDays: number;
-    recentHits: Array<{ mode: string; model: string; hitCount: number; savedTokens: number; lastHitAt: number }>;
+    recentHits: Array<{ mode: string; model: string; hitCount: number; savedTokens: number; savedCostUsd: number; lastHitAt: number }>;
   };
   announcement: {
     title: string;
@@ -233,6 +265,18 @@ function formatTokens(value: number) {
   return String(value);
 }
 
+function formatUsd(value: number) {
+  if (!Number.isFinite(value) || value <= 0) return "$0.00";
+  if (value < 0.01) return `$${value.toFixed(4)}`;
+  if (value < 1) return `$${value.toFixed(3)}`;
+  return `$${value.toFixed(2)}`;
+}
+
+function formatUsdRate(value: number) {
+  if (!Number.isFinite(value) || value <= 0) return "$0";
+  return `$${Number(value.toFixed(4)).toString()}`;
+}
+
 function formatBytes(value: number) {
   if (value >= 1024 * 1024 * 1024) return `${(value / 1024 / 1024 / 1024).toFixed(1)} GB`;
   if (value >= 1024 * 1024) return `${(value / 1024 / 1024).toFixed(1)} MB`;
@@ -256,6 +300,11 @@ export default function AdminDashboard() {
   const [aiApiKey, setAiApiKey] = useState("");
   const [aiSaving, setAiSaving] = useState(false);
   const [aiNotice, setAiNotice] = useState("");
+  const [pricingModel, setPricingModel] = useState("");
+  const [pricingInputUsd, setPricingInputUsd] = useState("");
+  const [pricingOutputUsd, setPricingOutputUsd] = useState("");
+  const [pricingSaving, setPricingSaving] = useState(false);
+  const [pricingNotice, setPricingNotice] = useState("");
   const [aiSlot, setAiSlot] = useState<AiProfileSlot>("primary");
   const [activeAiSlot, setActiveAiSlot] = useState<AiRoutingSlot>("primary");
   const [autoFailover, setAutoFailover] = useState(true);
@@ -551,6 +600,64 @@ export default function AdminDashboard() {
       setAiNotice(cause instanceof Error ? cause.message : "切换失败");
     } finally {
       setRoutingSaving(false);
+    }
+  }
+
+  function prefillModelPricing(model: string, inputUsd: number, outputUsd: number) {
+    setPricingModel(model);
+    setPricingInputUsd(String(inputUsd));
+    setPricingOutputUsd(String(outputUsd));
+    setPricingNotice("");
+  }
+
+  async function saveModelPricing(event: React.FormEvent) {
+    event.preventDefault();
+    if (!pricingModel.trim()) return;
+    setPricingSaving(true);
+    setPricingNotice("");
+    try {
+      const response = await fetch("/api/admin/ai-pricing", {
+        method: "PUT",
+        headers: {
+          "content-type": "application/json",
+          ...(token ? { authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          model: pricingModel.trim(),
+          inputUsdPer1M: Number(pricingInputUsd),
+          outputUsdPer1M: Number(pricingOutputUsd),
+        }),
+      });
+      const payload = await readAdminJson<{ error?: string }>(response);
+      if (!response.ok) throw new Error(payload.error || "保存美元单价失败。");
+      setPricingNotice(`已保存 ${pricingModel.trim()} 的美元单价，历史与每日耗费已重算。`);
+      setPricingModel("");
+      setPricingInputUsd("");
+      setPricingOutputUsd("");
+      await refresh();
+    } catch (cause) {
+      setPricingNotice(cause instanceof Error ? cause.message : "保存美元单价失败。");
+    } finally {
+      setPricingSaving(false);
+    }
+  }
+
+  async function resetModelPricing(model: string) {
+    setPricingSaving(true);
+    setPricingNotice("");
+    try {
+      const response = await fetch(`/api/admin/ai-pricing?model=${encodeURIComponent(model)}`, {
+        method: "DELETE",
+        headers: token ? { authorization: `Bearer ${token}` } : {},
+      });
+      const payload = await readAdminJson<{ error?: string }>(response);
+      if (!response.ok) throw new Error(payload.error || "恢复默认单价失败。");
+      setPricingNotice(`已恢复 ${model} 为内置美元基准单价。`);
+      await refresh();
+    } catch (cause) {
+      setPricingNotice(cause instanceof Error ? cause.message : "恢复默认单价失败。");
+    } finally {
+      setPricingSaving(false);
     }
   }
 
@@ -880,6 +987,20 @@ export default function AdminDashboard() {
   const maxCategory = Math.max(1, ...Object.values(status?.metrics.categories ?? {}));
   const maxTrend = Math.max(1, ...(status?.trend ?? []).flatMap((item) => [item.users, item.saves, item.ai]));
   const maxTokenTrend = Math.max(1, ...(status?.trend ?? []).map((item) => item.inputTokens + item.outputTokens));
+  const maxCostTrend = Math.max(0.000001, ...(status?.trend ?? []).map((item) => item.costUsd ?? 0));
+  const knownPricingModels = useMemo(() => {
+    const names = new Set<string>();
+    for (const item of status?.tokenModels ?? []) {
+      if (item.model && item.model !== "未知模型") names.add(item.model);
+    }
+    if (status?.ai.profiles) {
+      for (const slot of ["primary", "backup", "deep"] as const) {
+        const model = status.ai.profiles[slot]?.model;
+        if (model) names.add(model);
+      }
+    }
+    return Array.from(names);
+  }, [status]);
   const modelSuggestions = aiPreset === "stepfun" || aiPreset === "stepfun-plan"
     ? ["step-3.7-flash", "step-3.5-flash", "step-5-preview"]
     : aiPreset === "nvidia"
@@ -961,6 +1082,9 @@ export default function AdminDashboard() {
           <article><span>输入 Token</span><strong>{status ? formatTokens(status.audience.inputTokens) : "—"}</strong><small>发送给当前模型的上下文</small></article>
           <article><span>输出 Token</span><strong>{status ? formatTokens(status.audience.outputTokens) : "—"}</strong><small>模型生成的回答</small></article>
           <article><span>Token 总量</span><strong>{status ? formatTokens(status.audience.totalTokens) : "—"}</strong><small>{status?.audience.estimatedTokenQuestions ? `${status.audience.estimatedTokenQuestions} 次为估算值` : "由接口用量或文本长度统计"}</small></article>
+          <article><span>累计 AI 耗费 (USD)</span><strong title={status ? `$${(status.aiCost?.totalCostUsd ?? 0).toFixed(6)} USD` : ""}>{status ? formatUsd(status.aiCost?.totalCostUsd ?? 0) : "—"}</strong><small>今日 {formatUsd(status?.aiCost?.todayCostUsd ?? 0)} · 均次 {formatUsd(status?.aiCost?.avgCostPerQuestionUsd ?? 0)}</small></article>
+          <article><span>近 30 日耗费 (USD)</span><strong title={status ? `$${(status.aiCost?.last30DaysCostUsd ?? 0).toFixed(6)} USD` : ""}>{status ? formatUsd(status.aiCost?.last30DaysCostUsd ?? 0) : "—"}</strong><small>近 7 日 {formatUsd(status?.aiCost?.last7DaysCostUsd ?? 0)} USD</small></article>
+          <article><span>缓存节省 (USD)</span><strong title={status ? `$${(status.aiCost?.savedCostUsd ?? 0).toFixed(6)} USD` : ""}>{status ? formatUsd(status.aiCost?.savedCostUsd ?? 0) : "—"}</strong><small>命中 {status?.aiCache.hits ?? 0} 次 · 省 {formatTokens(status?.aiCache.savedTokens ?? 0)} Tokens</small></article>
         </section>
 
         <section className={`admin-panels${activeTab !== "overview" ? " is-tab-hidden" : ""}`}>
@@ -1192,6 +1316,187 @@ export default function AdminDashboard() {
             </div>
           </article>
 
+          <article className={`admin-panel ai-cost-panel wide-panel${activeTab === "overview" || activeTab === "ai" ? "" : " is-tab-hidden"}`} id="admin-ai-cost">
+            <div className="panel-head">
+              <div><span>美元标准 · USD</span><h2>AI 耗费核算（USD）</h2></div>
+              <b className="ok" title={status ? `$${(status.aiCost?.totalCostUsd ?? 0).toFixed(6)} USD` : ""}>
+                累计 {formatUsd(status?.aiCost?.totalCostUsd ?? 0)} USD
+              </b>
+            </div>
+            <div className="ai-cost-overview">
+              <div>
+                <span>累计总耗费</span>
+                <strong title={`$${(status?.aiCost?.totalCostUsd ?? 0).toFixed(6)} USD`}>{formatUsd(status?.aiCost?.totalCostUsd ?? 0)}</strong>
+                <small>输入 {formatUsd(status?.aiCost?.inputCostUsd ?? 0)} · 输出 {formatUsd(status?.aiCost?.outputCostUsd ?? 0)}</small>
+              </div>
+              <div>
+                <span>今日耗费 (24h)</span>
+                <strong title={`$${(status?.aiCost?.todayCostUsd ?? 0).toFixed(6)} USD`}>{formatUsd(status?.aiCost?.todayCostUsd ?? 0)}</strong>
+                <small>近 7 日 {formatUsd(status?.aiCost?.last7DaysCostUsd ?? 0)} USD</small>
+              </div>
+              <div>
+                <span>近 30 日耗费</span>
+                <strong title={`$${(status?.aiCost?.last30DaysCostUsd ?? 0).toFixed(6)} USD`}>{formatUsd(status?.aiCost?.last30DaysCostUsd ?? 0)}</strong>
+                <small>计费调用 {status?.aiCost?.billableQuestions ?? 0} 次</small>
+              </div>
+              <div>
+                <span>单次均耗 / 缓存省</span>
+                <strong title={`$${(status?.aiCost?.avgCostPerQuestionUsd ?? 0).toFixed(6)} USD`}>{formatUsd(status?.aiCost?.avgCostPerQuestionUsd ?? 0)}</strong>
+                <small>缓存另省 {formatUsd(status?.aiCost?.savedCostUsd ?? 0)} USD</small>
+              </div>
+            </div>
+
+            <div className="ai-cost-grid">
+              <div className="ai-cost-trend">
+                <h3>近 14 天每日耗费（USD）</h3>
+                {(status?.trend ?? []).length ? (status?.trend ?? []).map((item) => {
+                  const cost = item.costUsd ?? 0;
+                  return (
+                    <div key={`cost-${item.day}`}>
+                      <time>{item.day.slice(5)}</time>
+                      <i><b style={{ width: `${cost > 0 ? Math.max(3, (cost / maxCostTrend) * 100) : 0}%` }} /></i>
+                      <strong title={`$${cost.toFixed(6)} USD`}>{formatUsd(cost)}</strong>
+                    </div>
+                  );
+                }) : <p className="admin-empty">产生模型调用后将按日统计美元耗费。</p>}
+              </div>
+
+              <div className="ai-cost-models">
+                <h3>各模型耗费明细（$/1M Tokens）</h3>
+                {(status?.tokenModels ?? []).length ? (
+                  <div className="ai-cost-table">
+                    <div className="ai-cost-row head">
+                      <span>模型</span>
+                      <span>单价 ($/1M)</span>
+                      <span>入 / 出耗费</span>
+                      <span>合计 (USD)</span>
+                      <span>操作</span>
+                    </div>
+                    {[...(status?.tokenModels ?? [])]
+                      .sort((a, b) => (b.totalCostUsd ?? 0) - (a.totalCostUsd ?? 0))
+                      .map((item) => {
+                        const badgeText = item.pricingSource === "custom" ? "自定义" : item.pricingSource === "builtin" ? "内置基准" : "默认费率";
+                        return (
+                          <div className="ai-cost-row" key={`cost-model-${item.model}`}>
+                            <span className="ai-cost-model-cell">
+                              <strong title={item.model}>{item.model}</strong>
+                              <small>
+                                {item.requests} 次 · <em className={`pricing-badge is-${item.pricingSource}`}>{badgeText}</em>
+                              </small>
+                            </span>
+                            <span className="ai-cost-rate">
+                              {formatUsdRate(item.inputUsdPer1M)} / {formatUsdRate(item.outputUsdPer1M)}
+                            </span>
+                            <span className="ai-cost-io">
+                              {formatUsd(item.inputCostUsd)} / {formatUsd(item.outputCostUsd)}
+                            </span>
+                            <b className="ai-cost-total" title={`$${(item.totalCostUsd ?? 0).toFixed(6)} USD`}>
+                              {formatUsd(item.totalCostUsd)}
+                            </b>
+                            <span className="ai-cost-actions">
+                              <button
+                                type="button"
+                                onClick={() => prefillModelPricing(item.model, item.inputUsdPer1M, item.outputUsdPer1M)}
+                              >
+                                调价
+                              </button>
+                              {item.pricingSource === "custom" && (
+                                <button
+                                  type="button"
+                                  className="reset-btn"
+                                  disabled={pricingSaving}
+                                  onClick={() => void resetModelPricing(item.model)}
+                                >
+                                  重置
+                                </button>
+                              )}
+                            </span>
+                          </div>
+                        );
+                      })}
+                  </div>
+                ) : (
+                  <p className="admin-empty">暂无计费模型记录，产生 AI 问答后自动按美元标准核算。</p>
+                )}
+              </div>
+            </div>
+
+            <form className="ai-pricing-form" onSubmit={saveModelPricing}>
+              <div className="ai-pricing-form-head">
+                <strong>自定义模型美元单价（$/1M Tokens）</strong>
+                <small>适用于中转网关或特殊模型，保存后历史与实时耗费立即按新标准重算</small>
+              </div>
+              <div className="ai-pricing-form-fields">
+                <label>
+                  <span>模型 ID</span>
+                  <input
+                    list="ai-pricing-model-options"
+                    value={pricingModel}
+                    onChange={(event) => setPricingModel(event.target.value)}
+                    placeholder="如 deepseek-chat 或 gpt-5.6-terra"
+                    maxLength={120}
+                    required
+                  />
+                  <datalist id="ai-pricing-model-options">
+                    {knownPricingModels.map((model) => <option value={model} key={model} />)}
+                  </datalist>
+                </label>
+                <label>
+                  <span>输入 ($/1M)</span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="1000"
+                    step="0.001"
+                    value={pricingInputUsd}
+                    onChange={(event) => setPricingInputUsd(event.target.value)}
+                    placeholder="如 0.28"
+                    required
+                  />
+                </label>
+                <label>
+                  <span>输出 ($/1M)</span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="1000"
+                    step="0.001"
+                    value={pricingOutputUsd}
+                    onChange={(event) => setPricingOutputUsd(event.target.value)}
+                    placeholder="如 0.42"
+                    required
+                  />
+                </label>
+                <button type="submit" disabled={pricingSaving || !pricingModel.trim() || pricingInputUsd === "" || pricingOutputUsd === ""}>
+                  {pricingSaving ? "保存中…" : "保存美元单价"}
+                </button>
+              </div>
+              {(status?.aiCost?.customRates ?? []).length > 0 && (
+                <div className="ai-pricing-custom-list">
+                  <span>已自定义：</span>
+                  {(status?.aiCost?.customRates ?? []).map((rate) => (
+                    <span className="ai-pricing-chip" key={rate.model}>
+                      <code>{rate.model}</code>
+                      <em>{formatUsdRate(rate.inputUsdPer1M)} / {formatUsdRate(rate.outputUsdPer1M)}</em>
+                      <button
+                        type="button"
+                        aria-label={`恢复 ${rate.model} 默认单价`}
+                        disabled={pricingSaving}
+                        onClick={() => void resetModelPricing(rate.model)}
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+              {pricingNotice && <p className="invite-notice" role="status">{pricingNotice}</p>}
+            </form>
+            <p className="token-note">
+              全部 AI 耗费统一以美元（USD）每百万 Token（$/1M）核算：已内置 DeepSeek、OpenAI、Claude、Gemini、GLM、通义、Kimi、StepFun 等主流模型基准单价；未识别模型默认按 $0.5 / $1.5 每百万 Token 估算，可随时自定义覆盖。
+            </p>
+          </article>
+
           <article className={`admin-panel token-panel wide-panel${activeTab === "overview" ? "" : " is-tab-hidden"}`} id="admin-usage">
             <div className="panel-head"><div><span>用量统计</span><h2>AI Token 消耗</h2></div><small>从本次升级后开始累计</small></div>
             <div className="token-overview">
@@ -1206,6 +1511,7 @@ export default function AdminDashboard() {
                 inputTokens={status?.audience.inputTokens}
                 outputTokens={status?.audience.outputTokens}
                 totalTokens={status?.audience.totalTokens}
+                totalCostUsd={status?.aiCost?.totalCostUsd}
               />
             </div>
             <p className="token-note">优先采用接口返回的用量；兼容接口未返回 Token 时按文本长度估算。这里只保存数量和模型名称，不保存问题或回答内容。</p>
@@ -1215,11 +1521,11 @@ export default function AdminDashboard() {
             <div className="panel-head"><div><span>重复问答复用</span><h2>AI 回答缓存</h2></div><b className="ok">{status?.aiCache.entries ?? 0} 条有效缓存</b></div>
             <div className="cache-overview">
               <div><span>累计命中</span><strong>{status?.aiCache.hits ?? 0}</strong><small>次直接返回</small></div>
-              <div><span>节省 Token</span><strong>{formatTokens(status?.aiCache.savedTokens ?? 0)}</strong><small>按原回答用量估算</small></div>
+              <div><span>节省 Token / 费用</span><strong>{formatTokens(status?.aiCache.savedTokens ?? 0)}</strong><small>省约 {formatUsd(status?.aiCache.savedCostUsd ?? 0)} USD</small></div>
               <div><span>缓存期限</span><strong>{status?.aiCache.ttlDays ?? 30}</strong><small>天后自动失效</small></div>
             </div>
-            <p className="cache-hit-summary"><b>命中缓存</b> 已记录 {status?.audience.cacheHitQuestions ?? 0} 次问答请求；这些请求不会进入模型 Token 统计。</p>
-            {(status?.aiCache.recentHits ?? []).length > 0 && <div className="cache-hit-list">{status?.aiCache.recentHits.map((entry, index) => <div key={`${entry.mode}-${entry.model}-${entry.lastHitAt}-${index}`}><span><b>命中缓存</b><small>{entry.mode.startsWith("bazi") ? "八字" : entry.mode.startsWith("zhouyi") ? "周易" : "紫微"}{entry.mode.includes("deep") ? " · 深度" : ""} · {entry.model}</small></span><span>命中 {entry.hitCount} 次 · 节省约 {formatTokens(entry.savedTokens)} Token</span><time>{formatTime(entry.lastHitAt)}</time></div>)}</div>}
+            <p className="cache-hit-summary"><b>命中缓存</b> 已记录 {status?.audience.cacheHitQuestions ?? 0} 次问答请求；这些请求不会进入模型 Token 与美元耗费统计。</p>
+            {(status?.aiCache.recentHits ?? []).length > 0 && <div className="cache-hit-list">{status?.aiCache.recentHits.map((entry, index) => <div key={`${entry.mode}-${entry.model}-${entry.lastHitAt}-${index}`}><span><b>命中缓存</b><small>{entry.mode.startsWith("bazi") ? "八字" : entry.mode.startsWith("zhouyi") ? "周易" : "紫微"}{entry.mode.includes("deep") ? " · 深度" : ""} · {entry.model}</small></span><span>命中 {entry.hitCount} 次 · 省 {formatTokens(entry.savedTokens)} Token（{formatUsd(entry.savedCostUsd ?? 0)}）</span><time>{formatTime(entry.lastHitAt)}</time></div>)}</div>}
             <div className="cache-actions">
               <p>命盘参数与完整问答上下文完全一致时才命中。命中后不连接模型、不产生模型 Token；命盘或问题有一处变化都会重新解读。</p>
               <button type="button" onClick={() => void clearAnswerCache()} disabled={cacheClearing || !status?.aiCache.entries}>{cacheClearing ? "正在清空…" : "清空缓存"}</button>

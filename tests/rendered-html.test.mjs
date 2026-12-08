@@ -123,7 +123,11 @@ test("server-renders primary and backup AI controls in the admin console", async
   assert.match(html, /从左侧选择一条反馈查看完整往来/);
   assert.match(html, /Token 消耗构成/);
   assert.match(html, /按模型/);
+  assert.match(html, /按耗费 \(\$\)/);
   assert.match(html, /输入 \/ 输出/);
+  assert.match(html, /AI 耗费核算（USD）/);
+  assert.match(html, /累计 AI 耗费 \(USD\)/);
+  assert.match(html, /自定义模型美元单价（\$\/1M Tokens）/);
   assert.doesNotMatch(html, /AI 额度与总预算|每位用户每日调用次数/);
 });
 

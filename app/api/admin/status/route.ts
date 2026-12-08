@@ -130,7 +130,26 @@ export async function GET(request: Request) {
     },
     trend: persistent?.trend ?? [],
     tokenModels: persistent?.tokenModels ?? [],
-    aiCache: aiCache ?? { entries: 0, hits: 0, savedTokens: 0, oldestAt: null, newestAt: null, ttlDays: 30, recentHits: [] },
+    aiCost: persistent?.aiCost
+      ? {
+          ...persistent.aiCost,
+          savedCostUsd: aiCache?.savedCostUsd ?? 0,
+        }
+      : {
+          currency: "USD",
+          totalCostUsd: 0,
+          inputCostUsd: 0,
+          outputCostUsd: 0,
+          todayCostUsd: 0,
+          last7DaysCostUsd: 0,
+          last30DaysCostUsd: 0,
+          savedCostUsd: aiCache?.savedCostUsd ?? 0,
+          billableQuestions: 0,
+          avgCostPerQuestionUsd: 0,
+          unmatchedModels: [],
+          customRates: [],
+        },
+    aiCache: aiCache ?? { entries: 0, hits: 0, savedTokens: 0, savedCostUsd: 0, oldestAt: null, newestAt: null, ttlDays: 30, recentHits: [] },
     announcement: announcement ?? { title: "网站公告", content: "", enabled: false, updatedAt: 0 },
     feedback: feedback ?? { total: 0, open: 0, unread: 0 },
     chartGroups: persistent?.chartGroups ?? [],

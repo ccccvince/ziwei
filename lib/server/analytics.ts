@@ -4,6 +4,13 @@ import { maskEmail } from "./email-code";
 import { ANONYMOUS_AI_QUESTION_LIMIT } from "../usage-limits";
 import { requestDeviceSummary } from "./device-info";
 import { categoryOf, type AiQuestionCategory } from "./categories";
+import {
+  buildCustomPricingMap,
+  computeTokenCostUsd,
+  listCustomAiModelPricing,
+  resolveModelPricing,
+  roundUsd,
+} from "./ai-pricing";
 
 export { categoryOf };
 export type Category = AiQuestionCategory;
@@ -268,18 +275,105 @@ export async function getPersistentAdminStats() {
      ORDER BY count DESC`,
   ).all<{ gender: string; calendar: string; count: number }>();
 
-  const tokenModels = await db.prepare(
+  const allModelTokens = await db.prepare(
     `SELECT
       COALESCE(ai_model, '未知模型') AS model,
       COUNT(*) AS requests,
       COALESCE(SUM(input_tokens), 0) AS inputTokens,
+      COALESCE(SUM(output_tokens), 0) AS outputTokens,
+      COALESCE(SUM(CASE WHEN created_at >= ? THEN input_tokens ELSE 0 END), 0) AS todayInputTokens,
+      COALESCE(SUM(CASE WHEN created_at >= ? THEN output_tokens ELSE 0 END), 0) AS todayOutputTokens,
+      COALESCE(SUM(CASE WHEN created_at >= ? THEN input_tokens ELSE 0 END), 0) AS d7InputTokens,
+      COALESCE(SUM(CASE WHEN created_at >= ? THEN output_tokens ELSE 0 END), 0) AS d7OutputTokens,
+      COALESCE(SUM(CASE WHEN created_at >= ? THEN input_tokens ELSE 0 END), 0) AS d30InputTokens,
+      COALESCE(SUM(CASE WHEN created_at >= ? THEN output_tokens ELSE 0 END), 0) AS d30OutputTokens
+     FROM usage_events
+     WHERE event_type = 'ai_question' AND success = 1 AND cache_hit = 0 AND (input_tokens + output_tokens) > 0
+     GROUP BY COALESCE(ai_model, '未知模型')
+     ORDER BY (COALESCE(SUM(input_tokens), 0) + COALESCE(SUM(output_tokens), 0)) DESC`,
+  ).bind(
+    now - day,
+    now - day,
+    now - 7 * day,
+    now - 7 * day,
+    now - 30 * day,
+    now - 30 * day,
+  ).all<{
+    model: string;
+    requests: number;
+    inputTokens: number;
+    outputTokens: number;
+    todayInputTokens: number;
+    todayOutputTokens: number;
+    d7InputTokens: number;
+    d7OutputTokens: number;
+    d30InputTokens: number;
+    d30OutputTokens: number;
+  }>();
+
+  const dailyModelTokens = await db.prepare(
+    `SELECT
+      date(created_at, 'unixepoch') AS day,
+      COALESCE(ai_model, '未知模型') AS model,
+      COALESCE(SUM(input_tokens), 0) AS inputTokens,
       COALESCE(SUM(output_tokens), 0) AS outputTokens
      FROM usage_events
-     WHERE event_type = 'ai_question' AND success = 1 AND (input_tokens + output_tokens) > 0
-     GROUP BY COALESCE(ai_model, '未知模型')
-     ORDER BY (COALESCE(SUM(input_tokens), 0) + COALESCE(SUM(output_tokens), 0)) DESC
-     LIMIT 8`,
-  ).all<{ model: string; requests: number; inputTokens: number; outputTokens: number }>();
+     WHERE event_type = 'ai_question' AND success = 1 AND cache_hit = 0 AND created_at >= ? AND (input_tokens + output_tokens) > 0
+     GROUP BY date(created_at, 'unixepoch'), COALESCE(ai_model, '未知模型')`,
+  ).bind(now - 13 * day).all<{ day: string; model: string; inputTokens: number; outputTokens: number }>();
+
+  const customRates = await listCustomAiModelPricing();
+  const customRateMap = buildCustomPricingMap(customRates);
+
+  let totalCostUsd = 0;
+  let totalInputCostUsd = 0;
+  let totalOutputCostUsd = 0;
+  let todayCostUsd = 0;
+  let last7DaysCostUsd = 0;
+  let last30DaysCostUsd = 0;
+  let billableQuestions = 0;
+  const unmatchedModels: string[] = [];
+
+  const pricedModels = (allModelTokens.results ?? []).map((row) => {
+    const requests = Number(row.requests ?? 0);
+    const inputTokens = Number(row.inputTokens ?? 0);
+    const outputTokens = Number(row.outputTokens ?? 0);
+    const pricing = resolveModelPricing(row.model, customRateMap);
+    const totalCost = computeTokenCostUsd(inputTokens, outputTokens, pricing);
+    const todayCost = computeTokenCostUsd(Number(row.todayInputTokens ?? 0), Number(row.todayOutputTokens ?? 0), pricing);
+    const d7Cost = computeTokenCostUsd(Number(row.d7InputTokens ?? 0), Number(row.d7OutputTokens ?? 0), pricing);
+    const d30Cost = computeTokenCostUsd(Number(row.d30InputTokens ?? 0), Number(row.d30OutputTokens ?? 0), pricing);
+
+    totalCostUsd += totalCost.totalCostUsd;
+    totalInputCostUsd += totalCost.inputCostUsd;
+    totalOutputCostUsd += totalCost.outputCostUsd;
+    todayCostUsd += todayCost.totalCostUsd;
+    last7DaysCostUsd += d7Cost.totalCostUsd;
+    last30DaysCostUsd += d30Cost.totalCostUsd;
+    billableQuestions += requests;
+    if (pricing.source === "fallback") unmatchedModels.push(row.model);
+
+    return {
+      model: row.model,
+      requests,
+      inputTokens,
+      outputTokens,
+      totalTokens: inputTokens + outputTokens,
+      inputUsdPer1M: pricing.inputUsdPer1M,
+      outputUsdPer1M: pricing.outputUsdPer1M,
+      pricingSource: pricing.source,
+      inputCostUsd: totalCost.inputCostUsd,
+      outputCostUsd: totalCost.outputCostUsd,
+      totalCostUsd: totalCost.totalCostUsd,
+    };
+  });
+
+  const dailyCostMap = new Map<string, number>();
+  for (const row of dailyModelTokens.results ?? []) {
+    const pricing = resolveModelPricing(row.model, customRateMap);
+    const cost = computeTokenCostUsd(Number(row.inputTokens ?? 0), Number(row.outputTokens ?? 0), pricing);
+    dailyCostMap.set(row.day, roundUsd((dailyCostMap.get(row.day) ?? 0) + cost.totalCostUsd, 6));
+  }
 
   const recentResult = await db.prepare(
     `SELECT id, username, email, status, vip, registered, firstSeenAt, lastSeenAt, visitCount, aiQuestions, savedCharts, maskedIp, deviceLabel, deviceCount
@@ -363,14 +457,22 @@ export async function getPersistentAdminStats() {
       ai: Number(row.ai ?? 0),
       inputTokens: Number(row.inputTokens ?? 0),
       outputTokens: Number(row.outputTokens ?? 0),
+      costUsd: dailyCostMap.get(row.day) ?? 0,
     })),
-    tokenModels: (tokenModels.results ?? []).map((row) => ({
-      model: row.model,
-      requests: Number(row.requests ?? 0),
-      inputTokens: Number(row.inputTokens ?? 0),
-      outputTokens: Number(row.outputTokens ?? 0),
-      totalTokens: Number(row.inputTokens ?? 0) + Number(row.outputTokens ?? 0),
-    })),
+    tokenModels: pricedModels.slice(0, 12),
+    aiCost: {
+      currency: "USD" as const,
+      totalCostUsd: roundUsd(totalCostUsd, 6),
+      inputCostUsd: roundUsd(totalInputCostUsd, 6),
+      outputCostUsd: roundUsd(totalOutputCostUsd, 6),
+      todayCostUsd: roundUsd(todayCostUsd, 6),
+      last7DaysCostUsd: roundUsd(last7DaysCostUsd, 6),
+      last30DaysCostUsd: roundUsd(last30DaysCostUsd, 6),
+      billableQuestions,
+      avgCostPerQuestionUsd: billableQuestions > 0 ? roundUsd(totalCostUsd / billableQuestions, 6) : 0,
+      unmatchedModels,
+      customRates,
+    },
     chartGroups: (chartGroups.results ?? []).map((row) => ({ ...row, count: Number(row.count) })),
     recentUsers: (recentResult.results ?? []).map((row) => ({
       id: row.id,

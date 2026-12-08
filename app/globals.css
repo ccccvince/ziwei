@@ -1309,6 +1309,68 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
 .feedback-admin-placeholder > span { width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; font-family: var(--font-kai); font-size: 19px; }
 .feedback-admin-placeholder p { font-size: 12px; }
 .token-overview { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+
+/* AI 耗费核算（USD 美元标准） */
+.ai-cost-panel { min-height: 360px; }
+.ai-cost-overview { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.ai-cost-overview > div { padding: 18px 16px 16px; min-width: 0; }
+.ai-cost-overview > div + div { border-left: 1px solid var(--line); }
+.ai-cost-overview span, .ai-cost-overview small { display: block; color: var(--ink-soft); font-size: 12px; }
+.ai-cost-overview strong { display: block; color: var(--cinnabar); font-family: var(--font-serif); font-size: 26px; font-weight: 500; margin: 7px 0 4px; font-variant-numeric: tabular-nums; }
+.ai-cost-grid { display: grid; grid-template-columns: minmax(220px, .78fr) minmax(0, 1.45fr); gap: 28px; padding-top: 22px; }
+.ai-cost-grid h3 { color: var(--ink-soft); font-size: 12px; font-weight: 500; letter-spacing: .08em; margin: 0 0 13px; }
+.ai-cost-trend > div { display: grid; grid-template-columns: 38px 1fr 62px; gap: 9px; align-items: center; min-height: 24px; }
+.ai-cost-trend time, .ai-cost-trend > div > strong { color: var(--ink-soft); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.ai-cost-trend > div > strong { text-align: right; color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
+.ai-cost-trend i { height: 4px; background: rgba(36,74,68,.07); overflow: hidden; }
+.ai-cost-trend i b { display: block; height: 100%; background: var(--cinnabar); }
+.ai-cost-models { min-width: 0; }
+.ai-cost-table { overflow-x: auto; }
+.ai-cost-row { min-width: 520px; display: grid; grid-template-columns: minmax(135px, 1.4fr) minmax(90px, .9fr) minmax(105px, 1fr) minmax(74px, .72fr) auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px dotted var(--line); font-size: 12px; }
+.ai-cost-row.head { color: var(--ink-soft); font-size: 11.5px; letter-spacing: .06em; padding-top: 0; border-bottom-style: solid; }
+.ai-cost-model-cell { min-width: 0; }
+.ai-cost-model-cell strong, .ai-cost-model-cell small { display: block; }
+.ai-cost-model-cell strong { color: var(--ink); font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai-cost-model-cell small { color: var(--ink-soft); font-size: 11.5px; margin-top: 3px; }
+.pricing-badge { display: inline-block; font-style: normal; padding: 1px 5px; border-radius: 3px; font-size: 10.5px; }
+.pricing-badge.is-custom { background: rgba(163,71,56,.12); color: var(--cinnabar); }
+.pricing-badge.is-builtin { background: rgba(36,74,68,.1); color: var(--green); }
+.pricing-badge.is-fallback { background: rgba(170,138,84,.16); color: #8a6d2f; }
+.ai-cost-rate, .ai-cost-io { color: var(--ink-soft); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; white-space: nowrap; }
+.ai-cost-total { color: var(--cinnabar); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.ai-cost-actions { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ai-cost-actions button { border: 1px solid var(--line); background: rgba(255,255,255,.45); color: var(--green); border-radius: 4px; padding: 3px 8px; font-size: 11.5px; cursor: pointer; }
+.ai-cost-actions button:hover { border-color: var(--cinnabar); color: var(--cinnabar); }
+.ai-cost-actions button.reset-btn { color: var(--ink-soft); }
+.ai-pricing-form { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.ai-pricing-form-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.ai-pricing-form-head strong { color: var(--green); font-size: 12.5px; font-weight: 500; }
+.ai-pricing-form-head small { color: var(--ink-soft); font-size: 12px; }
+.ai-pricing-form-fields { display: grid; grid-template-columns: minmax(180px, 1.5fr) minmax(110px, .8fr) minmax(110px, .8fr) auto; gap: 10px; align-items: end; }
+.ai-pricing-form-fields label { display: grid; gap: 5px; min-width: 0; }
+.ai-pricing-form-fields label span { color: var(--ink-soft); font-size: 11.5px; }
+.ai-pricing-form-fields input { min-width: 0; border: 1px solid var(--line); background: rgba(255,255,255,.54); border-radius: 5px; padding: 8px 10px; font-size: 12.5px; outline: 0; }
+.ai-pricing-form-fields input:focus { border-color: var(--cinnabar); }
+.ai-pricing-form-fields button { border: 0; background: var(--cinnabar); color: #fff; border-radius: 5px; padding: 9px 15px; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.ai-pricing-form-fields button:disabled { opacity: .45; cursor: not-allowed; }
+.ai-pricing-custom-list { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 12px; color: var(--ink-soft); }
+.ai-pricing-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.5); }
+.ai-pricing-chip code { color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
+.ai-pricing-chip em { font-style: normal; color: var(--cinnabar); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
+.ai-pricing-chip button { border: 0; background: transparent; color: var(--ink-soft); cursor: pointer; padding: 0 2px; font-size: 13px; line-height: 1; }
+.ai-pricing-chip button:hover { color: var(--cinnabar); }
+[data-theme="dark"] .ai-cost-actions button,
+[data-theme="dark"] .ai-pricing-form-fields input,
+[data-theme="dark"] .ai-pricing-chip { background: rgba(255,255,255,.06); color: var(--ink); }
+@media (max-width: 960px) {
+  .ai-cost-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ai-cost-overview > div:nth-child(3) { border-left: 0; }
+  .ai-cost-overview > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .ai-cost-grid { grid-template-columns: 1fr; }
+  .ai-pricing-form-fields { grid-template-columns: 1fr 1fr; }
+  .ai-pricing-form-fields label:first-child,
+  .ai-pricing-form-fields button { grid-column: 1 / -1; }
+}
 .token-overview > div { padding: 18px 16px 16px; }
 .token-overview > div + div { border-left: 1px solid var(--line); }
 .token-overview span, .token-overview small { display: block; color: var(--ink-soft); font-size: 12px; }

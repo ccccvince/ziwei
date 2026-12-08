@@ -8,6 +8,12 @@ export type TokenModelItem = {
   inputTokens: number;
   outputTokens: number;
   totalTokens: number;
+  inputUsdPer1M?: number;
+  outputUsdPer1M?: number;
+  pricingSource?: "custom" | "builtin" | "fallback";
+  inputCostUsd?: number;
+  outputCostUsd?: number;
+  totalCostUsd?: number;
 };
 
 export type TokenPieChartProps = {
@@ -15,6 +21,7 @@ export type TokenPieChartProps = {
   inputTokens?: number;
   outputTokens?: number;
   totalTokens?: number;
+  totalCostUsd?: number;
 };
 
 type SliceData = {
@@ -27,6 +34,11 @@ type SliceData = {
   requests?: number;
   inputTokens?: number;
   outputTokens?: number;
+  inputCostUsd?: number;
+  outputCostUsd?: number;
+  totalCostUsd?: number;
+  inputUsdPer1M?: number;
+  outputUsdPer1M?: number;
 };
 
 const PALETTE = [
@@ -50,13 +62,21 @@ function formatExactNumber(value: number): string {
   return value.toLocaleString("zh-CN");
 }
 
+function formatUsdValue(value: number): string {
+  if (!Number.isFinite(value) || value <= 0) return "$0.00";
+  if (value < 0.01) return `$${value.toFixed(4)}`;
+  if (value < 1) return `$${value.toFixed(3)}`;
+  return `$${value.toFixed(2)}`;
+}
+
 export function TokenPieChart({
   tokenModels = [],
   inputTokens = 0,
   outputTokens = 0,
   totalTokens = 0,
+  totalCostUsd = 0,
 }: TokenPieChartProps) {
-  const [mode, setMode] = useState<"models" | "io">("models");
+  const [mode, setMode] = useState<"models" | "cost" | "io">("models");
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const modelSlices: SliceData[] = useMemo(() => {
@@ -72,6 +92,28 @@ export function TokenPieChart({
       requests: m.requests,
       inputTokens: m.inputTokens,
       outputTokens: m.outputTokens,
+      totalCostUsd: m.totalCostUsd,
+    }));
+  }, [tokenModels]);
+
+  const costSlices: SliceData[] = useMemo(() => {
+    const models = [...tokenModels]
+      .filter((m) => (m.totalCostUsd ?? 0) > 0)
+      .sort((a, b) => (b.totalCostUsd ?? 0) - (a.totalCostUsd ?? 0));
+    const sum = models.reduce((acc, m) => acc + (m.totalCostUsd ?? 0), 0);
+    if (sum === 0) return [];
+    return models.map((m, index) => ({
+      id: m.model,
+      label: m.model,
+      value: m.totalCostUsd ?? 0,
+      percentage: ((m.totalCostUsd ?? 0) / sum) * 100,
+      color: PALETTE[index % PALETTE.length],
+      requests: m.requests,
+      inputCostUsd: m.inputCostUsd,
+      outputCostUsd: m.outputCostUsd,
+      totalCostUsd: m.totalCostUsd,
+      inputUsdPer1M: m.inputUsdPer1M,
+      outputUsdPer1M: m.outputUsdPer1M,
     }));
   }, [tokenModels]);
 
@@ -100,7 +142,7 @@ export function TokenPieChart({
     ];
   }, [inputTokens, outputTokens]);
 
-  const activeSlices = mode === "models" ? modelSlices : ioSlices;
+  const activeSlices = mode === "models" ? modelSlices : mode === "cost" ? costSlices : ioSlices;
   const activeTotal = activeSlices.reduce((sum, s) => sum + s.value, 0);
 
   // Geometry
@@ -143,7 +185,7 @@ export function TokenPieChart({
         <div className="token-pie-title-wrap">
           <h3>Token 消耗构成</h3>
           <span className="token-pie-subtitle">
-            {mode === "models" ? "各模型占比" : "输入与输出比例"}
+            {mode === "models" ? "各模型占比" : mode === "cost" ? "各模型美元耗费占比" : "输入与输出比例"}
           </span>
         </div>
         <div className="token-pie-tabs" role="tablist" aria-label="统计维度">
@@ -158,6 +200,18 @@ export function TokenPieChart({
             }}
           >
             按模型
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "cost"}
+            className={mode === "cost" ? "active" : ""}
+            onClick={() => {
+              setMode("cost");
+              setHoveredIndex(null);
+            }}
+          >
+            按耗费 ($)
           </button>
           <button
             type="button"
@@ -256,7 +310,7 @@ export function TokenPieChart({
                     className="token-pie-center-value"
                     fill={hoveredSlice.color}
                   >
-                    {formatTokens(hoveredSlice.value)}
+                    {mode === "cost" ? formatUsdValue(hoveredSlice.value) : formatTokens(hoveredSlice.value)}
                   </text>
                   <text
                     x="100"
@@ -275,7 +329,7 @@ export function TokenPieChart({
                     textAnchor="middle"
                     className="token-pie-center-title"
                   >
-                    {mode === "models" ? "模型消耗" : "总吞吐"}
+                    {mode === "models" ? "模型消耗" : mode === "cost" ? "累计耗费" : "总吞吐"}
                   </text>
                   <text
                     x="100"
@@ -283,7 +337,7 @@ export function TokenPieChart({
                     textAnchor="middle"
                     className="token-pie-center-value"
                   >
-                    {formatTokens(activeTotal || totalTokens)}
+                    {mode === "cost" ? formatUsdValue(activeTotal || totalCostUsd) : formatTokens(activeTotal || totalTokens)}
                   </text>
                   <text
                     x="100"
@@ -291,7 +345,7 @@ export function TokenPieChart({
                     textAnchor="middle"
                     className="token-pie-center-sub"
                   >
-                    Tokens
+                    {mode === "cost" ? "USD" : "Tokens"}
                   </text>
                 </>
               )}
@@ -322,12 +376,17 @@ export function TokenPieChart({
                     />
                     <strong title={slice.label}>{slice.label}</strong>
                     <span className="token-pie-pct">{slice.percentage.toFixed(1)}%</span>
-                    <b className="token-pie-val">{formatTokens(slice.value)}</b>
+                    <b className="token-pie-val">{mode === "cost" ? formatUsdValue(slice.value) : formatTokens(slice.value)}</b>
                   </div>
                   <div className="token-pie-legend-details">
                     {mode === "models" ? (
                       <small>
-                        {slice.requests} 次调用 · 输入 {formatTokens(slice.inputTokens ?? 0)} / 输出 {formatTokens(slice.outputTokens ?? 0)} · 共 {formatExactNumber(slice.value)} tokens
+                        {slice.requests} 次调用 · 输入 {formatTokens(slice.inputTokens ?? 0)} / 输出 {formatTokens(slice.outputTokens ?? 0)}
+                        {slice.totalCostUsd !== undefined ? ` · ${formatUsdValue(slice.totalCostUsd)} USD` : ` · 共 ${formatExactNumber(slice.value)} tokens`}
+                      </small>
+                    ) : mode === "cost" ? (
+                      <small>
+                        {slice.requests} 次调用 · 输入 {formatUsdValue(slice.inputCostUsd ?? 0)} / 输出 {formatUsdValue(slice.outputCostUsd ?? 0)} · 单价 ${slice.inputUsdPer1M ?? 0}/${slice.outputUsdPer1M ?? 0} /1M
                       </small>
                     ) : (
                       <small>{slice.subLabel} · {formatExactNumber(slice.value)} tokens</small>

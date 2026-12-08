@@ -1,4 +1,11 @@
 import { getDatabase } from "./database";
+import {
+  buildCustomPricingMap,
+  computeTokenCostUsd,
+  listCustomAiModelPricing,
+  resolveModelPricing,
+  roundUsd,
+} from "./ai-pricing";
 export { createAiCacheKey, createCachedAiStream } from "./ai-cache-shared";
 
 export type AiCacheEntry = {
@@ -80,6 +87,21 @@ export async function getAiCacheStats() {
        MAX(created_at) AS newestAt
      FROM ai_response_cache`,
   ).first<{ entries: number; hits: number; savedTokens: number; oldestAt: number | null; newestAt: number | null }>();
+  const savedByModel = await db.prepare(
+    `SELECT
+       model,
+       COALESCE(SUM(hit_count * input_tokens), 0) AS savedInputTokens,
+       COALESCE(SUM(hit_count * output_tokens), 0) AS savedOutputTokens
+     FROM ai_response_cache
+     WHERE hit_count > 0
+     GROUP BY model`,
+  ).all<{ model: string; savedInputTokens: number; savedOutputTokens: number }>();
+  const customRateMap = buildCustomPricingMap(await listCustomAiModelPricing());
+  let savedCostUsd = 0;
+  for (const item of savedByModel.results ?? []) {
+    const rate = resolveModelPricing(item.model, customRateMap);
+    savedCostUsd += computeTokenCostUsd(Number(item.savedInputTokens ?? 0), Number(item.savedOutputTokens ?? 0), rate).totalCostUsd;
+  }
   const recent = await db.prepare(
     `SELECT mode, model, hit_count AS hitCount, input_tokens AS inputTokens, output_tokens AS outputTokens, last_hit_at AS lastHitAt
      FROM ai_response_cache
@@ -91,16 +113,24 @@ export async function getAiCacheStats() {
     entries: Number(row?.entries ?? 0),
     hits: Number(row?.hits ?? 0),
     savedTokens: Number(row?.savedTokens ?? 0),
+    savedCostUsd: roundUsd(savedCostUsd, 6),
     oldestAt: row?.oldestAt ? Number(row.oldestAt) : null,
     newestAt: row?.newestAt ? Number(row.newestAt) : null,
     ttlDays: Math.round(CACHE_TTL_SECONDS / 86400),
-    recentHits: (recent.results ?? []).map((entry) => ({
-      mode: entry.mode,
-      model: entry.model,
-      hitCount: Number(entry.hitCount),
-      savedTokens: Number(entry.hitCount) * (Number(entry.inputTokens) + Number(entry.outputTokens)),
-      lastHitAt: Number(entry.lastHitAt),
-    })),
+    recentHits: (recent.results ?? []).map((entry) => {
+      const hits = Number(entry.hitCount);
+      const savedInput = hits * Number(entry.inputTokens);
+      const savedOutput = hits * Number(entry.outputTokens);
+      const rate = resolveModelPricing(entry.model, customRateMap);
+      return {
+        mode: entry.mode,
+        model: entry.model,
+        hitCount: hits,
+        savedTokens: savedInput + savedOutput,
+        savedCostUsd: computeTokenCostUsd(savedInput, savedOutput, rate).totalCostUsd,
+        lastHitAt: Number(entry.lastHitAt),
+      };
+    }),
   };
 }
 
