@@ -121,4 +121,31 @@ test("admin AI USD cost accounting computes built-in, cached-savings, and custom
   const revertedStatus = await revertedStatusRes.json();
   assert.equal(revertedStatus.aiCost.totalCostUsd, 1.94);
   assert.ok(revertedStatus.aiCost.unmatchedModels.includes("my-relay-model-x"));
+
+  // Verify calibrated official rates for active production models
+  db.prepare(
+    `INSERT INTO usage_events (id, user_id, event_type, category, success, input_tokens, output_tokens, token_estimated, cache_hit, ai_model, created_at)
+     VALUES (?, 'u2', 'ai_question', '事业', 1, 1000000, 1000000, 0, 0, 'deepseek-v4-flash', ?),
+            (?, 'u2', 'ai_question', '事业', 1, 1000000, 1000000, 0, 0, 'glm-5.3', ?),
+            (?, 'u2', 'ai_question', '事业', 1, 1000000, 1000000, 0, 0, 'step-3.7-flash', ?)`,
+  ).run(crypto.randomUUID(), now - 10, crypto.randomUUID(), now - 10, crypto.randomUUID(), now - 10);
+
+  // Invalidate status cache via a no-op pricing reset
+  await request("/api/admin/ai-pricing?model=noop-cache-bust", {
+    method: "DELETE",
+    headers: { origin: "http://localhost" },
+  });
+  const calibrated = await (await request("/api/admin/status")).json();
+  const dsFlash = calibrated.tokenModels.find((m) => m.model === "deepseek-v4-flash");
+  const glm53 = calibrated.tokenModels.find((m) => m.model === "glm-5.3");
+  const step37 = calibrated.tokenModels.find((m) => m.model === "step-3.7-flash");
+  assert.equal(dsFlash.inputUsdPer1M, 0.3);
+  assert.equal(dsFlash.outputUsdPer1M, 1.2);
+  assert.equal(dsFlash.totalCostUsd, 1.5);
+  assert.equal(glm53.inputUsdPer1M, 1);
+  assert.equal(glm53.outputUsdPer1M, 3.2);
+  assert.equal(glm53.totalCostUsd, 4.2);
+  assert.equal(step37.inputUsdPer1M, 0.2);
+  assert.equal(step37.outputUsdPer1M, 1.15);
+  assert.equal(step37.totalCostUsd, 1.35);
 });

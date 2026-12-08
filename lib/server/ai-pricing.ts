@@ -25,7 +25,8 @@ export const DEFAULT_FALLBACK_USD_RATE = {
 const BUILTIN_USD_RULES: Array<{ match: RegExp; inputUsdPer1M: number; outputUsdPer1M: number }> = [
   // DeepSeek
   { match: /^deepseek-(?:reasoner|r1)/i, inputUsdPer1M: 0.55, outputUsdPer1M: 2.19 },
-  { match: /^deepseek-v4-flash/i, inputUsdPer1M: 0.14, outputUsdPer1M: 0.28 },
+  { match: /^deepseek-v4-pro/i, inputUsdPer1M: 1.32, outputUsdPer1M: 3.96 },
+  { match: /^deepseek-(?:v4(?:\.\d+)?-)?flash/i, inputUsdPer1M: 0.3, outputUsdPer1M: 1.2 },
   { match: /^deepseek-(?:chat|v3|v4)/i, inputUsdPer1M: 0.28, outputUsdPer1M: 0.42 },
 
   // OpenAI
@@ -52,8 +53,10 @@ const BUILTIN_USD_RULES: Array<{ match: RegExp; inputUsdPer1M: number; outputUsd
   { match: /^gemini-.*pro/i, inputUsdPer1M: 1.25, outputUsdPer1M: 10.0 },
 
   // Zhipu GLM
+  { match: /^glm-.*(?:flashx|turbo)/i, inputUsdPer1M: 0.6, outputUsdPer1M: 2.2 },
   { match: /^glm-.*(?:flash|air)/i, inputUsdPer1M: 0.05, outputUsdPer1M: 0.2 },
-  { match: /^glm-[45]/i, inputUsdPer1M: 0.6, outputUsdPer1M: 2.2 },
+  { match: /^glm-5/i, inputUsdPer1M: 1.0, outputUsdPer1M: 3.2 },
+  { match: /^glm-4/i, inputUsdPer1M: 0.6, outputUsdPer1M: 2.2 },
 
   // Alibaba Qwen
   { match: /^qwen.*(?:turbo|flash)/i, inputUsdPer1M: 0.05, outputUsdPer1M: 0.2 },
@@ -65,6 +68,7 @@ const BUILTIN_USD_RULES: Array<{ match: RegExp; inputUsdPer1M: number; outputUsd
   { match: /^moonshot-v1/i, inputUsdPer1M: 0.15, outputUsdPer1M: 0.6 },
 
   // StepFun
+  { match: /^step-3\.7-flash/i, inputUsdPer1M: 0.2, outputUsdPer1M: 1.15 },
   { match: /^step-.*flash/i, inputUsdPer1M: 0.1, outputUsdPer1M: 0.3 },
   { match: /^step-/i, inputUsdPer1M: 0.5, outputUsdPer1M: 2.0 },
 ];
