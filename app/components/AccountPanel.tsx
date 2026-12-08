@@ -321,7 +321,7 @@ export default function AccountPanel({ hideTrigger = false }: { hideTrigger?: bo
                       </strong>
                       <small>
                         {account.quota
-                          ? `今日问盘余 ${account.quota.remaining} / ${account.quota.limit} 次`
+                          ? `${vip ? "今日问盘" : "免费问盘"}余 ${account.quota.remaining} / ${account.quota.limit} 次`
                           : "每日 100 次解读 · 双人合盘 · 深度推理"}
                       </small>
                     </div>

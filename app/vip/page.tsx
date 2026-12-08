@@ -41,7 +41,7 @@ type UserProfile = {
 type MobileTierKey = "guest" | "free" | "vip";
 
 const MATRIX_ROWS = [
-  { label: "AI 问盘", guest: "30 次体验", free: "10 次/天", vip: "100 次/天" },
+  { label: "AI 问盘", guest: "共 4 次体验", free: "共 4 次", vip: "100 次/天" },
   { label: "深度解读", guest: "—", free: "—", vip: "✓ 专用深度模型" },
   { label: "双人合盘", guest: "—", free: "—", vip: "✓ 无限次" },
   { label: "周易追问", guest: "限 1 次", free: "限 1 次", vip: "✓ 无限轮" },
@@ -51,7 +51,7 @@ const MATRIX_ROWS = [
 
 const MOBILE_TIERS: Record<MobileTierKey, Array<[string, string]>> = {
   guest: [
-    ["AI 问盘", "30 次体验"],
+    ["AI 问盘", "共 4 次体验"],
     ["深度解读", "—"],
     ["双人合盘", "—"],
     ["周易追问", "限 1 次"],
@@ -59,7 +59,7 @@ const MOBILE_TIERS: Record<MobileTierKey, Array<[string, string]>> = {
     ["专属金印", "—"],
   ],
   free: [
-    ["AI 问盘", "10 次/天"],
+    ["AI 问盘", "共 4 次"],
     ["深度解读", "—"],
     ["双人合盘", "—"],
     ["周易追问", "限 1 次"],
@@ -77,7 +77,7 @@ const MOBILE_TIERS: Record<MobileTierKey, Array<[string, string]>> = {
 };
 
 const PRIVILEGES = [
-  { icon: "⚡", badge: "10→100", title: "每日 100 次问盘", desc: "紫微八字周易通用" },
+  { icon: "⚡", badge: "4→100/天", title: "每日 100 次问盘", desc: "紫微八字周易通用" },
   { icon: "🧠", badge: "VIP", title: "专用深度解读", desc: "独立深度模型交叉核对" },
   { icon: "💞", badge: "VIP", title: "双人合盘分析", desc: "紫微与八字双盘比对" },
   { icon: "🪙", badge: "1→无限", title: "周易无限追问", desc: "动爻变卦连续多轮深挖" },
@@ -96,7 +96,7 @@ const FAQS = [
   },
   {
     q: "各档位额度分别是多少？",
-    a: "游客共 30 次体验（5 份命盘）；普通账号每日 10 次（10 份命盘）；VIP 每日 100 次（50 份命盘，含深度模型、合盘与周易无限追问）。",
+    a: "游客共 4 次体验（5 份命盘）；普通账号共 4 次免费问答（10 份命盘）；VIP 每日 100 次（50 份命盘，含深度模型、合盘与周易无限追问）。",
   },
   {
     q: "永久 VIP 包含后续更新吗？",
@@ -292,7 +292,7 @@ export default function VipPage() {
       ? new Date(profile.vipExpiresAt * 1000).toLocaleDateString("zh-CN")
       : null;
 
-  const aiLimit = profile.quota?.limit ?? (isVip ? 100 : isAuthed ? 10 : 30);
+  const aiLimit = profile.quota?.limit ?? (isVip ? 100 : 4);
   const aiUsed = profile.quota?.used ?? 0;
   const aiRemaining = profile.quota?.remaining ?? Math.max(0, aiLimit - aiUsed);
   const aiPercent = aiLimit > 0 ? Math.min(100, Math.round((aiUsed / aiLimit) * 100)) : 0;
@@ -355,7 +355,7 @@ export default function VipPage() {
             <div className="zw-vip-quota-pod">
               <div className="zw-vip-quota-row">
                 <span className="zw-vip-quota-label">
-                  {isVip ? "今日 VIP 问盘" : isAuthed ? "今日 AI 问盘" : "体验 AI 问答"}
+                  {isVip ? "今日 VIP 问盘" : isAuthed ? "免费 AI 问盘" : "体验 AI 问答"}
                 </span>
                 <span className="zw-vip-quota-nums">
                   剩 <strong className="accent">{aiRemaining}</strong> / {aiLimit} 次
@@ -387,7 +387,7 @@ export default function VipPage() {
 
           {!isAuthed && (
             <div className="zw-vip-guest-callout">
-              <span>登录后享每日 10 次问盘与云端同步</span>
+              <span>登录后可跨端同步档案，开通 VIP 享每日 100 次问盘</span>
               <button type="button" onClick={() => openAccountModal()}>
                 登录 / 注册
               </button>

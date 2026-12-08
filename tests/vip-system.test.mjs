@@ -51,8 +51,34 @@ test("VIP system: expiration, daily quota, deep analysis gating, saved chart lim
   assert.equal(meDataStd.authenticated, true);
   assert.equal(meDataStd.user.vip, false);
   assert.equal(meDataStd.maxCharts, 10);
-  assert.equal(meDataStd.quota.limit, 10);
+  assert.equal(meDataStd.quota.limit, 4);
+  assert.equal(meDataStd.quota.period, "lifetime");
   assert.equal(meDataStd.quota.isVip, false);
+
+  // 1.1 Standard user lifetime 4-question cap enforcement
+  db.prepare(
+    "INSERT OR REPLACE INTO ai_rate_limits (bucket, count, reset_at) VALUES (?, 4, 0)"
+  ).run(`lifetime:${standardUserId}`);
+  const quotaBlockedRes = await request("/api/chat", {
+    method: "POST",
+    headers: { "content-type": "application/json", cookie: `zhiwei_session=${standardToken}` },
+    body: JSON.stringify({
+      messages: [{ role: "user", content: "整体命盘如何？" }],
+      chart: JSON.stringify({ mode: "紫微斗数", palaces: [] }),
+      analysisMode: "standard",
+    }),
+  });
+  assert.equal(quotaBlockedRes.status, 403);
+  const quotaBlockedData = await quotaBlockedRes.json();
+  assert.equal(quotaBlockedData.code, "QUOTA_EXCEEDED");
+  assert.ok(quotaBlockedData.error.includes("共可免费解读 4 次"));
+  const meAfterExhausted = await (await request("/api/auth/me", {
+    headers: { cookie: `zhiwei_session=${standardToken}` },
+  })).json();
+  assert.equal(meAfterExhausted.quota.used, 4);
+  assert.equal(meAfterExhausted.quota.remaining, 0);
+  // Reset lifetime count for subsequent non-quota assertions
+  db.prepare("DELETE FROM ai_rate_limits WHERE bucket = ?").run(`lifetime:${standardUserId}`);
 
   // 2. Deep analysis check for standard user (should be blocked with 403 VIP_REQUIRED)
   const chatDeepStdRes = await request("/api/chat", {
@@ -95,6 +121,7 @@ test("VIP system: expiration, daily quota, deep analysis gating, saved chart lim
   assert.equal(meDataVip.user.vip, true);
   assert.equal(meDataVip.maxCharts, 50);
   assert.equal(meDataVip.quota.limit, 100);
+  assert.equal(meDataVip.quota.period, "daily");
   assert.equal(meDataVip.quota.isVip, true);
 
   // 4. Test expired VIP behavior
@@ -108,7 +135,8 @@ test("VIP system: expiration, daily quota, deep analysis gating, saved chart lim
   const meDataExpired = await meResExpired.json();
   assert.equal(meDataExpired.user.vip, false); // Expired VIP is no longer active
   assert.equal(meDataExpired.maxCharts, 10);
-  assert.equal(meDataExpired.quota.limit, 10);
+  assert.equal(meDataExpired.quota.limit, 4);
+  assert.equal(meDataExpired.quota.period, "lifetime");
   assert.equal(meDataExpired.quota.isVip, false);
 
   // 5. Test revoking VIP via Admin PATCH

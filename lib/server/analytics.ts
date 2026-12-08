@@ -1,7 +1,7 @@
 import { getDatabase } from "./database";
 import { getAccountUser, isUserVipActive } from "./auth";
 import { maskEmail } from "./email-code";
-import { ANONYMOUS_AI_QUESTION_LIMIT } from "../usage-limits";
+import { ANONYMOUS_AI_QUESTION_LIMIT, STANDARD_ACCOUNT_AI_QUESTION_LIMIT } from "../usage-limits";
 import { requestDeviceSummary } from "./device-info";
 import { categoryOf, type AiQuestionCategory } from "./categories";
 import {
@@ -88,39 +88,58 @@ export async function releaseAiAccess(visitor: Awaited<ReturnType<typeof identif
   ).bind(visitor.id).run();
 }
 
-export const DAILY_CHAT_LIMIT_STANDARD = 10;
+export const STANDARD_CHAT_LIMIT_TOTAL = STANDARD_ACCOUNT_AI_QUESTION_LIMIT;
+export const DAILY_CHAT_LIMIT_STANDARD = STANDARD_ACCOUNT_AI_QUESTION_LIMIT;
 export const DAILY_CHAT_LIMIT_VIP = 100;
 
 function dailyQuotaBucket(visitor: Awaited<ReturnType<typeof identifyVisitor>>, dayKey: string) {
   return `daily:${visitor.id}:${dayKey}`;
 }
 
+function lifetimeQuotaBucket(visitor: Awaited<ReturnType<typeof identifyVisitor>>) {
+  return `lifetime:${visitor.id}`;
+}
+
 export function dailyChatLimitFor(visitor: Awaited<ReturnType<typeof identifyVisitor>>) {
   if (!visitor.account) return null;
   const isVip = isUserVipActive(visitor.account);
-  return isVip ? DAILY_CHAT_LIMIT_VIP : DAILY_CHAT_LIMIT_STANDARD;
+  return isVip ? DAILY_CHAT_LIMIT_VIP : STANDARD_CHAT_LIMIT_TOTAL;
 }
 
 export async function claimDailyChatQuota(visitor: Awaited<ReturnType<typeof identifyVisitor>>) {
   const limit = dailyChatLimitFor(visitor);
   const isVip = isUserVipActive(visitor.account);
-  if (limit === null) return { allowed: true, limit: null as number | null, remaining: null as number | null, isVip: false, used: 0 };
+  if (limit === null) return { allowed: true, limit: null as number | null, remaining: null as number | null, isVip: false, used: 0, period: "lifetime" as const };
   const now = new Date();
   const dayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  const resetAt = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() / 1000);
-  const bucket = dailyQuotaBucket(visitor, dayKey);
+  const resetAt = isVip ? Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() / 1000) : 0;
+  const bucket = isVip ? dailyQuotaBucket(visitor, dayKey) : lifetimeQuotaBucket(visitor);
   const claimed = await visitor.db.prepare(
     `INSERT INTO ai_rate_limits (bucket, count, reset_at) VALUES (?, 1, ?)
      ON CONFLICT(bucket) DO UPDATE SET count = count + 1
      RETURNING count`,
   ).bind(bucket, resetAt).first<{ count: number }>();
-  const count = Number(claimed?.count ?? 1);
+  const rawCount = Number(claimed?.count ?? 1);
+  if (rawCount > limit) {
+    await visitor.db.prepare(
+      "UPDATE ai_rate_limits SET count = MAX(0, count - 1) WHERE bucket = ?",
+    ).bind(bucket).run();
+    return {
+      allowed: false,
+      limit,
+      remaining: 0,
+      isVip,
+      used: limit,
+      period: isVip ? "daily" as const : "lifetime" as const,
+    };
+  }
   return {
-    allowed: count <= limit,
+    allowed: true,
     limit,
-    remaining: Math.max(0, limit - count),
+    remaining: Math.max(0, limit - rawCount),
     isVip,
-    used: count,
+    used: rawCount,
+    period: isVip ? "daily" as const : "lifetime" as const,
   };
 }
 
@@ -135,6 +154,7 @@ export async function getDailyChatQuota(visitor: Awaited<ReturnType<typeof ident
     return {
       isAccount: false,
       isVip: false,
+      period: "lifetime" as const,
       limit: ANONYMOUS_AI_QUESTION_LIMIT,
       used,
       remaining: Math.max(0, ANONYMOUS_AI_QUESTION_LIMIT - used),
@@ -142,7 +162,7 @@ export async function getDailyChatQuota(visitor: Awaited<ReturnType<typeof ident
   }
   const now = new Date();
   const dayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  const bucket = dailyQuotaBucket(visitor, dayKey);
+  const bucket = isVip ? dailyQuotaBucket(visitor, dayKey) : lifetimeQuotaBucket(visitor);
   const claimed = await visitor.db.prepare(
     "SELECT count FROM ai_rate_limits WHERE bucket = ?",
   ).bind(bucket).first<{ count: number }>();
@@ -150,6 +170,7 @@ export async function getDailyChatQuota(visitor: Awaited<ReturnType<typeof ident
   return {
     isAccount: true,
     isVip,
+    period: isVip ? "daily" as const : "lifetime" as const,
     limit,
     used: count,
     remaining: Math.max(0, limit - count),
@@ -158,11 +179,13 @@ export async function getDailyChatQuota(visitor: Awaited<ReturnType<typeof ident
 
 export async function releaseDailyChatQuota(visitor: Awaited<ReturnType<typeof identifyVisitor>>) {
   if (!visitor.account) return;
+  const isVip = isUserVipActive(visitor.account);
   const now = new Date();
   const dayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const bucket = isVip ? dailyQuotaBucket(visitor, dayKey) : lifetimeQuotaBucket(visitor);
   await visitor.db.prepare(
     "UPDATE ai_rate_limits SET count = MAX(0, count - 1) WHERE bucket = ?",
-  ).bind(dailyQuotaBucket(visitor, dayKey)).run();
+  ).bind(bucket).run();
 }
 
 export async function recordUsageEvent(

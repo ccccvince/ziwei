@@ -168,8 +168,8 @@ export default function ProfilePage() {
             {user ? (
               <div className="profile-vip-stats">
                 <div>
-                  <span>今日问盘</span>
-                  <strong>{profile.quota ? `${profile.quota.remaining} / ${profile.quota.limit}` : isVip ? "100" : "10"}</strong>
+                  <span>{isVip ? "今日问盘" : "免费问盘"}</span>
+                  <strong>{profile.quota ? `${profile.quota.remaining} / ${profile.quota.limit}` : isVip ? "100" : "4"}</strong>
                 </div>
                 <div>
                   <span>云端档案</span>

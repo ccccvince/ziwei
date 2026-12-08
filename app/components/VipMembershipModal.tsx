@@ -219,7 +219,7 @@ export function VipMembershipModal({
                   <span className="vip-plain-badge">普通账号</span>
                 </div>
                 <span className="vip-status-sub">
-                  今日余 {quota?.remaining ?? 10}/{quota?.limit ?? 10} 次 · 档案 {account?.savedCharts ?? 0}/{maxCharts} 份
+                  免费问盘余 {quota?.remaining ?? 4}/{quota?.limit ?? 4} 次 · 档案 {account?.savedCharts ?? 0}/{maxCharts} 份
                 </span>
               </div>
             </div>
@@ -335,7 +335,7 @@ export function VipMembershipModal({
                 <i aria-hidden="true">壹</i>
                 <div>
                   <strong>每日百次问盘与多轮追问</strong>
-                  <span>每日 100 次 AI 盘面问答（普通账号 10 次），周易同卦支持无限次深度追问</span>
+                  <span>每日 100 次 AI 盘面问答（普通账号共 4 次），周易同卦支持无限次深度追问</span>
                 </div>
               </li>
               <li>

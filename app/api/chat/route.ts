@@ -266,7 +266,7 @@ export async function POST(request: Request) {
         {
           error: dailyQuota.isVip
             ? `今天的 ${dailyQuota.limit} 次解读已用完，明天再来吧。`
-            : `普通账号每天可解读 ${dailyQuota.limit} 次，今日已用完。开通 VIP 可获得每天 100 次解读与深度解读。`,
+            : `普通账号共可免费解读 ${dailyQuota.limit} 次，已全部用完。开通 VIP 可享每日 100 次解读、双人合盘与深度解读。`,
           code: "QUOTA_EXCEEDED",
         },
         { status: 403, headers },
