@@ -39,7 +39,7 @@ export default function MobileAiFloatButton({
           inChatOrFooter = visibleSet.size > 0;
           update();
         },
-        { threshold: 0.08 },
+        { threshold: 0 },
       );
       targets.forEach((el) => observer?.observe(el));
     }

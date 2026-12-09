@@ -378,11 +378,11 @@ export default function BaziPage() {
   }, [chatMessages, chatLoading]);
 
   useEffect(() => {
-    resizeChatComposer(chatInputRef.current);
+    resizeChatComposer(chatInputRef.current, undefined, { composing: isComposingRef.current });
   }, [chatInput]);
 
   useEffect(() => {
-    const onResize = () => resizeChatComposer(chatInputRef.current);
+    const onResize = () => resizeChatComposer(chatInputRef.current, undefined, { composing: isComposingRef.current });
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
@@ -1131,15 +1131,19 @@ export default function BaziPage() {
                     value={chatInput}
                     onChange={(event) => {
                       const val = event.target.value;
+                      const composing = isComposingRef.current || Boolean((event.nativeEvent as InputEvent | undefined)?.isComposing);
+                      setChatInput(val);
+                      resizeChatComposer(event.currentTarget, undefined, { composing });
+                      try { window.sessionStorage.setItem("bazi_chat_input_draft", val); } catch {}
+                    }}
+                    onCompositionStart={() => { isComposingRef.current = true; }}
+                    onCompositionEnd={(event) => {
+                      isComposingRef.current = false;
+                      const val = event.currentTarget.value;
                       setChatInput(val);
                       resizeChatComposer(event.currentTarget);
                       try { window.sessionStorage.setItem("bazi_chat_input_draft", val); } catch {}
                     }}
-                    onInput={(event) => {
-                      resizeChatComposer(event.currentTarget);
-                    }}
-                    onCompositionStart={() => { isComposingRef.current = true; }}
-                    onCompositionEnd={() => { isComposingRef.current = false; }}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" && !event.shiftKey) {
                         if (isComposingRef.current || event.nativeEvent.isComposing || event.keyCode === 229) return;

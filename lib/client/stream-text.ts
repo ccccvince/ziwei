@@ -7,15 +7,53 @@ export type TextPacerOptions = {
   catchUpThreshold?: number;
 };
 
-export function resizeChatComposer(textarea: HTMLTextAreaElement | null, maxHeight = 148) {
+export type ResizeComposerOptions = {
+  composing?: boolean;
+};
+
+export function resizeChatComposer(
+  textarea: HTMLTextAreaElement | null,
+  maxHeight = 148,
+  options?: ResizeComposerOptions,
+) {
   if (!textarea) return;
   const minHeight = 44;
-  textarea.rows = 1;
+  let effectiveMaxHeight = maxHeight;
+  if (typeof window !== "undefined" && typeof window.getComputedStyle === "function") {
+    try {
+      const cssMax = Number.parseFloat(window.getComputedStyle(textarea).maxHeight);
+      if (Number.isFinite(cssMax) && cssMax >= minHeight) {
+        effectiveMaxHeight = Math.min(maxHeight, cssMax);
+      }
+    } catch {
+      // Fall back to explicit maxHeight in non-DOM test environments.
+    }
+  }
+
+  if (options?.composing) {
+    // Avoid collapsing height to 0px or mutating `rows` mid-IME composition on mobile browsers,
+    // which can interrupt Pinyin input and swallow characters. Only grow upward while composing.
+    const currentHeight = Number.parseFloat(textarea.style.height) || minHeight;
+    const contentHeight = textarea.scrollHeight;
+    const nextHeight = Math.max(minHeight, currentHeight, Math.min(contentHeight, effectiveMaxHeight));
+    const targetHeight = `${nextHeight}px`;
+    if (textarea.style.height !== targetHeight) {
+      textarea.style.height = targetHeight;
+    }
+    textarea.style.overflowY = contentHeight > effectiveMaxHeight ? "auto" : "hidden";
+    return;
+  }
+
+  if (textarea.rows !== 1) {
+    textarea.rows = 1;
+  }
+  const previousHeight = textarea.style.height;
   textarea.style.height = "0px";
   const contentHeight = textarea.scrollHeight;
-  const nextHeight = Math.max(minHeight, Math.min(contentHeight, maxHeight));
-  textarea.style.height = `${nextHeight}px`;
-  textarea.style.overflowY = contentHeight > maxHeight ? "auto" : "hidden";
+  const nextHeight = Math.max(minHeight, Math.min(contentHeight, effectiveMaxHeight));
+  const targetHeight = `${nextHeight}px`;
+  textarea.style.height = targetHeight === previousHeight ? previousHeight : targetHeight;
+  textarea.style.overflowY = contentHeight > effectiveMaxHeight ? "auto" : "hidden";
 }
 
 export function extractClientTextDelta(value: unknown) {

@@ -83,4 +83,33 @@ test("resizeChatComposer auto-grows textarea between 44px and maxHeight and enab
   resizeChatComposer(longArea, 148);
   assert.equal(longArea.style.height, "148px");
   assert.equal(longArea.style.overflowY, "auto");
+
+  // During IME composition: never collapses height to 0px and only grows upward
+  const heightHistory = [];
+  const composingArea = {
+    rows: 1,
+    scrollHeight: 92,
+    style: {
+      _height: "68px",
+      overflowY: "hidden",
+      get height() { return this._height; },
+      set height(value) { heightHistory.push(value); this._height = value; },
+    },
+  };
+  resizeChatComposer(composingArea, 148, { composing: true });
+  assert.deepEqual(heightHistory, ["92px"]);
+  assert.equal(composingArea.style.height, "92px");
+  assert.equal(composingArea.style.overflowY, "hidden");
+
+  // Respects tighter CSS maxHeight when present so overflow-y never clips last line
+  const prevWindow = globalThis.window;
+  globalThis.window = { getComputedStyle: () => ({ maxHeight: "140px" }) };
+  try {
+    const mobileArea = makeArea(144);
+    resizeChatComposer(mobileArea, 148);
+    assert.equal(mobileArea.style.height, "140px");
+    assert.equal(mobileArea.style.overflowY, "auto");
+  } finally {
+    globalThis.window = prevWindow;
+  }
 });
