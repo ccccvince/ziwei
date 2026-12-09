@@ -685,6 +685,16 @@ a { color: inherit; text-decoration: none; }
 .synastry-result-head button.synastry-save-btn:hover, .synastry-result-head button.synastry-save-btn:focus-visible { background: #8f3a2d; border-color: #8f3a2d; color: #fff; }
 .synastry-result-head button.synastry-save-btn:disabled { opacity: .55; cursor: wait; }
 .synastry-save-notice { margin: 10px 0 0; color: var(--green); font-size: 12px; font-weight: 500; }
+.synastry-section.is-form-collapsed { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.synastry-section.is-form-collapsed .synastry-heading h2 { margin: 8px 0 0; }
+.synastry-collapsed-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.52); }
+.synastry-collapsed-bar > div { min-width: 0; display: grid; gap: 2px; }
+.synastry-collapsed-bar span { color: var(--cinnabar); font-size: 11px; letter-spacing: .08em; }
+.synastry-collapsed-bar strong { color: var(--ink); font-family: var(--font-serif); font-size: 15px; font-weight: 500; }
+.synastry-collapsed-bar button { border: 1px solid rgba(36,74,68,.28); background: rgba(36,74,68,.06); color: var(--green); border-radius: 18px; padding: 7px 14px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.synastry-collapsed-bar button:hover { border-color: var(--cinnabar); color: var(--cinnabar); }
+[data-theme="dark"] .synastry-collapsed-bar { background: rgba(25, 35, 32, 0.72); border-color: var(--line); }
+[data-theme="dark"] .synastry-collapsed-bar button { background: rgba(127, 208, 192, 0.12); border-color: rgba(127, 208, 192, 0.3); color: #8cd4c5; }
 [data-theme="dark"] .synastry-pick-select { background: rgba(255,255,255,.07); color: var(--ink); }
 [data-theme="dark"] .saved-synastry-tag { color: #e6c47a; background: rgba(230,196,122,.16); border-color: rgba(230,196,122,.32); }
 .bazi-synastry-section { border-top: 1px solid var(--line); }
@@ -1744,7 +1754,9 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
   .chart-toolbar { align-items: center; }
   .chart-toolbar h2 small { display: block; margin: 4px 0 0; }
   .evidence-section { grid-template-columns: minmax(0, 1fr); padding: 48px 22px; }
-  .synastry-section { grid-template-columns: minmax(0, 1fr); padding: 48px 22px; }
+  .synastry-section { grid-template-columns: minmax(0, 1fr); padding: 44px 14px 36px; scroll-margin-top: 120px; }
+  .synastry-close { top: 14px; right: 14px; min-height: 36px; padding: 4px 12px; }
+  .synastry-result { scroll-margin-top: 120px; }
   .synastry-heading p { max-width: 500px; }
   .synastry-result { padding: 22px; }
   .synastry-timing-grid { grid-template-columns: 1fr; }
@@ -1813,6 +1825,8 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
   .chat-meta button { min-height: 26px; padding: 0 4px; display: inline-flex; align-items: center; font-size: 11px; }
   .chat-disclaimer { font-size: 11px; line-height: 1.7; padding: 10px 14px 14px; }
   .bazi-hidden > span, .bazi-pillars dt, .bazi-calendar-line { font-size: 10px; }
+  .bazi-pillars { min-width: 0; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #bazi-pillars-hint { display: none; }
   .bazi-scroll-hint { display: flex; align-items: center; gap: 6px; margin: 0 0 7px; color: var(--ink-soft); font-size: 11px; }
   .bazi-scroll-hint::before { content: "↔"; color: var(--cinnabar); font-size: 15px; line-height: 1; }
   .bazi-hidden p b { font-size: 15px; }
@@ -1858,6 +1872,23 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
 
 @media (max-width: 700px) {
   .chart-stage { padding-left: 8px; padding-right: 8px; }
+  .bazi-stage { padding: 20px 10px 36px; }
+  .bazi-pillars-scroll { overflow-x: visible; padding-bottom: 0; }
+  .bazi-pillars > article { min-width: 0; min-height: 0; padding: 9px 4px 8px; }
+  .bazi-pillar-head { flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+  .bazi-pillar-head span { font-size: 10px; letter-spacing: .04em; }
+  .bazi-pillar-head b { font-size: 10.5px; }
+  .bazi-characters { padding: 9px 0 8px; gap: 2px; }
+  .bazi-characters strong { font-size: clamp(24px, 7.2vw, 34px); line-height: 1.08; }
+  .bazi-hidden { padding: 7px 0 5px; min-height: 70px; }
+  .bazi-hidden > span { font-size: 9.5px; margin-bottom: 4px; text-align: center; }
+  .bazi-hidden p { grid-template-columns: auto auto; justify-content: center; gap: 3px; margin: 2px 0; }
+  .bazi-hidden p b { font-size: 12px; }
+  .bazi-hidden p em { font-size: 10.5px; line-height: 1.35; white-space: nowrap; }
+  .bazi-pillars dl { padding-top: 6px; }
+  .bazi-pillars dl > div { flex-direction: column; align-items: center; gap: 1px; padding: 4px 0; text-align: center; }
+  .bazi-pillars dt { font-size: 9.5px; line-height: 1.2; }
+  .bazi-pillars dd { font-size: 11px; line-height: 1.3; font-weight: 500; white-space: nowrap; }
   .center-star-visual { display: none; }
   .palace-star-art { display: flex; top: auto; bottom: 14px; right: 2px; width: 28px; height: 32px; opacity: .58; }
   .palace-star-portrait { width: 28px; height: 32px; }

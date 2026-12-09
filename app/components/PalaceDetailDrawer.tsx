@@ -41,22 +41,6 @@ type HoroscopeData = {
   yearly: { index: number; name: string; stars?: Record<number, PalaceStar[]> };
 };
 
-const PALACE_CONTEXTS: Record<string, string> = {
-  "命宫": "本命核心，统领整体格局、个性心性、精神气度与人生基本调性。",
-  "兄弟宫": "手足同侪、合作搭档、资金过手流动与日常同辈际遇。",
-  "夫妻宫": "婚恋观念、择偶偏好、伴侣相处模式与感情关系中的互动张力。",
-  "子女宫": "晚辈传承、下属合作、生活生殖与投资偏财偏向。",
-  "财帛宫": "进财方式、理财风格、金钱周转节奏与现实财务安全感。",
-  "疾厄宫": "身心状态、体质短板、潜在情绪积压与自我隐秘潜意识。",
-  "迁移宫": "外向发展、外出际遇、社交公众形象与环境适应能力。",
-  "朋友宫": "大众人缘、朋友圈层、合作搭档与外围人际支持度。",
-  "交友宫": "大众人缘、朋友圈层、部属得力与外围人际支持度。",
-  "官禄宫": "事业定位、工作作风、职业抱负与专业能力的发挥轨道。",
-  "田宅宫": "不动产运、家宅环境、原生家庭底蕴与资产稳固积累。",
-  "福德宫": "精神享受、心理韧性、福分寿命与深层内在安全感。",
-  "父母宫": "父母长辈、上级贵人、文书法律条文与外部评价系统。",
-};
-
 function starModifier(star: PalaceStar): string {
   const parts: string[] = [];
   if (star.brightness) {
@@ -177,15 +161,7 @@ export default function PalaceDetailDrawer({
 
         {/* Scrollable Content */}
         <div className="drawer-content-scroll">
-          {/* Section 1: Overview and Ni Haixia Palace Context */}
-          <div className="drawer-card context-card">
-            <span className="drawer-section-kicker">宫位主旨</span>
-            <p className="drawer-context-text">
-              {PALACE_CONTEXTS[palaceTitle] ?? `落在${palaceTitle}，需将星曜本义放回本宫主题理解。`}
-            </p>
-          </div>
-
-          {/* Section 2: Major Stars with Visual Art and Notes */}
+          {/* Major Stars with Visual Art and Notes */}
           <div className="drawer-card stars-card">
             <span className="drawer-section-kicker">本宫主星</span>
             {palace.majorStars.length > 0 ? (

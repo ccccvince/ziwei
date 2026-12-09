@@ -130,6 +130,7 @@ export default function BaziPage() {
   const [synastryError, setSynastryError] = useState("");
   const [synastrySaveStatus, setSynastrySaveStatus] = useState("");
   const [activeSynastrySavedId, setActiveSynastrySavedId] = useState("");
+  const [synastryFormCollapsed, setSynastryFormCollapsed] = useState(false);
   const [isVip, setIsVip] = useState(false);
   const [vipSynastryModalOpen, setVipSynastryModalOpen] = useState(false);
   const [chartDirty, setChartDirty] = useState(false);
@@ -481,6 +482,7 @@ export default function BaziPage() {
         setChart(primaryChart);
         setCompanionChart(compChart);
         setSynastry(analyzeBaziSynastry(primaryChart, compChart));
+        setSynastryFormCollapsed(true);
         setChartDirty(false);
         setError("");
         setPanelCollapsed(true);
@@ -585,6 +587,7 @@ export default function BaziPage() {
       setChart(nextPrimary);
       setCompanionChart(nextCompanion);
       setSynastry(analyzeBaziSynastry(nextPrimary, nextCompanion));
+      setSynastryFormCollapsed(true);
       setSynastryError("");
       setActiveChatThreadId(null);
       setChatMessages([]);
@@ -912,40 +915,57 @@ export default function BaziPage() {
         </section>
       </section>
 
-      {showSynastry && <section className="synastry-section bazi-synastry-section" id="bazi-synastry">
+      {showSynastry && <section className={`synastry-section bazi-synastry-section${synastryFormCollapsed && synastry && companionChart ? " is-form-collapsed" : ""}`} id="bazi-synastry">
+        <button type="button" className="synastry-close" onClick={() => setShowSynastry(false)} aria-label="收起合盘">收起</button>
         <div className="synastry-heading">
           <span className="section-kicker">八字合盘</span>
-          <h2>加入乙方八字</h2>
-          <p>分别核对两人的日主、月令、日支和大运，再看跨盘干支关系。结果会直接进入下方同一个 AI 问盘，也可保存为合盘档案。</p>
-          <div className="synastry-head-tools">
-            {savedCharts.some((item) => !item.form.synastry) && (
-              <select
-                className="synastry-pick-select"
-                aria-label="从档案填入乙方"
-                defaultValue=""
-                onChange={(event) => {
-                  const picked = savedCharts.find((item) => item.id === event.target.value);
-                  if (!picked) return;
-                  const { synastry: _s, companion: _c, ...singleRaw } = picked.form;
-                  void _s;
-                  void _c;
-                  setCompanionForm({ ...DEFAULT_COMPANION_FORM, ...singleRaw, chartType: "bazi", name: picked.label });
-                  setCompanionChart(null);
-                  setSynastry(null);
-                  setActiveSynastrySavedId("");
-                  setSynastryError("");
-                  event.target.value = "";
-                }}
-              >
-                <option value="">从档案填入乙方…</option>
-                {savedCharts.filter((item) => !item.form.synastry).map((item) => (
-                  <option value={item.id} key={item.id}>{item.label}（{item.form.year}.{item.form.month}.{item.form.day}）</option>
-                ))}
-              </select>
-            )}
-            <button type="button" className="synastry-copy-basis" onClick={() => setCompanionForm((current) => ({ ...current, dayDivide: form.dayDivide, trueSolar: form.trueSolar, birthPlace: form.birthPlace, longitude: form.longitude }))}>沿用甲方排盘口径</button>
-          </div>
+          <h2>{synastryFormCollapsed && synastry ? "合盘结果" : "加入乙方八字"}</h2>
+          {!(synastryFormCollapsed && synastry && companionChart) && (
+            <>
+              <p>分别核对两人的日主、月令、日支和大运，再看跨盘干支关系。结果会直接进入下方同一个 AI 问盘，也可保存为合盘档案。</p>
+              <div className="synastry-head-tools">
+                {synastry && companionChart && (
+                  <button type="button" className="synastry-copy-basis" onClick={() => setSynastryFormCollapsed(true)}>折叠排盘 ▴</button>
+                )}
+                {savedCharts.some((item) => !item.form.synastry) && (
+                  <select
+                    className="synastry-pick-select"
+                    aria-label="从档案填入乙方"
+                    defaultValue=""
+                    onChange={(event) => {
+                      const picked = savedCharts.find((item) => item.id === event.target.value);
+                      if (!picked) return;
+                      const { synastry: _s, companion: _c, ...singleRaw } = picked.form;
+                      void _s;
+                      void _c;
+                      setCompanionForm({ ...DEFAULT_COMPANION_FORM, ...singleRaw, chartType: "bazi", name: picked.label });
+                      setCompanionChart(null);
+                      setSynastry(null);
+                      setActiveSynastrySavedId("");
+                      setSynastryError("");
+                      event.target.value = "";
+                    }}
+                  >
+                    <option value="">从档案填入乙方…</option>
+                    {savedCharts.filter((item) => !item.form.synastry).map((item) => (
+                      <option value={item.id} key={item.id}>{item.label}（{item.form.year}.{item.form.month}.{item.form.day}）</option>
+                    ))}
+                  </select>
+                )}
+                <button type="button" className="synastry-copy-basis" onClick={() => setCompanionForm((current) => ({ ...current, dayDivide: form.dayDivide, trueSolar: form.trueSolar, birthPlace: form.birthPlace, longitude: form.longitude }))}>沿用甲方排盘口径</button>
+              </div>
+            </>
+          )}
         </div>
+        {synastryFormCollapsed && synastry && companionChart ? (
+          <div className="synastry-collapsed-bar">
+            <div>
+              <span>合盘排盘已折叠</span>
+              <strong>{form.name || "甲方"} × {companionForm.name || "乙方"}（{companionForm.year}.{companionForm.month}.{companionForm.day} · {companionForm.gender}）</strong>
+            </div>
+            <button type="button" onClick={() => setSynastryFormCollapsed(false)}>展开修改资料 ▾</button>
+          </div>
+        ) : (
         <form className="synastry-card" onSubmit={buildSynastry}>
           <label className="field full-field"><span>乙方称呼 <em>选填</em></span><input value={companionForm.name} onChange={(event) => updateCompanionForm("name", event.target.value)} placeholder="例如：对方八字" /></label>
           <div className="segmented" aria-label="乙方历法选择"><button type="button" className={companionForm.calendar === "solar" ? "active" : ""} onClick={() => updateCompanionForm("calendar", "solar")}>公历</button><button type="button" className={companionForm.calendar === "lunar" ? "active" : ""} onClick={() => updateCompanionForm("calendar", "lunar")}>农历</button></div>
@@ -959,9 +979,10 @@ export default function BaziPage() {
           <button className="primary-button" type="submit">生成合盘 <span>→</span></button>
           <p className="privacy-note"><i>✓</i> AI 不接收双方称呼，只接收两张结构化八字。</p>
         </form>
+        )}
 
         {synastry && companionChart && <div className="synastry-result" id="bazi-synastry-result">
-          <div className="synastry-result-head"><div><span className="section-kicker">合盘结果</span><h3>{form.name || "甲方"} × {companionForm.name || "乙方"}</h3></div><div className="synastry-result-actions"><button type="button" className="synastry-save-btn" onClick={() => void saveSynastryChart()} disabled={chartsLoading}>{activeSynastrySavedId ? "更新合盘档案" : "保存合盘档案"}</button><button type="button" onClick={() => document.getElementById("bazi-chat")?.scrollIntoView({ behavior: "smooth", block: "start" })}>继续问 AI <span>↗</span></button></div></div>
+          <div className="synastry-result-head"><div><span className="section-kicker">合盘结果</span><h3>{form.name || "甲方"} × {companionForm.name || "乙方"}</h3></div><div className="synastry-result-actions"><button type="button" onClick={() => setSynastryFormCollapsed((current) => !current)}>{synastryFormCollapsed ? "修改乙方资料 ▾" : "折叠排盘 ▴"}</button><button type="button" className="synastry-save-btn" onClick={() => void saveSynastryChart()} disabled={chartsLoading}>{activeSynastrySavedId ? "更新合盘档案" : "保存合盘档案"}</button><button type="button" onClick={() => document.getElementById("bazi-chat")?.scrollIntoView({ behavior: "smooth", block: "start" })}>继续问 AI <span>↗</span></button></div></div>
           {synastrySaveStatus && <p className="synastry-save-notice" role="status">{synastrySaveStatus}</p>}
           <div className="synastry-highlights">{synastry.highlights.map((item) => <p key={item}>{item}</p>)}</div>
           <div className="synastry-axis-grid bazi-synastry-axes">{synastry.axes.map((axis) => <article key={axis.title}><span>{axis.title}</span><div className="bazi-synastry-sides"><b>甲 · {axis.left}</b><b>乙 · {axis.right}</b></div><strong>{axis.evidence}</strong><p>{axis.reading}</p></article>)}</div>

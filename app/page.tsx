@@ -681,6 +681,7 @@ export default function Home() {
   const [companionForm, setCompanionForm] = useState<FormState>(DEFAULT_COMPANION_FORM);
   const [companionChart, setCompanionChart] = useState<ChartData | null>(null);
   const [showSynastry, setShowSynastry] = useState(false);
+  const [synastryFormCollapsed, setSynastryFormCollapsed] = useState(false);
   const [isVip, setIsVip] = useState(false);
   const [vipSynastryModalOpen, setVipSynastryModalOpen] = useState(false);
   const [landingOpen, setLandingOpen] = useState(false);
@@ -841,6 +842,7 @@ export default function Home() {
       const nextCompanion = await createChart(companionForm);
       if (version !== castVersionRef.current) return;
       setCompanionChart(nextCompanion);
+      setSynastryFormCollapsed(true);
       setSynastryError("");
       window.setTimeout(() => document.getElementById("synastry-result")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
     } catch (cause) {
@@ -1244,6 +1246,7 @@ export default function Home() {
         setChart(nextChart);
         setSelectedIndex(soulIndex >= 0 ? soulIndex : 0);
         setCompanionChart(nextCompChart);
+        setSynastryFormCollapsed(true);
         setChartDirty(false);
         setError("");
         setPanelCollapsed(true);
@@ -1949,15 +1952,27 @@ export default function Home() {
             </div>
           )}
 
-      {showSynastry && <section className="synastry-section" id="synastry" aria-labelledby="synastry-title">
+      {showSynastry && <section className={`synastry-section${synastryFormCollapsed && synastryAnalysis ? " is-form-collapsed" : ""}`} id="synastry" aria-labelledby="synastry-title">
         <button type="button" className="synastry-close" onClick={() => setShowSynastry(false)} aria-label="收起合盘">收起</button>
         <div className="synastry-heading">
           <h2 id="synastry-title">合盘</h2>
         </div>
+        {synastryFormCollapsed && synastryAnalysis ? (
+          <div className="synastry-collapsed-bar">
+            <div>
+              <span>合盘排盘已折叠</span>
+              <strong>{form.name || "甲方"} × {companionForm.name || "乙方"}（{companionForm.year}.{companionForm.month}.{companionForm.day} · {companionForm.gender}）</strong>
+            </div>
+            <button type="button" onClick={() => setSynastryFormCollapsed(false)}>展开修改资料 ▾</button>
+          </div>
+        ) : (
         <div className="synastry-card">
           <div className="synastry-card-head">
             <div><span>乙方出生资料</span><strong>{chart ? `甲方 · ${form.name || "未命名"}` : "请先完成甲方排盘"}</strong></div>
             <div className="synastry-head-tools">
+              {synastryAnalysis && (
+                <button type="button" onClick={() => setSynastryFormCollapsed(true)}>折叠排盘 ▴</button>
+              )}
               {savedCharts.some((item) => !item.form.synastry) && (
                 <select
                   className="synastry-pick-select"
@@ -1997,7 +2012,8 @@ export default function Home() {
           <button className="primary-button synastry-submit" type="button" onClick={buildSynastry}>开始看合盘 <span>→</span></button>
           <small className="synastry-privacy">排好后，下方问盘会自动带上两张命盘；可保存为合盘档案，随时在「我的命盘」与「档案」页重新打开。</small>
         </div>
-        {synastryAnalysis && <div className="synastry-result" id="synastry-result"><div className="synastry-result-head"><div><span>合盘 · 相处重点</span><h3>{form.name || "甲方"} × {companionForm.name || "乙方"}</h3></div><div className="synastry-result-actions"><button type="button" className="synastry-save-btn" onClick={() => void saveSynastryChart()} disabled={chartsLoading}>{activeSynastrySavedId ? "更新合盘档案" : "保存合盘档案"}</button><b>本命与运限同看</b></div></div>{synastrySaveStatus && <p className="synastry-save-notice" role="status">{synastrySaveStatus}</p>}<div className="synastry-highlights">{synastryAnalysis.highlights.map((item) => <p key={item}>↳ {item}</p>)}</div><div className="synastry-timing"><div className="synastry-timing-head"><span>双方当前运限</span><small>按上方查看日期 {targetDate} 计算</small></div><div className="synastry-timing-grid">{synastryAnalysis.timing.map((item) => <article key={item.label}><strong>{item.label}</strong><span>虚岁 {item.nominalAge ?? "—"}</span><p><b>大限</b>{item.decadal} · {item.decadalPalace}</p><p><b>流年</b>{item.yearly} · {item.yearlyPalace}</p></article>)}</div></div><div className="synastry-axis-grid">{synastryAnalysis.axes.map((axis) => <article key={axis.title}><span>{axis.title}</span><h4>甲方 · {axis.leftStars}</h4><h4>乙方 · {axis.rightStars}</h4><p>{axis.reading}</p><small>{axis.leftName} ↔ {axis.rightName}</small></article>)}</div><div className="synastry-companion-chart"><div className="synastry-timing-head"><span>乙方命盘与运限</span><small>同一日期下显示乙方流年命宫与大限区间</small></div><div className="synastry-mini-grid">{companionChart.palaces.map((palace) => { const isDecadal = companionHoroscope?.decadal.index === palace.index; const isYearly = companionHoroscope?.yearly.index === palace.index; return <article key={`${palace.index}-${palace.name}`} className={`${isDecadal ? "decadal" : ""} ${isYearly ? "yearly" : ""}`}><div><strong>{palace.name}</strong><small>{palace.heavenlyStem}{palace.earthlyBranch}</small></div><p>{starNames(palace)}</p><span>大限 {palace.decadal.range[0]}–{palace.decadal.range[1]} 岁</span>{isDecadal && <b>当前大限</b>}{isYearly && <em>当前流年</em>}</article>; })}</div></div><p className="synastry-caveat">{synastryAnalysis.caveat}</p><button type="button" className="synastry-chat-link" onClick={() => document.getElementById("chat")?.scrollIntoView({ behavior: "smooth", block: "start" })}>继续问这两张盘 <span>↓</span></button></div>}
+        )}
+        {synastryAnalysis && <div className="synastry-result" id="synastry-result"><div className="synastry-result-head"><div><span>合盘 · 相处重点</span><h3>{form.name || "甲方"} × {companionForm.name || "乙方"}</h3></div><div className="synastry-result-actions"><button type="button" onClick={() => setSynastryFormCollapsed((current) => !current)}>{synastryFormCollapsed ? "修改乙方资料 ▾" : "折叠排盘 ▴"}</button><button type="button" className="synastry-save-btn" onClick={() => void saveSynastryChart()} disabled={chartsLoading}>{activeSynastrySavedId ? "更新合盘档案" : "保存合盘档案"}</button><b>本命与运限同看</b></div></div>{synastrySaveStatus && <p className="synastry-save-notice" role="status">{synastrySaveStatus}</p>}<div className="synastry-highlights">{synastryAnalysis.highlights.map((item) => <p key={item}>↳ {item}</p>)}</div><div className="synastry-timing"><div className="synastry-timing-head"><span>双方当前运限</span><small>按上方查看日期 {targetDate} 计算</small></div><div className="synastry-timing-grid">{synastryAnalysis.timing.map((item) => <article key={item.label}><strong>{item.label}</strong><span>虚岁 {item.nominalAge ?? "—"}</span><p><b>大限</b>{item.decadal} · {item.decadalPalace}</p><p><b>流年</b>{item.yearly} · {item.yearlyPalace}</p></article>)}</div></div><div className="synastry-axis-grid">{synastryAnalysis.axes.map((axis) => <article key={axis.title}><span>{axis.title}</span><h4>甲方 · {axis.leftStars}</h4><h4>乙方 · {axis.rightStars}</h4><p>{axis.reading}</p><small>{axis.leftName} ↔ {axis.rightName}</small></article>)}</div><div className="synastry-companion-chart"><div className="synastry-timing-head"><span>乙方命盘与运限</span><small>同一日期下显示乙方流年命宫与大限区间</small></div><div className="synastry-mini-grid">{companionChart.palaces.map((palace) => { const isDecadal = companionHoroscope?.decadal.index === palace.index; const isYearly = companionHoroscope?.yearly.index === palace.index; return <article key={`${palace.index}-${palace.name}`} className={`${isDecadal ? "decadal" : ""} ${isYearly ? "yearly" : ""}`}><div><strong>{palace.name}</strong><small>{palace.heavenlyStem}{palace.earthlyBranch}</small></div><p>{starNames(palace)}</p><span>大限 {palace.decadal.range[0]}–{palace.decadal.range[1]} 岁</span>{isDecadal && <b>当前大限</b>}{isYearly && <em>当前流年</em>}</article>; })}</div></div><p className="synastry-caveat">{synastryAnalysis.caveat}</p><button type="button" className="synastry-chat-link" onClick={() => document.getElementById("chat")?.scrollIntoView({ behavior: "smooth", block: "start" })}>继续问这两张盘 <span>↓</span></button></div>}
       </section>}
 
           <div className="question-panel" id="chat">
