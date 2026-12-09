@@ -11,8 +11,8 @@ import AnnouncementPanel from "../components/AnnouncementPanel";
 import FeedbackPanel from "../components/FeedbackPanel";
 import AiAnswerDisclaimer from "../components/AiAnswerDisclaimer";
 import VipFeatureStrip from "../components/VipFeatureStrip";
-import ChatHistoryPanel from "../components/ChatHistoryPanel";
-import AiModelPicker, { type AiProfileSelection } from "../components/AiModelPicker";
+import ChatHeadControls from "../components/ChatHeadControls";
+import type { AiProfileSelection } from "../components/AiModelPicker";
 import ThemeToggle from "../components/ThemeToggle";
 import FormattedAiAnswer from "../components/FormattedAiAnswer";
 import CopyButton from "../components/CopyButton";
@@ -147,6 +147,7 @@ export default function BaziPage() {
   const [analysisMode, setAnalysisMode] = useState<"standard" | "deep">("standard");
   const [aiProfile, setAiProfile] = useState<AiProfileSelection>("auto");
   const [panelCollapsed, setPanelCollapsed] = useState(false);
+  const [chatChartPeekOpen, setChatChartPeekOpen] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const chatInputRef = useRef<HTMLTextAreaElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -379,6 +380,12 @@ export default function BaziPage() {
   useEffect(() => {
     resizeChatComposer(chatInputRef.current);
   }, [chatInput]);
+
+  useEffect(() => {
+    const onResize = () => resizeChatComposer(chatInputRef.current);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   useEffect(() => {
     if (!chatMessages.length) setActiveChatThreadId(null);
@@ -962,16 +969,207 @@ export default function BaziPage() {
       </section>}
 
       <section className="bazi-question-section" id="bazi-chat">
-        <div className="question-panel"><div className="question-tabs"><span>问题</span>{synastry && <button type="button" onClick={() => void sendChat("请先分别说明两人的日主、月令、日支和当前大运，再分析相处重点、容易出现分歧的地方与可执行的沟通建议。不要给匹配分数。") } disabled={chatLoading}><i>合</i>合盘重点</button>}{PRESETS.map((item) => <button key={item.label} type="button" onClick={() => void sendChat(item.question)} disabled={chatLoading}><i>{item.mark}</i>{item.label}</button>)}<small>AI 会读取{synastry ? "两张四柱、跨盘关系" : "当前四柱"}、大运与所选流年，不读取命盘称呼。</small></div><div className={`chat-card${chatMessages.length === 0 ? " is-empty" : ""}`}><div className="chat-head"><div className="chat-head-title"><span className="answer-label">{synastry ? "八字合盘解读" : "八字解读"}</span><div className="chat-head-heading"><h3>问盘</h3><AiCompanionPet context="bazi" loading={chatLoading} messageCount={chatMessages.length} variant="compact" onSuggestPrompt={(prompt) => { void sendChat(prompt); }} /></div></div><div className="chat-head-actions"><ChatHistoryPanel chartType="bazi" activeThreadId={activeChatThreadId} disabled={chatLoading} onLoad={(thread, messages) => loadConversation(thread.id, thread.title, messages as ChatMessage[])} onNew={() => { setActiveChatThreadId(null); setChatMessages([]); setChatNotice(""); clearChatDraft("bazi"); }} /><div className="answer-mode-switch" aria-label="解读深度"><button type="button" className={analysisMode === "standard" ? "active" : ""} onClick={() => { setAnalysisMode("standard"); setChatMessages([]); setChatNotice(""); clearChatDraft("bazi"); }} disabled={chatLoading}>普通解读</button><button type="button" className={analysisMode === "deep" ? "active" : ""} onClick={() => { setAnalysisMode("deep"); setChatMessages([]); setChatNotice(""); clearChatDraft("bazi"); }} disabled={chatLoading} title="深度解读为 VIP 专属功能">深度解读<i className="vip-hint">VIP</i></button></div><AiModelPicker value={aiProfile} onChange={setAiProfile} disabled={chatLoading} /><span className="ai-status"><i /> AI 已接入</span></div></div><div className="chat-messages" aria-live="polite">{chatMessages.length === 0 ? <div className="chat-empty"><AiCompanionPet context="bazi" loading={chatLoading} messageCount={chatMessages.length} variant="empty" onSuggestPrompt={(prompt) => { void sendChat(prompt); }} /><p>{synastry ? "合盘已经进入问盘。可以直接问相处重点、沟通方式或当前阶段。" : "先选择一个问题，或者直接输入你想了解的事情。回答会先列盘面依据，再说明判断。"}</p><div className="local-preview"><span>{synastry ? "当前合盘" : "当前排盘"}</span><p>{synastry && companionChart ? `${chart.dayMaster.gan}${chart.dayMaster.element}日主与${companionChart.dayMaster.gan}${companionChart.dayMaster.element}日主；双方日支为${chart.pillars[2].zhi}与${companionChart.pillars[2].zhi}。` : `${chart.dayMaster.gan}${chart.dayMaster.element}日主，生于${chart.monthCommand.season}${chart.monthCommand.zhi}月；当前大运为${chart.targetYear.activeLuck?.ganZhi ?? "—"}，${chart.targetYear.year}流年为${chart.targetYear.ganZhi}。`}</p></div></div> : chatMessages.map((message, index) => <article className={`chat-bubble ${message.role}`} key={`${message.role}-${index}`}><span>{message.role === "user" ? "你" : message.mode === "local" ? "本地规则" : "知微解读"}</span><div>{message.role === "assistant" ? (
-  <>
-    <FormattedAiAnswer
-      text={message.content || (chatLoading && index === chatMessages.length - 1 ? "正在核对四柱与知识条目…" : "")}
-      chartType="bazi"
-      streaming={chatLoading && index === chatMessages.length - 1}
-    />
-    {message.content && !(chatLoading && index === chatMessages.length - 1) && <CopyButton text={message.content} />}
-  </>
-) : message.content}{message.role === "assistant" && message.cacheHit && <small className="chat-cache-badge">命中缓存 · 本次未调用模型</small>}{message.role === "assistant" && message.mode === "ai" && message.content && !(chatLoading && index === chatMessages.length - 1) && (<><AiAnswerDisclaimer />{analysisMode === "standard" && (<div className="chat-deep-tip"><span>💎 深度解读可调用专用模型交叉核对干支旺衰与流年大运</span><button type="button" onClick={() => window.dispatchEvent(new CustomEvent("zhiwei:open-vip"))}>升级 VIP ↗</button></div>)}</>)}</div></article>)}<div ref={chatEndRef} /></div><div className="chat-composer"><div className="chat-input-wrap"><textarea ref={chatInputRef} value={chatInput} onChange={(event) => { const val = event.target.value; setChatInput(val); try { window.sessionStorage.setItem("bazi_chat_input_draft", val); } catch {} }} onCompositionStart={() => { isComposingRef.current = true; }} onCompositionEnd={() => { isComposingRef.current = false; }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { if (isComposingRef.current || event.nativeEvent.isComposing || event.keyCode === 229) return; event.preventDefault(); void sendChat(chatInput); } }} onFocus={(event) => { if (typeof window !== "undefined" && window.matchMedia("(max-width: 700px)").matches) { setTimeout(() => { event.target.scrollIntoView({ behavior: "smooth", block: "center" }); }, 300); } }} placeholder={synastry ? "例如：两人当前阶段最需要协调的事情是什么？" : "例如：这个命局的性格底色和擅长领域是什么，目前大运该稳还是变？"} rows={1} maxLength={500} disabled={chatLoading} aria-label="输入八字问题" /><small>{Array.from(chatInput).length} / 500</small></div>{chatLoading ? <button type="button" className="chat-stop-btn" onClick={stopGenerating} title="停止 AI 解读生成">停止<span>⏹</span></button> : <button type="button" onClick={() => void sendChat(chatInput)} disabled={!chatInput.trim()}>发送<span>↗</span></button>}</div><div className="chat-meta"><span>{chatNotice || `AI 只接收${synastry ? "两张" : "当前"}结构化命盘摘要与问题`}</span>{!chatLoading && chatMessages[chatMessages.length - 1]?.mode === "local" && chatNotice.includes("可稍后重试") && <button type="button" onClick={() => void sendChat([...chatMessages].reverse().find((message) => message.role === "user")?.content ?? "")}>重试 AI</button>}{chatMessages.length > 0 && <button type="button" onClick={() => { setChatMessages([]); setChatNotice(""); try { window.sessionStorage.removeItem("bazi_chat_input_draft"); } catch {} }} disabled={chatLoading}>清空对话</button>}</div><p className="chat-disclaimer">传统文化研究与自我观察用途。健康、法律、投资及重要人生决定请以专业意见与现实信息为准。</p></div></div>
+        <div className="question-panel">
+          <div className="question-tabs">
+            <span>问题</span>
+            {synastry && (
+              <button type="button" onClick={() => void sendChat("请先分别说明两人的日主、月令、日支和当前大运，再分析相处重点、容易出现分歧的地方与可执行的沟通建议。不要给匹配分数。")} disabled={chatLoading}>
+                <i>合</i>合盘重点
+              </button>
+            )}
+            {PRESETS.map((item) => (
+              <button key={item.label} type="button" onClick={() => void sendChat(item.question)} disabled={chatLoading}>
+                <i>{item.mark}</i>{item.label}
+              </button>
+            ))}
+            <small>AI 会读取{synastry ? "两张四柱、跨盘关系" : "当前四柱"}、大运与所选流年，不读取命盘称呼。</small>
+          </div>
+          <div className={`chat-card${chatMessages.length === 0 ? " is-empty" : ""}`}>
+            <div className="chat-head">
+              <div className="chat-head-title">
+                <span className="answer-label">{synastry ? "八字合盘解读" : "八字解读"}</span>
+                <div className="chat-head-heading">
+                  <h3>问盘</h3>
+                  <AiCompanionPet context="bazi" loading={chatLoading} messageCount={chatMessages.length} variant="compact" onSuggestPrompt={(prompt) => { void sendChat(prompt); }} />
+                </div>
+              </div>
+              <ChatHeadControls
+                chartType="bazi"
+                activeThreadId={activeChatThreadId}
+                disabled={chatLoading}
+                analysisMode={analysisMode}
+                onChangeAnalysisMode={(mode) => {
+                  setAnalysisMode(mode);
+                  setActiveChatThreadId(null);
+                  setChatMessages([]);
+                  setChatNotice("");
+                  clearChatDraft("bazi");
+                }}
+                aiProfile={aiProfile}
+                onChangeAiProfile={setAiProfile}
+                onLoadHistory={(thread, messages) => loadConversation(thread.id, thread.title, messages as ChatMessage[])}
+                onNewChat={() => {
+                  setActiveChatThreadId(null);
+                  setChatMessages([]);
+                  setChatNotice("");
+                  clearChatDraft("bazi");
+                }}
+              />
+            </div>
+
+            <div className="chat-messages" aria-live="polite">
+              {chatMessages.length === 0 ? (
+                <div className="chat-empty">
+                  <AiCompanionPet context="bazi" loading={chatLoading} messageCount={chatMessages.length} variant="empty" onSuggestPrompt={(prompt) => { void sendChat(prompt); }} />
+                  <p>{synastry ? "合盘已经进入问盘。可以直接问相处重点、沟通方式或当前阶段。" : "先选择一个问题，或者直接输入你想了解的事情。回答会先列盘面依据，再说明判断。"}</p>
+                  <div className="local-preview">
+                    <span>{synastry ? "当前合盘" : "当前排盘"}</span>
+                    <p>{synastry && companionChart ? `${chart.dayMaster.gan}${chart.dayMaster.element}日主与${companionChart.dayMaster.gan}${companionChart.dayMaster.element}日主；双方日支为${chart.pillars[2].zhi}与${companionChart.pillars[2].zhi}。` : `${chart.dayMaster.gan}${chart.dayMaster.element}日主，生于${chart.monthCommand.season}${chart.monthCommand.zhi}月；当前大运为${chart.targetYear.activeLuck?.ganZhi ?? "—"}，${chart.targetYear.year}流年为${chart.targetYear.ganZhi}。`}</p>
+                  </div>
+                </div>
+              ) : (
+                chatMessages.map((message, index) => (
+                  <article className={`chat-bubble ${message.role}`} key={`${message.role}-${index}`}>
+                    <span>{message.role === "user" ? "你" : message.mode === "local" ? "本地规则" : "知微解读"}</span>
+                    <div>
+                      {message.role === "assistant" ? (
+                        <>
+                          <FormattedAiAnswer
+                            text={message.content || (chatLoading && index === chatMessages.length - 1 ? "正在核对四柱与知识条目…" : "")}
+                            chartType="bazi"
+                            streaming={chatLoading && index === chatMessages.length - 1}
+                          />
+                          {message.content && !(chatLoading && index === chatMessages.length - 1) && <CopyButton text={message.content} />}
+                        </>
+                      ) : message.content}
+                      {message.role === "assistant" && message.cacheHit && <small className="chat-cache-badge">命中缓存 · 本次未调用模型</small>}
+                      {message.role === "assistant" && message.mode === "ai" && message.content && !(chatLoading && index === chatMessages.length - 1) && (
+                        <>
+                          <AiAnswerDisclaimer />
+                          {analysisMode === "standard" && (
+                            <div className="chat-deep-tip">
+                              <span>💎 深度解读可调用专用模型交叉核对干支旺衰与流年大运</span>
+                              <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("zhiwei:open-vip"))}>升级 VIP ↗</button>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </article>
+                ))
+              )}
+              <div ref={chatEndRef} />
+            </div>
+
+            <div className="chat-composer-dock">
+              <div className={`chat-context-bar${chatChartPeekOpen ? " is-open" : ""}`}>
+                <button
+                  type="button"
+                  className="chat-context-toggle"
+                  onClick={() => setChatChartPeekOpen((open) => !open)}
+                  aria-expanded={chatChartPeekOpen}
+                >
+                  <span className="chat-context-summary">
+                    <b>{synastry ? "八字合盘" : `日主 ${chart.dayMaster.gan}${chart.dayMaster.element}`}</b>
+                    <em>
+                      {synastry && companionChart
+                        ? `${chart.pillars.map((p) => `${p.gan}${p.zhi}`).join(" ")} × ${companionChart.dayMaster.gan}${companionChart.dayMaster.element}日主`
+                        : `${chart.pillars.map((p) => `${p.gan}${p.zhi}`).join(" ")} · 运${chart.targetYear.activeLuck?.ganZhi ?? "—"}`}
+                    </em>
+                  </span>
+                  <span className="chat-context-action">{chatChartPeekOpen ? "收起 ▾" : "看盘 ▴"}</span>
+                </button>
+                {chatChartPeekOpen && (
+                  <div className="chat-context-drawer">
+                    <div className="chat-peek-detail">
+                      <p>
+                        <strong>四柱：{chart.pillars.map((p) => `${p.label.slice(0, 1)}${p.gan}${p.zhi}(${p.tenGod})`).join(" · ")}</strong>
+                      </p>
+                      <p><b>大运流年：</b>大运 {chart.targetYear.activeLuck?.ganZhi ?? "未起运"} · {chart.targetYear.year} 流年 {chart.targetYear.ganZhi}</p>
+                      <p><b>五行占比：</b>{chart.elements.map((e) => `${e.name}${e.percent}%`).join(" · ")}</p>
+                      {synastry && companionChart && (
+                        <p><b>乙方四柱：</b>{companionChart.pillars.map((p) => `${p.gan}${p.zhi}`).join(" ")}（{companionChart.dayMaster.gan}{companionChart.dayMaster.element}日主）</p>
+                      )}
+                    </div>
+                    <div className="chat-peek-actions">
+                      <button
+                        type="button"
+                        className="chat-peek-full-btn"
+                        onClick={() => {
+                          setChatChartPeekOpen(false);
+                          document.getElementById("bazi-chart")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                        }}
+                      >
+                        查看完整八字 ↑
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="chat-quick-chips" aria-label="快捷问题">
+                {synastry && (
+                  <button
+                    type="button"
+                    onClick={() => void sendChat("请先分别说明两人的日主、月令、日支和当前大运，再分析相处重点、容易出现分歧的地方与可执行的沟通建议。不要给匹配分数。")}
+                    disabled={chatLoading}
+                  >
+                    <i>合</i>合盘重点
+                  </button>
+                )}
+                {PRESETS.map((item) => (
+                  <button key={`chip-${item.label}`} type="button" onClick={() => void sendChat(item.question)} disabled={chatLoading}>
+                    <i>{item.mark}</i>{item.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="chat-composer">
+                <div className="chat-input-wrap">
+                  <textarea
+                    ref={chatInputRef}
+                    value={chatInput}
+                    onChange={(event) => {
+                      const val = event.target.value;
+                      setChatInput(val);
+                      resizeChatComposer(event.currentTarget);
+                      try { window.sessionStorage.setItem("bazi_chat_input_draft", val); } catch {}
+                    }}
+                    onInput={(event) => {
+                      resizeChatComposer(event.currentTarget);
+                    }}
+                    onCompositionStart={() => { isComposingRef.current = true; }}
+                    onCompositionEnd={() => { isComposingRef.current = false; }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" && !event.shiftKey) {
+                        if (isComposingRef.current || event.nativeEvent.isComposing || event.keyCode === 229) return;
+                        event.preventDefault();
+                        void sendChat(chatInput);
+                      }
+                    }}
+                    placeholder={synastry ? "例如：两人当前阶段最需要协调的事情是什么？" : "例如：这个命局的性格底色和擅长领域是什么，目前大运该稳还是变？"}
+                    rows={1}
+                    maxLength={500}
+                    disabled={chatLoading}
+                    aria-label="输入八字问题"
+                  />
+                  <small>{Array.from(chatInput).length} / 500</small>
+                </div>
+                {chatLoading ? (
+                  <button type="button" className="chat-stop-btn" onClick={stopGenerating} title="停止 AI 解读生成">停止<span>⏹</span></button>
+                ) : (
+                  <button type="button" onClick={() => void sendChat(chatInput)} disabled={!chatInput.trim()}>发送<span>↗</span></button>
+                )}
+              </div>
+              <div className="chat-meta">
+                <span>{chatNotice || `AI 只接收${synastry ? "两张" : "当前"}结构化命盘摘要与问题`}</span>
+                {!chatLoading && chatMessages[chatMessages.length - 1]?.mode === "local" && chatNotice.includes("可稍后重试") && <button type="button" onClick={() => void sendChat([...chatMessages].reverse().find((message) => message.role === "user")?.content ?? "")}>重试 AI</button>}
+                {chatMessages.length > 0 && <button type="button" onClick={() => { setChatMessages([]); setChatNotice(""); try { window.sessionStorage.removeItem("bazi_chat_input_draft"); } catch {} }} disabled={chatLoading}>清空对话</button>}
+              </div>
+            </div>
+            <p className="chat-disclaimer">传统文化研究与自我观察用途。健康、法律、投资及重要人生决定请以专业意见与现实信息为准。</p>
+          </div>
+        </div>
       </section>
 
       <footer id="about"><div className="footer-brand"><span className="seal small">知</span><div><strong>知微</strong><small>四柱八字</small></div></div><p>四柱以立春和节气为年月分界。五行比例仅作结构展示，不能单独用于判断旺衰、格局或喜用神；节气、时辰交界的出生资料需要复核。<strong className="footer-privacy">隐私说明：排盘计算在本地完成，不会自动上传您的生辰信息。</strong></p></footer>

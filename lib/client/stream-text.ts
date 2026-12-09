@@ -7,13 +7,15 @@ export type TextPacerOptions = {
   catchUpThreshold?: number;
 };
 
-export function resizeChatComposer(textarea: HTMLTextAreaElement | null, maxHeight = 160) {
+export function resizeChatComposer(textarea: HTMLTextAreaElement | null, maxHeight = 148) {
   if (!textarea) return;
+  const minHeight = 44;
   textarea.rows = 1;
-  textarea.style.height = "auto";
-  const height = Math.min(textarea.scrollHeight, maxHeight);
-  textarea.style.height = `${height}px`;
-  textarea.style.overflowY = textarea.scrollHeight > maxHeight ? "auto" : "hidden";
+  textarea.style.height = "0px";
+  const contentHeight = textarea.scrollHeight;
+  const nextHeight = Math.max(minHeight, Math.min(contentHeight, maxHeight));
+  textarea.style.height = `${nextHeight}px`;
+  textarea.style.overflowY = contentHeight > maxHeight ? "auto" : "hidden";
 }
 
 export function extractClientTextDelta(value: unknown) {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createTextPacer, extractClientTextDelta, scrollChatToBottom } from "../lib/client/stream-text.ts";
+import { createTextPacer, extractClientTextDelta, resizeChatComposer, scrollChatToBottom } from "../lib/client/stream-text.ts";
 
 test("reads normalized and legacy AI stream events", () => {
   assert.equal(extractClientTextDelta({ type: "text_delta", delta: "知微" }), "知微");
@@ -60,4 +60,27 @@ test("scrollChatToBottom scrolls chat container on desktop and streams smoothly 
 
   scrollChatToBottom(null, true, true);
   assert.equal(calls.length, 1);
+});
+
+test("resizeChatComposer auto-grows textarea between 44px and maxHeight and enables scroll beyond cap", () => {
+  const makeArea = (scrollHeight) => ({
+    rows: 2,
+    scrollHeight,
+    style: { height: "", overflowY: "" },
+  });
+
+  const shortArea = makeArea(32);
+  resizeChatComposer(shortArea);
+  assert.equal(shortArea.style.height, "44px");
+  assert.equal(shortArea.style.overflowY, "hidden");
+
+  const multiLineArea = makeArea(96);
+  resizeChatComposer(multiLineArea);
+  assert.equal(multiLineArea.style.height, "96px");
+  assert.equal(multiLineArea.style.overflowY, "hidden");
+
+  const longArea = makeArea(220);
+  resizeChatComposer(longArea, 148);
+  assert.equal(longArea.style.height, "148px");
+  assert.equal(longArea.style.overflowY, "auto");
 });

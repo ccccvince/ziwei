@@ -28,8 +28,8 @@ import AiAnswerDisclaimer from "./components/AiAnswerDisclaimer";
 import LandingOverlay from "./components/LandingOverlay";
 import VipFeatureStrip from "./components/VipFeatureStrip";
 import FormattedAiAnswer from "./components/FormattedAiAnswer";
-import ChatHistoryPanel from "./components/ChatHistoryPanel";
-import AiModelPicker, { type AiProfileSelection } from "./components/AiModelPicker";
+import ChatHeadControls from "./components/ChatHeadControls";
+import type { AiProfileSelection } from "./components/AiModelPicker";
 import ThemeToggle from "./components/ThemeToggle";
 import ChartPosterModal from "./components/ChartPosterModal";
 import VipSynastryModal from "./components/VipSynastryModal";
@@ -712,6 +712,7 @@ export default function Home() {
   const [showSanfang, setShowSanfang] = useState(true);
   const [posterOpen, setPosterOpen] = useState(false);
   const [palaceDrawerOpen, setPalaceDrawerOpen] = useState(false);
+  const [chatChartPeekOpen, setChatChartPeekOpen] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const chatInputRef = useRef<HTMLTextAreaElement>(null);
@@ -1023,6 +1024,12 @@ export default function Home() {
   useEffect(() => {
     resizeChatComposer(chatInputRef.current);
   }, [chatInput]);
+
+  useEffect(() => {
+    const onResize = () => resizeChatComposer(chatInputRef.current);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   useEffect(() => {
     if (!showSynastry) return;
@@ -2016,7 +2023,28 @@ export default function Home() {
                   </div>
                    <small className="chat-context">{companionChart ? "当前合盘 · 双方本命与运限" : `当前命盘 · ${displayPalaceName(selectedPalace?.name ?? "命宫")}`}</small>
                 </div>
-                <div className="chat-head-actions"><ChatHistoryPanel chartType="ziwei" activeThreadId={activeChatThreadId} disabled={chatLoading} onLoad={(thread, messages) => loadConversation(thread.id, thread.title, messages as ChatMessage[])} onNew={() => { setActiveChatThreadId(null); setChatMessages([]); setChatNotice(""); clearChatDraft("ziwei"); }} /><div className="answer-mode-switch" aria-label="解读深度"><button type="button" className={analysisMode === "standard" ? "active" : ""} onClick={() => { setAnalysisMode("standard"); setActiveChatThreadId(null); setChatMessages([]); setChatNotice(""); clearChatDraft("ziwei"); }} disabled={chatLoading}>普通解读</button><button type="button" className={analysisMode === "deep" ? "active" : ""} onClick={() => { setAnalysisMode("deep"); setActiveChatThreadId(null); setChatMessages([]); setChatNotice(""); clearChatDraft("ziwei"); }} disabled={chatLoading} title="深度解读为 VIP 专属功能">深度解读<i className="vip-hint">VIP</i></button></div><AiModelPicker value={aiProfile} onChange={setAiProfile} disabled={chatLoading} /><span className="ai-status"><i /> AI 已接入</span></div>
+                <ChatHeadControls
+                  chartType="ziwei"
+                  activeThreadId={activeChatThreadId}
+                  disabled={chatLoading}
+                  analysisMode={analysisMode}
+                  onChangeAnalysisMode={(mode) => {
+                    setAnalysisMode(mode);
+                    setActiveChatThreadId(null);
+                    setChatMessages([]);
+                    setChatNotice("");
+                    clearChatDraft("ziwei");
+                  }}
+                  aiProfile={aiProfile}
+                  onChangeAiProfile={setAiProfile}
+                  onLoadHistory={(thread, messages) => loadConversation(thread.id, thread.title, messages as ChatMessage[])}
+                  onNewChat={() => {
+                    setActiveChatThreadId(null);
+                    setChatMessages([]);
+                    setChatNotice("");
+                    clearChatDraft("ziwei");
+                  }}
+                />
               </div>
 
               <div className="chat-messages" aria-live="polite">
@@ -2092,53 +2120,151 @@ export default function Home() {
                 <div ref={chatEndRef} />
               </div>
 
-              <div className="chat-composer">
-                <div className="chat-input-wrap"><textarea
-                    value={chatInput}
-                    onChange={(event) => {
-                      const val = event.target.value;
-                      setChatInput(val);
-                      try { window.sessionStorage.setItem("ziwei_chat_input_draft", val); } catch {}
-                    }}
-                    onCompositionStart={() => { isComposingRef.current = true; }}
-                    onCompositionEnd={() => { isComposingRef.current = false; }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" && !event.shiftKey) {
-                        if (isComposingRef.current || event.nativeEvent.isComposing || event.keyCode === 229) {
-                          return;
-                        }
-                        event.preventDefault();
-                        void sendChat(chatInput);
-                      }
-                    }}
-                    onFocus={(event) => {
-                      if (typeof window !== "undefined" && window.matchMedia("(max-width: 700px)").matches) {
-                        setTimeout(() => {
-                          event.target.scrollIntoView({ behavior: "smooth", block: "center" });
-                        }, 300);
-                      }
-                    }}
-                    placeholder="例如：帮我看看命盘格局和性格特征，或者最近换工作该怎么选？"
-                    rows={1}
-                    maxLength={500}
-                    disabled={!chart || chatLoading}
-                    aria-label="输入命盘问题"
-                    ref={chatInputRef}
-                  /><small>{Array.from(chatInput).length} / 500</small></div>
-                {chatLoading ? (
-                  <button type="button" className="chat-stop-btn" onClick={stopGenerating} title="停止 AI 解读生成">
-                    停止<span>⏹</span>
-                  </button>
-                ) : (
-                  <button type="button" onClick={() => void sendChat(chatInput)} disabled={!chart || !chatInput.trim()}>
-                    发送<span>↗</span>
-                  </button>
+              <div className="chat-composer-dock">
+                {selectedPalace && (
+                  <div className={`chat-context-bar${chatChartPeekOpen ? " is-open" : ""}`}>
+                    <button
+                      type="button"
+                      className="chat-context-toggle"
+                      onClick={() => setChatChartPeekOpen((open) => !open)}
+                      aria-expanded={chatChartPeekOpen}
+                    >
+                      <span className="chat-context-summary">
+                        <b>{companionChart ? "合盘" : `${displayPalaceName(selectedPalace.name)} · ${selectedPalace.heavenlyStem}${selectedPalace.earthlyBranch}`}</b>
+                        <em>
+                          {companionChart
+                            ? `${form.name || "甲方"} × ${companionForm.name || "乙方"}`
+                            : selectedPalace.majorStars.length
+                              ? selectedPalace.majorStars.map((s) => `${s.name}${s.brightness ? `(${s.brightness})` : ""}${s.mutagen ? `·化${s.mutagen}` : ""}`).join("、")
+                              : surrounded?.opposite.majorStars.length
+                                ? `空宫（借对宫：${surrounded.opposite.majorStars.map((s) => s.name).join("、")}）`
+                                : "空宫"}
+                        </em>
+                      </span>
+                      <span className="chat-context-action">{chatChartPeekOpen ? "收起 ▾" : "看盘 ▴"}</span>
+                    </button>
+                    {chatChartPeekOpen && chart && (
+                      <div className="chat-context-drawer">
+                        <div className="chat-peek-palaces" role="tablist" aria-label="切换参考宫位">
+                          {chart.palaces.map((p) => (
+                            <button
+                              key={`peek-${p.index}`}
+                              type="button"
+                              role="tab"
+                              aria-selected={selectedIndex === p.index}
+                              className={selectedIndex === p.index ? "active" : ""}
+                              onClick={() => setSelectedIndex(p.index)}
+                            >
+                              {displayPalaceName(p.name)}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="chat-peek-detail">
+                          <p>
+                            <strong>{displayPalaceName(selectedPalace.name)}（{selectedPalace.heavenlyStem}{selectedPalace.earthlyBranch}{selectedPalace.isBodyPalace ? " · 身宫" : ""}）</strong>
+                            <span>大限 {selectedPalace.decadal.range[0]}–{selectedPalace.decadal.range[1]} 岁</span>
+                          </p>
+                          <p><b>主星：</b>{selectedPalace.majorStars.length ? selectedPalace.majorStars.map((s) => `${s.name}${s.brightness ? `(${s.brightness})` : ""}${s.mutagen ? `·化${s.mutagen}` : ""}`).join("、") : "空宫（借对宫主星参看）"}</p>
+                          {selectedPalace.minorStars.length > 0 && (
+                            <p><b>辅煞：</b>{selectedPalace.minorStars.map((s) => `${s.name}${s.mutagen ? `·化${s.mutagen}` : ""}`).join("、")}</p>
+                          )}
+                          {surrounded && (
+                            <p><b>三方四正：</b>对宫 {displayPalaceName(surrounded.opposite.name)}（{starNames(surrounded.opposite)}） · 财帛 {displayPalaceName(surrounded.wealth.name)} · 官禄 {displayPalaceName(surrounded.career.name)}</p>
+                          )}
+                        </div>
+                        <div className="chat-peek-actions">
+                          <button
+                            type="button"
+                            className="chat-peek-ask-btn"
+                            disabled={chatLoading}
+                            onClick={() => {
+                              const pName = displayPalaceName(selectedPalace.name);
+                              const stars = selectedPalace.majorStars.map((s) => s.name).join("、") || "空宫";
+                              setChatChartPeekOpen(false);
+                              void sendChat(`请重点分析我的${pName}（落${selectedPalace.earthlyBranch}，主星：${stars}），并结合三方四正与生年四化说明现实影响。`);
+                            }}
+                          >
+                            问此宫 ↗
+                          </button>
+                          <button
+                            type="button"
+                            className="chat-peek-full-btn"
+                            onClick={() => {
+                              setChatChartPeekOpen(false);
+                              if (typeof window !== "undefined" && window.matchMedia("(max-width: 700px)").matches) {
+                                setMobileChartExpanded(true);
+                              } else {
+                                document.getElementById("chart")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                              }
+                            }}
+                          >
+                            查看完整星盘 ↑
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 )}
-              </div>
-              <div className="chat-meta">
-                <span>{chatNotice || "AI 模式只发送命盘摘要与问题，不发送姓名"}</span>
-                {!chatLoading && chatMessages[chatMessages.length - 1]?.mode === "local" && chatNotice.includes("可稍后重试") && <button type="button" onClick={() => void sendChat([...chatMessages].reverse().find((message) => message.role === "user")?.content ?? "")}>重试 AI</button>}
-                {chatMessages.length > 0 && <button type="button" onClick={() => { setActiveChatThreadId(null); setChatMessages([]); setChatNotice(""); clearChatDraft("ziwei"); try { window.sessionStorage.removeItem("ziwei_chat_input_draft"); } catch {} }} disabled={chatLoading}>清空对话</button>}
+
+                <div className="chat-quick-chips" aria-label="快捷问题">
+                  {CHAT_PRESETS.map((item) => (
+                    <button
+                      key={`chip-${item.label}`}
+                      type="button"
+                      className={question === item.label ? "active" : ""}
+                      onClick={() => askPreset(item)}
+                      disabled={chatLoading}
+                    >
+                      <i>{item.mark}</i>{item.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="chat-composer">
+                  <div className="chat-input-wrap"><textarea
+                      value={chatInput}
+                      onChange={(event) => {
+                        const val = event.target.value;
+                        setChatInput(val);
+                        resizeChatComposer(event.currentTarget);
+                        try { window.sessionStorage.setItem("ziwei_chat_input_draft", val); } catch {}
+                      }}
+                      onInput={(event) => {
+                        resizeChatComposer(event.currentTarget);
+                      }}
+                      onCompositionStart={() => { isComposingRef.current = true; }}
+                      onCompositionEnd={() => { isComposingRef.current = false; }}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" && !event.shiftKey) {
+                          if (isComposingRef.current || event.nativeEvent.isComposing || event.keyCode === 229) {
+                            return;
+                          }
+                          event.preventDefault();
+                          void sendChat(chatInput);
+                        }
+                      }}
+                      placeholder="例如：帮我看看命盘格局和性格特征，或者最近换工作该怎么选？"
+                      rows={1}
+                      maxLength={500}
+                      disabled={!chart || chatLoading}
+                      aria-label="输入命盘问题"
+                      ref={chatInputRef}
+                    /><small>{Array.from(chatInput).length} / 500</small></div>
+                  {chatLoading ? (
+                    <button type="button" className="chat-stop-btn" onClick={stopGenerating} title="停止 AI 解读生成">
+                      停止<span>⏹</span>
+                    </button>
+                  ) : (
+                    <button type="button" onClick={() => void sendChat(chatInput)} disabled={!chart || !chatInput.trim()}>
+                      发送<span>↗</span>
+                    </button>
+                  )}
+                </div>
+                <div className="chat-meta">
+                  <span>{chatNotice || "AI 模式只发送命盘摘要与问题，不发送姓名"}</span>
+                  {!chatLoading && chatMessages[chatMessages.length - 1]?.mode === "local" && chatNotice.includes("可稍后重试") && <button type="button" onClick={() => void sendChat([...chatMessages].reverse().find((message) => message.role === "user")?.content ?? "")}>重试 AI</button>}
+                  {chatMessages.length > 0 && <button type="button" onClick={() => { setActiveChatThreadId(null); setChatMessages([]); setChatNotice(""); clearChatDraft("ziwei"); try { window.sessionStorage.removeItem("ziwei_chat_input_draft"); } catch {} }} disabled={chatLoading}>清空对话</button>}
+                </div>
               </div>
               <p className="chat-disclaimer">传统文化研究与自我观察用途。健康、法律、投资及重要人生决定请以专业意见与现实信息为准。</p>
             </div>

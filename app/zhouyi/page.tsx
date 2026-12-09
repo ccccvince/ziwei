@@ -11,8 +11,8 @@ import AnnouncementPanel from "../components/AnnouncementPanel";
 import FeedbackPanel from "../components/FeedbackPanel";
 import AiAnswerDisclaimer from "../components/AiAnswerDisclaimer";
 import VipFeatureStrip from "../components/VipFeatureStrip";
-import ChatHistoryPanel from "../components/ChatHistoryPanel";
-import AiModelPicker, { type AiProfileSelection } from "../components/AiModelPicker";
+import ChatHeadControls from "../components/ChatHeadControls";
+import type { AiProfileSelection } from "../components/AiModelPicker";
 import ThemeToggle from "../components/ThemeToggle";
 import FormattedAiAnswer from "../components/FormattedAiAnswer";
 import CopyButton from "../components/CopyButton";
@@ -143,6 +143,7 @@ export default function ZhouyiPage() {
   const [analysisMode, setAnalysisMode] = useState<"standard" | "deep">("standard");
   const [aiProfile, setAiProfile] = useState<AiProfileSelection>("auto");
   const [isVip, setIsVip] = useState(false);
+  const [chatChartPeekOpen, setChatChartPeekOpen] = useState(false);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
   const [askedCastFingerprints, setAskedCastFingerprints] = useState<string[]>([]);
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -897,15 +898,28 @@ export default function ZhouyiPage() {
                   />
                 </div>
               </div>
-              <div className="chat-head-actions">
-                <ChatHistoryPanel chartType="zhouyi" activeThreadId={activeChatThreadId} disabled={chatLoading} onLoad={(thread, messages) => loadConversation(thread.id, messages as ChatMessage[])} onNew={() => { setActiveChatThreadId(null); setChatMessages([]); setChatNotice(""); clearChatDraft("zhouyi"); }} />
-                <div className="answer-mode-switch" aria-label="解读深度">
-                  <button type="button" className={analysisMode === "standard" ? "active" : ""} onClick={() => { setAnalysisMode("standard"); setChatMessages([]); setChatNotice(""); clearChatDraft("zhouyi"); }} disabled={chatLoading}>普通解读</button>
-                  <button type="button" className={analysisMode === "deep" ? "active" : ""} onClick={() => { setAnalysisMode("deep"); setChatMessages([]); setChatNotice(""); clearChatDraft("zhouyi"); }} disabled={chatLoading} title="深度解读为 VIP 专属功能">深度解读<i className="vip-hint">VIP</i></button>
-                </div>
-                <AiModelPicker value={aiProfile} onChange={setAiProfile} disabled={chatLoading} />
-                <span className="ai-status"><i /> AI 已接入</span>
-              </div>
+              <ChatHeadControls
+                chartType="zhouyi"
+                activeThreadId={activeChatThreadId}
+                disabled={chatLoading}
+                analysisMode={analysisMode}
+                onChangeAnalysisMode={(mode) => {
+                  setAnalysisMode(mode);
+                  setActiveChatThreadId(null);
+                  setChatMessages([]);
+                  setChatNotice("");
+                  clearChatDraft("zhouyi");
+                }}
+                aiProfile={aiProfile}
+                onChangeAiProfile={setAiProfile}
+                onLoadHistory={(thread, messages) => loadConversation(thread.id, messages as ChatMessage[])}
+                onNewChat={() => {
+                  setActiveChatThreadId(null);
+                  setChatMessages([]);
+                  setChatNotice("");
+                  clearChatDraft("zhouyi");
+                }}
+              />
             </div>
             <div className="chat-messages" aria-live="polite">
               {chatMessages.length === 0 ? (
@@ -963,75 +977,133 @@ export default function ZhouyiPage() {
               )}
               <div ref={chatEndRef} />
             </div>
-            {isFollowUpLocked ? (
-              <div className="chat-composer-vip-locked">
-                <div className="composer-lock-info">
-                  <span className="composer-lock-crown">👑</span>
-                  <div>
-                    <strong>普通用户每卦限提问 1 次 · VIP 会员享无限次追问</strong>
-                    <p>开通 VIP 会员（月卡 ¥6.9 / 永久 ¥66），解锁无限次追问动爻变化、变卦演进、吉凶应期，并享每日 100 次高阶解读与合盘特权。</p>
-                  </div>
-                </div>
-                <div className="composer-lock-actions">
+            <div className="chat-composer-dock">
+              {result && (
+                <div className={`chat-context-bar${chatChartPeekOpen ? " is-open" : ""}`}>
                   <button
                     type="button"
-                    className="composer-vip-unlock-btn"
-                    onClick={() => window.dispatchEvent(new CustomEvent("zhiwei:open-vip"))}
+                    className="chat-context-toggle"
+                    onClick={() => setChatChartPeekOpen((open) => !open)}
+                    aria-expanded={chatChartPeekOpen}
                   >
-                    开通 VIP 开启追问 ↗
+                    <span className="chat-context-summary">
+                      <b>{result.primary.fullName}</b>
+                      <em>{result.changed ? `变 ${result.changed.fullName} · 动爻 ${result.movingLines.join("、")}` : "静卦（无动爻）"}</em>
+                    </span>
+                    <span className="chat-context-action">{chatChartPeekOpen ? "收起 ▾" : "看卦 ▴"}</span>
                   </button>
+                  {chatChartPeekOpen && (
+                    <div className="chat-context-drawer">
+                      <div className="chat-peek-detail">
+                        <p><strong>本卦：{result.primary.fullName}{result.changed ? ` → 变卦：${result.changed.fullName}` : "（静卦）"}</strong></p>
+                        {result.question && <p><b>所问：</b>{result.question}</p>}
+                        <p><b>断卦主旨：</b>{result.readingRule}</p>
+                      </div>
+                      <div className="chat-peek-actions">
+                        <button
+                          type="button"
+                          className="chat-peek-full-btn"
+                          onClick={() => {
+                            setChatChartPeekOpen(false);
+                            document.getElementById("zhouyi-result")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                          }}
+                        >
+                          查看完整卦象 ↑
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </div>
-            ) : (
-              <div className="chat-composer">
-                <div className="chat-input-wrap">
-                  <textarea
-                    ref={chatInputRef}
-                    value={chatInput}
-                    onChange={(event) => {
-                      const val = event.target.value;
-                      setChatInput(val);
-                      try { window.sessionStorage.setItem("zhouyi_chat_input_draft", val); } catch {}
-                    }}
-                    onCompositionStart={() => { isComposingRef.current = true; }}
-                    onCompositionEnd={() => { isComposingRef.current = false; }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" && !event.shiftKey) {
-                        if (isComposingRef.current || event.nativeEvent.isComposing || event.keyCode === 229) return;
-                        event.preventDefault();
-                        void sendChat(chatInput);
+              )}
+
+              <div className="chat-quick-chips" aria-label="快捷问题">
+                {CHAT_PRESETS.map((item) => (
+                  <button
+                    type="button"
+                    key={`chip-${item.label}`}
+                    onClick={() => {
+                      if (isFollowUpLocked) {
+                        setChatNotice("普通用户每卦限提问 1 次。开通 VIP 会员解锁无限次追问动爻与应期。");
+                        window.dispatchEvent(new CustomEvent("zhiwei:open-vip"));
+                        return;
                       }
+                      void sendChat(item.question);
                     }}
-                    onFocus={(event) => {
-                      if (typeof window !== "undefined" && window.matchMedia("(max-width: 700px)").matches) {
-                        setTimeout(() => {
-                          event.target.scrollIntoView({ behavior: "smooth", block: "center" });
-                        }, 300);
-                      }
-                    }}
-                    placeholder="例如：这次动爻对应到现实中，最需要调整什么？"
-                    rows={1}
-                    maxLength={500}
                     disabled={!result || chatLoading}
-                    aria-label="输入周易问题"
-                  />
-                  <small>{Array.from(chatInput).length} / 500</small>
+                    className={isFollowUpLocked ? "preset-vip-locked" : ""}
+                  >
+                    <i>{item.mark}</i>{item.label}
+                  </button>
+                ))}
+              </div>
+
+              {isFollowUpLocked ? (
+                <div className="chat-composer-vip-locked">
+                  <div className="composer-lock-info">
+                    <span className="composer-lock-crown">👑</span>
+                    <div>
+                      <strong>普通用户每卦限提问 1 次 · VIP 会员享无限次追问</strong>
+                      <p>开通 VIP 会员（月卡 ¥6.9 / 永久 ¥66），解锁无限次追问动爻变化、变卦演进、吉凶应期，并享每日 100 次高阶解读与合盘特权。</p>
+                    </div>
+                  </div>
+                  <div className="composer-lock-actions">
+                    <button
+                      type="button"
+                      className="composer-vip-unlock-btn"
+                      onClick={() => window.dispatchEvent(new CustomEvent("zhiwei:open-vip"))}
+                    >
+                      开通 VIP 开启追问 ↗
+                    </button>
+                  </div>
                 </div>
-                {chatLoading ? (
-                  <button type="button" className="chat-stop-btn" onClick={stopGenerating}>停止<span>⏹</span></button>
-                ) : (
-                  <button type="button" onClick={() => void sendChat(chatInput)} disabled={!result || !chatInput.trim() || chatLoading}>发送<span>↗</span></button>
+              ) : (
+                <div className="chat-composer">
+                  <div className="chat-input-wrap">
+                    <textarea
+                      ref={chatInputRef}
+                      value={chatInput}
+                      onChange={(event) => {
+                        const val = event.target.value;
+                        setChatInput(val);
+                        resizeChatComposer(event.currentTarget);
+                        try { window.sessionStorage.setItem("zhouyi_chat_input_draft", val); } catch {}
+                      }}
+                      onInput={(event) => {
+                        resizeChatComposer(event.currentTarget);
+                      }}
+                      onCompositionStart={() => { isComposingRef.current = true; }}
+                      onCompositionEnd={() => { isComposingRef.current = false; }}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" && !event.shiftKey) {
+                          if (isComposingRef.current || event.nativeEvent.isComposing || event.keyCode === 229) return;
+                          event.preventDefault();
+                          void sendChat(chatInput);
+                        }
+                      }}
+                      placeholder="例如：这次动爻对应到现实中，最需要调整什么？"
+                      rows={1}
+                      maxLength={500}
+                      disabled={!result || chatLoading}
+                      aria-label="输入周易问题"
+                    />
+                    <small>{Array.from(chatInput).length} / 500</small>
+                  </div>
+                  {chatLoading ? (
+                    <button type="button" className="chat-stop-btn" onClick={stopGenerating}>停止<span>⏹</span></button>
+                  ) : (
+                    <button type="button" onClick={() => void sendChat(chatInput)} disabled={!result || !chatInput.trim() || chatLoading}>发送<span>↗</span></button>
+                  )}
+                </div>
+              )}
+              <div className="chat-meta">
+                <span>{chatNotice || (isFollowUpLocked ? "普通用户每卦限提问 1 次；VIP 会员支持无限次追问" : "AI 只接收本次卦象与问题")}</span>
+                {!chatLoading && chatMessages[chatMessages.length - 1]?.mode === "local" && chatNotice.includes("可稍后重试") && (
+                  <button type="button" onClick={() => void sendChat([...chatMessages].reverse().find((message) => message.role === "user")?.content ?? "")}>重试 AI</button>
+                )}
+                {chatMessages.length > 0 && (
+                  <button type="button" onClick={() => { setChatMessages([]); setChatNotice(""); }} disabled={chatLoading}>清空对话</button>
                 )}
               </div>
-            )}
-            <div className="chat-meta">
-              <span>{chatNotice || (isFollowUpLocked ? "普通用户每卦限提问 1 次；VIP 会员支持无限次追问" : "AI 只接收本次卦象与问题")}</span>
-              {!chatLoading && chatMessages[chatMessages.length - 1]?.mode === "local" && chatNotice.includes("可稍后重试") && (
-                <button type="button" onClick={() => void sendChat([...chatMessages].reverse().find((message) => message.role === "user")?.content ?? "")}>重试 AI</button>
-              )}
-              {chatMessages.length > 0 && (
-                <button type="button" onClick={() => { setChatMessages([]); setChatNotice(""); }} disabled={chatLoading}>清空对话</button>
-              )}
             </div>
             <p className="chat-disclaimer">传统文化研究与自我观察用途。健康、法律、投资及重要决定请结合事实与专业意见。</p>
           </div>
