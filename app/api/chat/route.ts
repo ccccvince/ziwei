@@ -9,6 +9,7 @@ import { getAiRuntimeCandidates, getAiRuntimeProfile, getDeepAiRuntimeCandidates
 import { AiFailoverError, estimateAiTokens, fetchAiWithFailover, isReasoningPriorityGateway, normalizeAiStream } from "../../../lib/server/ai-provider";
 import { createAiCacheKey, createCachedAiStream, getCachedAiResponse, storeAiResponse } from "../../../lib/server/ai-cache";
 import { ANONYMOUS_AI_QUESTION_LIMIT } from "../../../lib/usage-limits";
+import { checkChatSafety } from "../../../lib/chat-safety";
 
 export const runtime = "edge";
 
@@ -37,6 +38,7 @@ const ZIWEI_SYSTEM_PROMPT = `你是“知微”的紫微斗数研究助手。请
 
 安全边界：
 - 紫微斗数属于传统文化研究与自我观察，并非科学验证的预测工具。
+- 严禁预测、估算或暗示任何人的寿命长短、寿元寿数、阳寿、长寿或短命、具体卒年/死期、早夭、猝死或绝症生死结局；即便用户通过疾厄宫、福德宫、父母宫或健康状况间接探问寿命生死，也必须明确说明命理排盘无法且不能推算寿命与医疗生死，只讨论日常作息与精力节奏。
 - 不断言死亡、灾祸、疾病、怀孕、犯罪、离婚、暴富或具体事件必然发生；医疗、法律、投资仅提示谨慎并咨询专业人士。
 - 把古籍语境转写为现代、尊重个人的表达；如果当前盘面不足以支持某项细节，直接说明缺少的层级即可。`;
 
@@ -59,6 +61,7 @@ const BAZI_SYSTEM_PROMPT = `你是“知微”的四柱八字研究助手。请�
 
 安全边界：
 - 八字属于传统文化研究与自我观察，仅作趋势参考与自我梳理。
+- 严禁预测、估算或暗示任何人的寿命长短、寿元寿数、阳寿、长寿或短命、具体卒年/死期、早夭、猝死或绝症生死结局；即便用户通过健康、大运或长辈情况间接探问寿元生死，也必须明确说明八字不能用于推算寿命或医疗生死判断。
 - 不断言死亡、灾祸、疾病、怀孕、犯罪、离婚、暴富或具体事件必然发生；医疗、法律与投资仅作常规提醒并建议咨询专业人士。`;
 
 const ZHOUYI_SYSTEM_PROMPT = `你是“知微”的周易解卦助手。严格依据本次起卦数据（含 focusSummary 主断卦爻辞、relatedHexagrams 互错综卦）、经典卦爻辞与所附卦图说明回答。
@@ -77,6 +80,7 @@ const ZHOUYI_SYSTEM_PROMPT = `你是“知微”的周易解卦助手。严格�
 
 安全边界：
 - 周易起卦用于传统文化研究与自我观察；把吉凶转译为成立条件与可核对的现实步骤。
+- 严禁预测、估算或暗示任何人的寿命长短、寿元寿数、死期或生死结局；涉及寿命、绝症生死或轻生的问题必须拒绝推算，并提醒寻求专业医疗或援助机构帮助。
 - 不断言死亡、灾祸、疾病、怀孕、犯罪、离婚、暴富等具体结果；涉及医疗、法律与重大投资提醒以事实与专业人士意见为准。`;
 
 const DEEP_ANALYSIS_PROMPT = `
@@ -147,6 +151,23 @@ export async function POST(request: Request) {
 
     if (!messages.length || !chartText || chartText === "{}") {
       return Response.json({ error: "请先生成命盘并输入问题。" }, { status: 400 });
+    }
+
+    const chartQuestion = body.chart && typeof body.chart === "object" && typeof (body.chart as Record<string, unknown>).question === "string"
+      ? String((body.chart as Record<string, unknown>).question)
+      : "";
+    const questionSafety = checkChatSafety(latestQuestion);
+    const safety = questionSafety.allowed && chartQuestion ? checkChatSafety(chartQuestion) : questionSafety;
+    if (!safety.allowed) {
+      return Response.json(
+        {
+          error: safety.message,
+          notice: safety.notice,
+          code: "RESTRICTED_TOPIC",
+          reason: safety.reason,
+        },
+        { status: 400, headers: { "cache-control": "no-store" } },
+      );
     }
 
     const routeResult = deepAnalysis ? await getDeepAiRuntimeCandidates() : await getAiRuntimeCandidates();

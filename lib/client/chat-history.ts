@@ -3,7 +3,7 @@ export type ChatHistoryChartType = "ziwei" | "bazi" | "zhouyi";
 export type ChatHistoryMessage = {
   role: "user" | "assistant";
   content: string;
-  mode?: "ai" | "local";
+  mode?: "ai" | "local" | "guard";
   cacheHit?: boolean;
 };
 

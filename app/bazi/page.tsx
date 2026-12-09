@@ -6,6 +6,7 @@ import Link from "next/link";
 import { createTextPacer, extractClientTextDelta, resizeChatComposer, scrollChatToBottom } from "../../lib/client/stream-text";
 import { persistChatHistory, type ChatHistoryMessage } from "../../lib/client/chat-history";
 import { buildChatFingerprint, clearChatDraft, loadChatDraft, saveChatDraft } from "../../lib/client/chat-memory";
+import { checkChatSafety } from "../../lib/chat-safety";
 import AccountPanel from "../components/AccountPanel";
 import AnnouncementPanel from "../components/AnnouncementPanel";
 import FeedbackPanel from "../components/FeedbackPanel";
@@ -631,8 +632,20 @@ export default function BaziPage() {
   async function sendChat(rawQuestion: string) {
     const question = rawQuestion.trim();
     if (!question || chatLoading) return;
+    const safety = checkChatSafety(question);
+    if (!safety.allowed) {
+      setChatInput("");
+      try { window.sessionStorage.removeItem("bazi_chat_input_draft"); } catch {}
+      setChatMessages((current) => [
+        ...current,
+        { role: "user", content: question, mode: "guard" },
+        { role: "assistant", content: safety.message, mode: "guard" },
+      ]);
+      setChatNotice(safety.notice);
+      return;
+    }
     const userMessage: ChatMessage = { role: "user", content: question };
-    const history = [...chatMessages, userMessage].filter((message) => message.content.trim()).map(({ role, content }) => ({ role, content }));
+    const history = [...chatMessages, userMessage].filter((message) => message.content.trim() && message.mode !== "guard").map(({ role, content }) => ({ role, content }));
     setChatInput("");
     try { window.sessionStorage.removeItem("bazi_chat_input_draft"); } catch {}
     setChatNotice(analysisMode === "deep" ? "正在进行深度核对，回答会比普通解读稍慢…" : "正在整理四柱依据并连接 AI，请稍候…");
@@ -666,11 +679,15 @@ export default function BaziPage() {
         signal: controller.signal,
       });
       if (!response.ok) {
-        const payload = await response.json().catch(() => ({})) as { error?: string; code?: string };
-        const issue = new Error(payload.error || "AI unavailable");
+        const payload = await response.json().catch(() => ({})) as { error?: string; code?: string; notice?: string };
+        const issue = new Error(payload.error || "AI unavailable") as Error & { notice?: string };
         if (payload.code === "ACCOUNT_REQUIRED") issue.name = "AccountRequired";
         if (payload.code === "VIP_REQUIRED") issue.name = "VipRequired";
         if (payload.code === "QUOTA_EXCEEDED") issue.name = "QuotaExceeded";
+        if (payload.code === "RESTRICTED_TOPIC") {
+          issue.name = "RestrictedTopic";
+          issue.notice = payload.notice;
+        }
         throw issue;
       }
       if (!response.body) throw new Error("AI unavailable");
@@ -728,6 +745,15 @@ export default function BaziPage() {
           return updated;
         });
         setChatNotice("深度解读为 VIP 专属功能，登录后请联系管理员开通");
+        return;
+      }
+      if (cause instanceof Error && cause.name === "RestrictedTopic") {
+        setChatMessages((current) => {
+          const updated = [...current];
+          updated[updated.length - 1] = { role: "assistant", content: cause.message, mode: "guard" };
+          return updated;
+        });
+        setChatNotice((cause as Error & { notice?: string }).notice || "涉及寿命、生死预测的问题不支持解答，本次未消耗额度。");
         return;
       }
       if (cause instanceof Error && cause.name === "QuotaExceeded") {
@@ -1054,7 +1080,7 @@ export default function BaziPage() {
               ) : (
                 chatMessages.map((message, index) => (
                   <article className={`chat-bubble ${message.role}`} key={`${message.role}-${index}`}>
-                    <span>{message.role === "user" ? "你" : message.mode === "local" ? "本地规则" : "知微解读"}</span>
+                    <span>{message.role === "user" ? "你" : message.mode === "guard" ? "知微提示" : message.mode === "local" ? "本地规则" : "知微解读"}</span>
                     <div>
                       {message.role === "assistant" ? (
                         <>

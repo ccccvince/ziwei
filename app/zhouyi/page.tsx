@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { createTextPacer, extractClientTextDelta, resizeChatComposer, scrollChatToBottom } from "../../lib/client/stream-text";
 import { persistChatHistory, type ChatHistoryMessage } from "../../lib/client/chat-history";
 import { clearChatDraft, loadChatDraft, saveChatDraft } from "../../lib/client/chat-memory";
+import { checkChatSafety } from "../../lib/chat-safety";
 import AccountPanel from "../components/AccountPanel";
 import AnnouncementPanel from "../components/AnnouncementPanel";
 import FeedbackPanel from "../components/FeedbackPanel";
@@ -260,6 +261,11 @@ export default function ZhouyiPage() {
   function finishCast(values: ZhouyiLineValue[], method: "铜钱起卦" | "手动录入", coinTosses?: CoinSide[][]) {
     if (Array.from(question.trim()).length < 2) {
       setError("请先写下要问的事项，至少输入 2 个字。");
+      return;
+    }
+    const safety = checkChatSafety(question);
+    if (!safety.allowed) {
+      setError(safety.notice);
       return;
     }
     try {
@@ -519,13 +525,26 @@ export default function ZhouyiPage() {
   async function sendChat(rawQuestion: string) {
     const prompt = rawQuestion.trim();
     if (!prompt || !result || chatLoading) return;
-    if (!isVip && (chatMessages.filter((m) => m.role === "user").length >= 1 || (result && askedCastFingerprints.includes(zhouyiDraftFingerprint(result))))) {
+    const promptSafety = checkChatSafety(prompt);
+    const safety = promptSafety.allowed && question.trim() ? checkChatSafety(question) : promptSafety;
+    if (!safety.allowed) {
+      setChatInput("");
+      try { window.sessionStorage.removeItem("zhouyi_chat_input_draft"); } catch {}
+      setChatMessages((current) => [
+        ...current,
+        { role: "user", content: prompt, mode: "guard" },
+        { role: "assistant", content: safety.message, mode: "guard", isGateError: true },
+      ]);
+      setChatNotice(safety.notice);
+      return;
+    }
+    if (isFollowUpLocked) {
       setChatNotice("普通用户每卦限提问 1 次。开通 VIP 会员解锁无限次追问动爻与应期。");
       window.dispatchEvent(new CustomEvent("zhiwei:open-vip"));
       return;
     }
     const userMessage: ChatMessage = { role: "user", content: prompt };
-    const history = [...chatMessages, userMessage].filter((message) => message.content.trim()).map(({ role, content }) => ({ role, content }));
+    const history = [...chatMessages, userMessage].filter((message) => message.content.trim() && message.mode !== "guard").map(({ role, content }) => ({ role, content }));
     setChatInput("");
     try { window.sessionStorage.removeItem("zhouyi_chat_input_draft"); } catch {}
     setChatNotice(analysisMode === "deep" ? "正在进行深度核对，回答会比普通解读稍慢…" : "正在整理卦象依据并连接 AI，请稍候…");
@@ -558,11 +577,15 @@ export default function ZhouyiPage() {
         signal: controller.signal,
       });
       if (!response.ok) {
-        const payload = await response.json().catch(() => ({})) as { error?: string; code?: string };
-        const issue = new Error(payload.error || "AI unavailable");
+        const payload = await response.json().catch(() => ({})) as { error?: string; code?: string; notice?: string };
+        const issue = new Error(payload.error || "AI unavailable") as Error & { notice?: string };
         if (payload.code === "ACCOUNT_REQUIRED") issue.name = "AccountRequired";
         if (payload.code === "VIP_REQUIRED") issue.name = "VipRequired";
         if (payload.code === "QUOTA_EXCEEDED") issue.name = "QuotaExceeded";
+        if (payload.code === "RESTRICTED_TOPIC") {
+          issue.name = "RestrictedTopic";
+          issue.notice = payload.notice;
+        }
         throw issue;
       }
       if (!response.body) throw new Error("AI unavailable");
@@ -636,6 +659,15 @@ export default function ZhouyiPage() {
         });
         setChatNotice(cause.message.includes("每卦") ? "普通用户每卦限提问 1 次，开通 VIP 可无限追问" : "深度解读为 VIP 专属功能");
         window.dispatchEvent(new CustomEvent("zhiwei:open-vip"));
+        return;
+      }
+      if (cause instanceof Error && cause.name === "RestrictedTopic") {
+        setChatMessages((current) => {
+          const updated = [...current];
+          updated[updated.length - 1] = { role: "assistant", content: cause.message, mode: "guard", isGateError: true };
+          return updated;
+        });
+        setChatNotice((cause as Error & { notice?: string }).notice || "涉及寿命、生死预测的问题不支持解答，本次未消耗额度。");
         return;
       }
       if (cause instanceof Error && cause.name === "QuotaExceeded") {
@@ -944,7 +976,7 @@ export default function ZhouyiPage() {
               ) : (
                 chatMessages.map((message, index) => (
                   <article className={`chat-bubble ${message.role}`} key={`${message.role}-${index}`}>
-                    <span>{message.role === "user" ? "你" : message.mode === "local" ? "本地规则" : "知微解读"}</span>
+                    <span>{message.role === "user" ? "你" : message.mode === "guard" ? "知微提示" : message.mode === "local" ? "本地规则" : "知微解读"}</span>
                     <div>
                       {message.role === "assistant" ? (
                         <>
