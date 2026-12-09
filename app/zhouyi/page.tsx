@@ -959,7 +959,7 @@ export default function ZhouyiPage() {
                       {message.role === "assistant" && message.mode === "ai" && message.content && !(chatLoading && index === chatMessages.length - 1) && (
                         <>
                           <AiAnswerDisclaimer />
-                          {analysisMode === "standard" && (
+                          {!isVip && analysisMode === "standard" && (
                             <div className="chat-deep-tip">
                               <span>💎 深度解读可调用专用模型交叉推演互卦错综与现实动向</span>
                               <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("zhiwei:open-vip"))}>升级 VIP ↗</button>

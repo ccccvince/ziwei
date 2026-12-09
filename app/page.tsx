@@ -742,9 +742,11 @@ export default function Home() {
     }
     checkAuth();
     window.addEventListener("zhiwei:auth-changed", checkAuth);
+    window.addEventListener("zhiwei:auth-refresh", checkAuth);
     return () => {
       active = false;
       window.removeEventListener("zhiwei:auth-changed", checkAuth);
+      window.removeEventListener("zhiwei:auth-refresh", checkAuth);
     };
   }, []);
 
@@ -2106,7 +2108,7 @@ export default function Home() {
                       {message.role === "assistant" && message.mode === "ai" && message.content && !(chatLoading && index === chatMessages.length - 1) && (
                         <>
                           <AiAnswerDisclaimer />
-                          {analysisMode === "standard" && (
+                          {!isVip && analysisMode === "standard" && (
                             <div className="chat-deep-tip">
                               <span>💎 深度解读可调用专用模型交叉核对大限流年细节</span>
                               <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("zhiwei:open-vip"))}>升级 VIP ↗</button>
