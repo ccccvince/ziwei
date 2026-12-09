@@ -2029,6 +2029,7 @@ export default function Home() {
                   chartType="ziwei"
                   activeThreadId={activeChatThreadId}
                   disabled={chatLoading}
+                  isVip={isVip}
                   analysisMode={analysisMode}
                   onChangeAnalysisMode={(mode) => {
                     setAnalysisMode(mode);

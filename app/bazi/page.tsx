@@ -999,6 +999,7 @@ export default function BaziPage() {
                 chartType="bazi"
                 activeThreadId={activeChatThreadId}
                 disabled={chatLoading}
+                isVip={isVip}
                 analysisMode={analysisMode}
                 onChangeAnalysisMode={(mode) => {
                   setAnalysisMode(mode);

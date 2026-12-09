@@ -908,6 +908,7 @@ export default function ZhouyiPage() {
                 chartType="zhouyi"
                 activeThreadId={activeChatThreadId}
                 disabled={chatLoading}
+                isVip={isVip}
                 analysisMode={analysisMode}
                 onChangeAnalysisMode={(mode) => {
                   setAnalysisMode(mode);

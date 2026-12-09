@@ -1783,19 +1783,13 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
   .chart-stage > .question-panel { padding: 10px 8px 14px; border-radius: 12px; scroll-margin-top: 120px; }
   .question-tabs { display: none; }
   .chat-card, .chat-card.is-empty { width: 100%; min-width: 0; max-width: 100%; height: auto; min-height: 0; max-height: none; display: flex; flex-direction: column; overflow: visible; border-radius: 12px; }
-  .chat-head { padding: 12px 14px; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-  .chat-head-actions { display: contents; }
-  .chat-head-primary-tools { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
-  .chat-history-trigger { min-height: 44px; padding: 0 13px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; border-radius: 18px; }
+  .chat-head { padding: 10px 12px; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .chat-head-actions { display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: nowrap; gap: 6px; margin-left: auto; min-width: 0; }
+  .chat-history-trigger { min-height: 36px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; border-radius: 16px; }
   .chat-history-head > button { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; }
-  .chat-settings-trigger { display: inline-flex; }
-  .chat-settings-tray { display: none; flex-basis: 100%; flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; border-radius: 10px; background: rgba(36,74,68,.055); border: 1px solid var(--line); margin-top: 4px; }
-  .chat-settings-tray.is-open { display: flex; }
-  .chat-settings-tray .answer-mode-switch { width: 100%; }
-  .chat-settings-tray .answer-mode-switch button { min-height: 44px; padding: 0 12px; font-size: 13px; }
-  .chat-settings-tray .ai-model-picker { width: 100%; min-height: 44px; justify-content: space-between; }
-  .chat-settings-tray .ai-model-picker select { flex: 1; max-width: none; min-height: 44px; font-size: 16px; }
-  .chat-settings-tray .ai-status { padding: 2px 0; }
+  .chat-head-actions .answer-mode-switch { padding: 2px; border-radius: 16px; }
+  .chat-head-actions .answer-mode-switch button { min-height: 32px; padding: 0 9px; font-size: 12px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+  .chat-head-actions .ai-status { display: none; }
   .chat-messages, .chat-card.is-empty .chat-messages { min-height: 160px; max-height: none; overflow-y: visible; overscroll-behavior: auto; padding: 16px 12px 18px; }
   .chat-composer-dock { position: sticky; bottom: 0; z-index: 25; gap: 5px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: rgba(244,240,231,.97); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; box-shadow: 0 -6px 18px rgba(15,27,24,.08); }
   .chat-context-bar { border-radius: 8px; }
@@ -1994,8 +1988,9 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
   .palace-star-catalog .palace-twelve-gods b { font-size: 11px; }
   .inspector-head { align-items: start; }
   .inspector-head button { padding: 6px 8px; }
-  .chat-head { padding: 12px 12px; }
-  .chat-head h3 { font-size: 19px; }
+  .chat-head { padding: 10px 10px; }
+  .chat-head h3 { font-size: 18px; }
+  .mode-label-suffix { display: none; }
   .chat-history-popover { width: min(330px, calc(100vw - 24px)); }
   .chat-messages { padding: 14px 12px 16px; }
   .chat-bubble { max-width: 92%; }
