@@ -62,16 +62,23 @@ test("scrollChatToBottom scrolls chat container on desktop and streams smoothly 
   assert.equal(calls.length, 1);
 });
 
-test("resizeChatComposer auto-grows textarea between 44px and maxHeight and enables scroll beyond cap", () => {
-  const makeArea = (scrollHeight) => ({
+test("resizeChatComposer auto-grows textarea between minHeight and maxHeight and enables scroll beyond cap", () => {
+  const makeArea = (scrollHeight, value = "测试问题") => ({
     rows: 2,
+    value,
     scrollHeight,
     style: { height: "", overflowY: "" },
   });
 
+  // Empty textarea stays at compact minHeight even if placeholder wraps
+  const emptyArea = makeArea(96, "");
+  resizeChatComposer(emptyArea);
+  assert.equal(emptyArea.style.height, "36px");
+  assert.equal(emptyArea.style.overflowY, "hidden");
+
   const shortArea = makeArea(32);
   resizeChatComposer(shortArea);
-  assert.equal(shortArea.style.height, "44px");
+  assert.equal(shortArea.style.height, "36px");
   assert.equal(shortArea.style.overflowY, "hidden");
 
   const multiLineArea = makeArea(96);
@@ -80,14 +87,15 @@ test("resizeChatComposer auto-grows textarea between 44px and maxHeight and enab
   assert.equal(multiLineArea.style.overflowY, "hidden");
 
   const longArea = makeArea(220);
-  resizeChatComposer(longArea, 148);
-  assert.equal(longArea.style.height, "148px");
+  resizeChatComposer(longArea, 136);
+  assert.equal(longArea.style.height, "136px");
   assert.equal(longArea.style.overflowY, "auto");
 
   // During IME composition: never collapses height to 0px and only grows upward
   const heightHistory = [];
   const composingArea = {
     rows: 1,
+    value: "wo zai shuru",
     scrollHeight: 92,
     style: {
       _height: "68px",
@@ -96,18 +104,23 @@ test("resizeChatComposer auto-grows textarea between 44px and maxHeight and enab
       set height(value) { heightHistory.push(value); this._height = value; },
     },
   };
-  resizeChatComposer(composingArea, 148, { composing: true });
+  resizeChatComposer(composingArea, 136, { composing: true });
   assert.deepEqual(heightHistory, ["92px"]);
   assert.equal(composingArea.style.height, "92px");
   assert.equal(composingArea.style.overflowY, "hidden");
 
-  // Respects tighter CSS maxHeight when present so overflow-y never clips last line
+  // Respects tighter CSS minHeight/maxHeight when present so overflow-y never clips last line
   const prevWindow = globalThis.window;
-  globalThis.window = { getComputedStyle: () => ({ maxHeight: "140px" }) };
+  globalThis.window = { getComputedStyle: () => ({ minHeight: "34px", maxHeight: "112px" }) };
   try {
-    const mobileArea = makeArea(144);
-    resizeChatComposer(mobileArea, 148);
-    assert.equal(mobileArea.style.height, "140px");
+    const mobileEmpty = makeArea(88, "");
+    resizeChatComposer(mobileEmpty, 136);
+    assert.equal(mobileEmpty.style.height, "34px");
+    assert.equal(mobileEmpty.style.overflowY, "hidden");
+
+    const mobileArea = makeArea(120);
+    resizeChatComposer(mobileArea, 136);
+    assert.equal(mobileArea.style.height, "112px");
     assert.equal(mobileArea.style.overflowY, "auto");
   } finally {
     globalThis.window = prevWindow;

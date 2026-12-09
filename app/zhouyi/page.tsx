@@ -1090,13 +1090,13 @@ export default function ZhouyiPage() {
                           void sendChat(chatInput);
                         }
                       }}
-                      placeholder="例如：这次动爻对应到现实中，最需要调整什么？"
+                      placeholder="问问动爻变化、趋势或当下选择…"
                       rows={1}
                       maxLength={500}
                       disabled={!result || chatLoading}
                       aria-label="输入周易问题"
                     />
-                    <small>{Array.from(chatInput).length} / 500</small>
+                    {chatInput.length > 0 && <small>{Array.from(chatInput).length} / 500</small>}
                   </div>
                   {chatLoading ? (
                     <button type="button" className="chat-stop-btn" onClick={stopGenerating}>停止<span>⏹</span></button>

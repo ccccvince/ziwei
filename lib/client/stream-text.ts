@@ -13,21 +13,36 @@ export type ResizeComposerOptions = {
 
 export function resizeChatComposer(
   textarea: HTMLTextAreaElement | null,
-  maxHeight = 148,
+  maxHeight = 136,
   options?: ResizeComposerOptions,
 ) {
   if (!textarea) return;
-  const minHeight = 44;
+  let minHeight = 36;
   let effectiveMaxHeight = maxHeight;
   if (typeof window !== "undefined" && typeof window.getComputedStyle === "function") {
     try {
-      const cssMax = Number.parseFloat(window.getComputedStyle(textarea).maxHeight);
+      const computed = window.getComputedStyle(textarea);
+      const cssMin = Number.parseFloat(computed.minHeight);
+      if (Number.isFinite(cssMin) && cssMin >= 28) {
+        minHeight = cssMin;
+      }
+      const cssMax = Number.parseFloat(computed.maxHeight);
       if (Number.isFinite(cssMax) && cssMax >= minHeight) {
         effectiveMaxHeight = Math.min(maxHeight, cssMax);
       }
     } catch {
-      // Fall back to explicit maxHeight in non-DOM test environments.
+      // Fall back to explicit defaults in non-DOM test environments.
     }
+  }
+
+  // Keep empty composer at compact single-line height even if placeholder text wraps.
+  if (typeof textarea.value === "string" && textarea.value.length === 0) {
+    const emptyHeight = `${minHeight}px`;
+    if (textarea.style.height !== emptyHeight) {
+      textarea.style.height = emptyHeight;
+    }
+    textarea.style.overflowY = "hidden";
+    return;
   }
 
   if (options?.composing) {

@@ -1151,13 +1151,13 @@ export default function BaziPage() {
                         void sendChat(chatInput);
                       }
                     }}
-                    placeholder={synastry ? "例如：两人当前阶段最需要协调的事情是什么？" : "例如：这个命局的性格底色和擅长领域是什么，目前大运该稳还是变？"}
+                    placeholder={synastry ? "问问合盘相处、沟通或阶段重点…" : "问问四柱性格、事业、财运或大运…"}
                     rows={1}
                     maxLength={500}
                     disabled={chatLoading}
                     aria-label="输入八字问题"
                   />
-                  <small>{Array.from(chatInput).length} / 500</small>
+                  {chatInput.length > 0 && <small>{Array.from(chatInput).length} / 500</small>}
                 </div>
                 {chatLoading ? (
                   <button type="button" className="chat-stop-btn" onClick={stopGenerating} title="停止 AI 解读生成">停止<span>⏹</span></button>

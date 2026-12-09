@@ -2247,13 +2247,13 @@ export default function Home() {
                           void sendChat(chatInput);
                         }
                       }}
-                      placeholder="例如：帮我看看命盘格局和性格特征，或者最近换工作该怎么选？"
+                      placeholder="问问命格、事业、感情或近期运势…"
                       rows={1}
                       maxLength={500}
                       disabled={!chart || chatLoading}
                       aria-label="输入命盘问题"
                       ref={chatInputRef}
-                    /><small>{Array.from(chatInput).length} / 500</small></div>
+                    />{chatInput.length > 0 && <small>{Array.from(chatInput).length} / 500</small>}</div>
                   {chatLoading ? (
                     <button type="button" className="chat-stop-btn" onClick={stopGenerating} title="停止 AI 解读生成">
                       停止<span>⏹</span>
