@@ -284,13 +284,15 @@ function formatBytes(value: number) {
   return `${value} B`;
 }
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ requireAuth = false }: { requireAuth?: boolean }) {
   const [status, setStatus] = useState<StatusData | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [token, setToken] = useState("");
   const [tokenInput, setTokenInput] = useState("");
-  const [needsAuth, setNeedsAuth] = useState(false);
+  const [needsAuth, setNeedsAuth] = useState(requireAuth);
+  const [authChecking, setAuthChecking] = useState(false);
+  const [authError, setAuthError] = useState("");
   const [aiBaseUrl, setAiBaseUrl] = useState("");
   const [aiProtocol, setAiProtocol] = useState<AiProtocol | "">("");
   const [aiAuthMode, setAiAuthMode] = useState<AiAuthMode | "">("");
@@ -350,7 +352,7 @@ export default function AdminDashboard() {
   const [usersLoading, setUsersLoading] = useState(false);
   const aiEditorReady = useRef(false);
   const announcementEditorReady = useRef(false);
-  const needsAuthRef = useRef(false);
+  const needsAuthRef = useRef(requireAuth);
   const initialLoadDone = useRef(false);
   const prevFeedbackUnreadRef = useRef<number | undefined>(undefined);
   const [activeTab, setActiveTab] = useState<"overview" | "users" | "ai" | "cards" | "pay" | "system">("overview");
@@ -419,7 +421,7 @@ export default function AdminDashboard() {
     }
   }, [token, inviteUsageFilter, inviteUsageQuery]);
 
-  const refresh = useCallback(async (accessToken = token) => {
+  const refresh = useCallback(async (accessToken = token, fromSubmit = false) => {
     try {
       const response = await fetch("/api/admin/status", {
         cache: "no-store",
@@ -430,10 +432,12 @@ export default function AdminDashboard() {
         setNeedsAuth(true);
         setStatus(null);
         setError("");
+        setAuthError(fromSubmit ? "管理员口令不正确，请重新输入。" : "");
         return;
       }
       if (!response.ok) throw new Error("无法读取主机状态");
       const next = await response.json() as StatusData;
+      setAuthError("");
       setStatus(next);
       setUsersList((prev) => prev.length === 0 ? (next.recentUsers || []) : prev);
       setUsersTotal((prev) => prev === 0 ? (next.audience.totalUsers || next.recentUsers?.length || 0) : prev);
@@ -471,6 +475,8 @@ export default function AdminDashboard() {
     } catch {
       setError("暂时无法读取云端状态，请稍后再试。");
       return null;
+    } finally {
+      setAuthChecking(false);
     }
   }, [token, refreshFeedback, refreshInviteUsage]);
 
@@ -481,7 +487,15 @@ export default function AdminDashboard() {
       void refresh();
     };
     const initialRefresh = window.setTimeout(() => {
-      if (savedToken) setToken(savedToken);
+      if (requireAuth && !savedToken) {
+        needsAuthRef.current = true;
+        setNeedsAuth(true);
+        return;
+      }
+      if (savedToken) {
+        setToken(savedToken);
+        if (requireAuth) setAuthChecking(true);
+      }
       void refresh(savedToken);
     }, 0);
     const timer = window.setInterval(poll, 30000);
@@ -495,7 +509,7 @@ export default function AdminDashboard() {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [refresh]);
+  }, [refresh, requireAuth]);
 
   useEffect(() => {
     const unread = status?.feedback.unread;
@@ -517,7 +531,9 @@ export default function AdminDashboard() {
     if (!nextToken) return;
     window.sessionStorage.setItem("xuanshu-admin-token", nextToken);
     setToken(nextToken);
-    void refresh(nextToken);
+    setAuthChecking(true);
+    setAuthError("");
+    void refresh(nextToken, true);
   }
 
   async function copyShareUrl() {
@@ -1028,10 +1044,23 @@ export default function AdminDashboard() {
         <form className="admin-login-card" onSubmit={submitToken}>
           <span className="seal">微</span>
           <span className="section-kicker">知微 · 管理后台</span>
-          <h1>请输入管理员口令</h1>
+          <h1>{authChecking ? "正在校验管理员权限…" : "请输入管理员口令"}</h1>
           <p>前台对所有人开放，后台数据与 AI 配置只对你开放。口令仅保存在当前浏览器会话中。</p>
-          <input type="password" value={tokenInput} onChange={(event) => setTokenInput(event.target.value)} placeholder="管理员口令" autoFocus />
-          <button type="submit" disabled={!tokenInput.trim()}>进入后台</button>
+          <input
+            type="password"
+            value={tokenInput}
+            onChange={(event) => {
+              setTokenInput(event.target.value);
+              if (authError) setAuthError("");
+            }}
+            placeholder="管理员口令"
+            disabled={authChecking}
+            autoFocus
+          />
+          {authError && <p className="admin-error" role="alert">{authError}</p>}
+          <button type="submit" disabled={authChecking || !tokenInput.trim()}>
+            {authChecking ? "验证中…" : "进入后台"}
+          </button>
           <Link href="/">返回公开前台</Link>
         </form>
       </main>

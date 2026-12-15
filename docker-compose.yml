@@ -38,6 +38,7 @@ services:
 
   caddy:
     image: caddy:2-alpine
+    profiles: ["direct-tls"]
     restart: unless-stopped
     depends_on:
       - app

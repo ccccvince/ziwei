@@ -16,6 +16,11 @@ test("server-renders the ZhiWei product shell", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(response.headers.get("x-frame-options"), "DENY");
+  assert.equal(response.headers.get("referrer-policy"), "strict-origin-when-cross-origin");
+  assert.equal(response.headers.get("permissions-policy"), "camera=(), microphone=(), geolocation=()");
+  assert.equal(response.headers.get("strict-transport-security"), "max-age=31536000");
   const html = await response.text();
   assert.match(html, /<title>知微｜紫微斗数、八字与周易起卦<\/title>/i);
   assert.match(html, /知微/);
@@ -126,6 +131,21 @@ test("server-renders primary and backup AI controls in the admin console", async
   assert.match(html, /累计 AI 耗费 \(USD\)/);
   assert.match(html, /自定义模型美元单价（\$\/1M Tokens）/);
   assert.doesNotMatch(html, /AI 额度与总预算|每位用户每日调用次数/);
+});
+
+test("gates /admin behind login card on SSR when ADMIN_TOKEN is configured", async () => {
+  const previous = process.env.ADMIN_TOKEN;
+  process.env.ADMIN_TOKEN = "test-admin-secret";
+  try {
+    const response = await render("/admin");
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /请输入管理员口令/);
+    assert.doesNotMatch(html, /AI 耗费核算（USD）/);
+  } finally {
+    if (previous === undefined) delete process.env.ADMIN_TOKEN;
+    else process.env.ADMIN_TOKEN = previous;
+  }
 });
 
 test("server-renders the VIP member center page (/vip)", async () => {
