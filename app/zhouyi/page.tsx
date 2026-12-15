@@ -17,6 +17,7 @@ import type { AiProfileSelection } from "../components/AiModelPicker";
 import ThemeToggle from "../components/ThemeToggle";
 import FormattedAiAnswer from "../components/FormattedAiAnswer";
 import CopyButton from "../components/CopyButton";
+import SaveToTimelineButton from "../components/SaveToTimelineButton";
 import MobileAiFloatButton from "../components/MobileAiFloatButton";
 import AiCompanionPet from "../components/AiCompanionPet";
 import PanelCollapseBar from "../components/PanelCollapseBar";
@@ -987,7 +988,19 @@ export default function ZhouyiPage() {
                             chartType="zhouyi"
                             streaming={chatLoading && index === chatMessages.length - 1}
                           />
-                          {message.content && !(chatLoading && index === chatMessages.length - 1) && <CopyButton text={message.content} />}
+                          {message.content && !(chatLoading && index === chatMessages.length - 1) && (
+                            <div className="chat-bubble-actions is-footer">
+                              {message.mode !== "guard" && (
+                                <SaveToTimelineButton
+                                  category="zhouyi"
+                                  question={chatMessages.slice(0, index).reverse().find((m) => m.role === "user")?.content ?? (question.trim() || "周易解卦")}
+                                  answer={message.content}
+                                  chartLabel={result ? `${result.primary.fullName}${result.changed ? `之${result.changed.fullName}` : ""}` : "周易起卦"}
+                                />
+                              )}
+                              <CopyButton text={message.content} />
+                            </div>
+                          )}
                         </>
                       ) : message.content}
                       {message.role === "assistant" && message.cacheHit && <small className="chat-cache-badge">命中缓存 · 本次未调用模型</small>}

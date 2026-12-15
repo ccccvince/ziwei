@@ -10,6 +10,7 @@ export type TimelineNote = {
   category: TimelineCategory;
   chartId: string | null;
   chartLabel: string | null;
+  sourceMessageId?: string | null;
   title: string;
   prediction: string;
   reality: string;
@@ -17,6 +18,18 @@ export type TimelineNote = {
   mood: TimelineMood;
   createdAt: string;
   updatedAt: string;
+};
+
+export type TimelineChatEntry = {
+  id: string;
+  sourceMessageId: string;
+  threadId: string;
+  threadTitle: string;
+  eventDate: string;
+  category: "ziwei" | "bazi" | "zhouyi";
+  question: string;
+  answer: string;
+  createdAt: string;
 };
 
 export const TIMELINE_CATEGORY_META: Record<TimelineCategory, { label: string; badge: string; hint: string }> = {
@@ -132,4 +145,28 @@ export function normalizeVerdict(value: unknown): TimelineVerdict {
 
 export function normalizeMood(value: unknown): TimelineMood {
   return value === "calm" || value === "bright" || value === "turning" || value === "caution" ? value : "calm";
+}
+
+export function cleanAiExcerpt(markdown: string, maxChars = 480): string {
+  const plain = markdown
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/^[>\-*+]\s+/gm, "")
+    .replace(/\r\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  const chars = Array.from(plain);
+  if (chars.length <= maxChars) return plain;
+  return `${chars.slice(0, maxChars - 1).join("").trimEnd()}…`;
+}
+
+export function shanghaiIsoDateFromUnix(unixSeconds: number): string {
+  const shifted = new Date((Number(unixSeconds) + 8 * 3600) * 1000);
+  const y = shifted.getUTCFullYear();
+  const m = String(shifted.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(shifted.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }

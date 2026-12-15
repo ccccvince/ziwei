@@ -16,6 +16,7 @@ type TimelineRow = {
   category: string;
   chartId: string | null;
   chartLabel: string | null;
+  sourceMessageId: string | null;
   title: string;
   prediction: string;
   reality: string;
@@ -38,6 +39,7 @@ function present(row: TimelineRow): TimelineNote {
     category: normalizeCategory(row.category),
     chartId: row.chartId || null,
     chartLabel: row.chartLabel || null,
+    sourceMessageId: row.sourceMessageId || null,
     title: row.title,
     prediction: row.prediction || "",
     reality: row.reality || "",
@@ -60,7 +62,8 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     const visitor = await identifyVisitor(request);
     const existing = await visitor.db.prepare(
       `SELECT id, event_date AS eventDate, category, chart_id AS chartId, chart_label AS chartLabel,
-              title, prediction, reality, verdict, mood, created_at AS createdAt, updated_at AS updatedAt
+              source_message_id AS sourceMessageId, title, prediction, reality, verdict, mood,
+              created_at AS createdAt, updated_at AS updatedAt
        FROM timeline_notes WHERE id = ? AND user_id = ?`,
     ).bind(id, visitor.id).first<TimelineRow>();
     if (!existing) {
@@ -127,6 +130,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
           category,
           chartId,
           chartLabel,
+          sourceMessageId: existing.sourceMessageId,
           title,
           prediction,
           reality,

@@ -17,6 +17,7 @@ import type { AiProfileSelection } from "../components/AiModelPicker";
 import ThemeToggle from "../components/ThemeToggle";
 import FormattedAiAnswer from "../components/FormattedAiAnswer";
 import CopyButton from "../components/CopyButton";
+import SaveToTimelineButton from "../components/SaveToTimelineButton";
 import BaziPosterModal from "../components/BaziPosterModal";
 import VipSynastryModal from "../components/VipSynastryModal";
 import MobileAiFloatButton from "../components/MobileAiFloatButton";
@@ -1091,7 +1092,19 @@ export default function BaziPage() {
                             chartType="bazi"
                             streaming={chatLoading && index === chatMessages.length - 1}
                           />
-                          {message.content && !(chatLoading && index === chatMessages.length - 1) && <CopyButton text={message.content} />}
+                          {message.content && !(chatLoading && index === chatMessages.length - 1) && (
+                            <div className="chat-bubble-actions is-footer">
+                              {message.mode !== "guard" && (
+                                <SaveToTimelineButton
+                                  category="bazi"
+                                  question={chatMessages.slice(0, index).reverse().find((m) => m.role === "user")?.content ?? "八字问盘"}
+                                  answer={message.content}
+                                  chartLabel={form.name.trim() || "八字命盘"}
+                                />
+                              )}
+                              <CopyButton text={message.content} />
+                            </div>
+                          )}
                         </>
                       ) : message.content}
                       {message.role === "assistant" && message.cacheHit && <small className="chat-cache-badge">命中缓存 · 本次未调用模型</small>}

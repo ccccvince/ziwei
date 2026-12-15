@@ -35,6 +35,7 @@ import ThemeToggle from "./components/ThemeToggle";
 import ChartPosterModal from "./components/ChartPosterModal";
 import VipSynastryModal from "./components/VipSynastryModal";
 import CopyButton from "./components/CopyButton";
+import SaveToTimelineButton from "./components/SaveToTimelineButton";
 import PalaceDetailDrawer from "./components/PalaceDetailDrawer";
 import AiCompanionPet from "./components/AiCompanionPet";
 import PanelCollapseBar from "./components/PanelCollapseBar";
@@ -2137,7 +2138,17 @@ export default function Home() {
                     <div className="chat-bubble-header">
                       <span>{message.role === "user" ? "你" : message.mode === "guard" ? "知微提示" : message.mode === "local" ? "本地规则" : analysisMode === "deep" ? "知微 · 深度解读" : "知微解读"}</span>
                       {message.role === "assistant" && message.content && !(chatLoading && index === chatMessages.length - 1) && (
-                        <CopyButton text={message.content} />
+                        <div className="chat-bubble-actions">
+                          {message.mode !== "guard" && (
+                            <SaveToTimelineButton
+                              category="ziwei"
+                              question={chatMessages.slice(0, index).reverse().find((m) => m.role === "user")?.content ?? "紫微问盘"}
+                              answer={message.content}
+                              chartLabel={`${form.name.trim() || "紫微命盘"}${selectedPalace ? ` · ${displayPalaceName(selectedPalace.name)}` : ""}`}
+                            />
+                          )}
+                          <CopyButton text={message.content} />
+                        </div>
                       )}
                     </div>
                     <div>

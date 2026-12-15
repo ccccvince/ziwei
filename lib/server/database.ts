@@ -112,7 +112,7 @@ export async function getDatabase() {
       db.prepare("CREATE TABLE IF NOT EXISTS pay_orders (id TEXT PRIMARY KEY NOT NULL, user_id TEXT NOT NULL, username TEXT NOT NULL, plan TEXT NOT NULL, base_price_cents INTEGER NOT NULL, pay_amount TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', qr_code_url TEXT NOT NULL, notify_payload TEXT, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, paid_at INTEGER)"),
       db.prepare("CREATE TABLE IF NOT EXISTS card_settings (id TEXT PRIMARY KEY NOT NULL, month_buy_url TEXT NOT NULL DEFAULT '', lifetime_buy_url TEXT NOT NULL DEFAULT '', custom_note TEXT NOT NULL DEFAULT '', updated_at INTEGER NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS vip_cards (id TEXT PRIMARY KEY NOT NULL, card_code TEXT NOT NULL, card_type TEXT NOT NULL, duration_days INTEGER NOT NULL, vip_level INTEGER NOT NULL DEFAULT 1, status TEXT NOT NULL DEFAULT 'unused', used_by_user_id TEXT, used_by_username TEXT, used_at INTEGER, batch_no TEXT, note TEXT, created_at INTEGER NOT NULL, expires_at INTEGER)"),
-      db.prepare("CREATE TABLE IF NOT EXISTS timeline_notes (id TEXT PRIMARY KEY NOT NULL, user_id TEXT NOT NULL, event_date TEXT NOT NULL, category TEXT NOT NULL DEFAULT 'life', chart_id TEXT, chart_label TEXT, title TEXT NOT NULL, prediction TEXT NOT NULL DEFAULT '', reality TEXT NOT NULL DEFAULT '', verdict TEXT NOT NULL DEFAULT 'watching', mood TEXT NOT NULL DEFAULT 'calm', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS timeline_notes (id TEXT PRIMARY KEY NOT NULL, user_id TEXT NOT NULL, event_date TEXT NOT NULL, category TEXT NOT NULL DEFAULT 'life', chart_id TEXT, chart_label TEXT, source_message_id TEXT, title TEXT NOT NULL, prediction TEXT NOT NULL DEFAULT '', reality TEXT NOT NULL DEFAULT '', verdict TEXT NOT NULL DEFAULT 'watching', mood TEXT NOT NULL DEFAULT 'calm', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)"),
       db.prepare("CREATE INDEX IF NOT EXISTS anonymous_users_last_seen_idx ON anonymous_users (last_seen_at)"),
       db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS users_username_normalized_uidx ON users (username_normalized)"),
       db.prepare("CREATE INDEX IF NOT EXISTS users_last_seen_idx ON users (last_seen_at)"),
@@ -166,6 +166,11 @@ export async function getDatabase() {
       }
       try {
         await db.prepare("ALTER TABLE chat_messages ADD COLUMN sequence INTEGER NOT NULL DEFAULT 0").run();
+      } catch {
+        // The column already exists.
+      }
+      try {
+        await db.prepare("ALTER TABLE timeline_notes ADD COLUMN source_message_id TEXT").run();
       } catch {
         // The column already exists.
       }

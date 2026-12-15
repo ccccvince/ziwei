@@ -8,7 +8,7 @@ import {
   decodeChemistryInvite,
   encodeChemistryInvite,
 } from "../lib/chemistry.ts";
-import { getDateGanzhiMeta, isValidEventDate } from "../lib/timeline.ts";
+import { cleanAiExcerpt, getDateGanzhiMeta, isValidEventDate } from "../lib/timeline.ts";
 
 const databaseDirectory = mkdtempSync(join(tmpdir(), "zhiwei-timeline-"));
 process.env.SQLITE_PATH = join(databaseDirectory, "timeline.db");
@@ -186,4 +186,94 @@ test("timeline API supports create, list, update verdict and delete with visitor
 
   const afterDelete = await request("/api/timeline", { headers: { cookie } });
   assert.equal((await afterDelete.json()).notes.length, 0);
+});
+
+test("timeline API merges logged-in AI chat Q&A history and deduplicates on promotion", async () => {
+  assert.equal(cleanAiExcerpt("### 标题\n**重点**：先稳住节奏\n- 第一步", 50), "标题\n重点：先稳住节奏\n第一步");
+
+  // Disable email verification for local test registration via admin API
+  const regCfg = await request("/api/admin/registration-config", {
+    method: "PATCH",
+    headers: { "content-type": "application/json", origin: "http://localhost" },
+    body: JSON.stringify({ inviteRequired: false, emailVerificationEnabled: false }),
+  });
+  assert.equal(regCfg.status, 200);
+
+  const reg = await request("/api/auth/register", {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: "http://localhost" },
+    body: JSON.stringify({ username: "timeline_qa_user", password: "Password123!" }),
+  });
+  assert.equal(reg.status, 201);
+  const authCookie = (reg.headers.getSetCookie?.() ?? [reg.headers.get("set-cookie") ?? ""])
+    .map((c) => c.split(";", 1)[0])
+    .filter(Boolean)
+    .join("; ");
+
+  // Save a chat conversation via /api/chat/history
+  const savedChat = await request("/api/chat/history", {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: "http://localhost", cookie: authCookie },
+    body: JSON.stringify({
+      chartType: "ziwei",
+      title: "今年事业变动方向",
+      messages: [
+        { role: "user", content: "今年事业上适合主动跳槽还是先稳住？" },
+        { role: "assistant", content: "**核心建议**：流年官禄有变动契机，但上半年更宜先打磨代表作再择机出手。", mode: "ai" },
+      ],
+    }),
+  });
+  assert.equal(savedChat.status, 200);
+
+  // GET /api/timeline should automatically return the AI Q&A in chatEntries
+  const tl1 = await request("/api/timeline", { headers: { cookie: authCookie } });
+  assert.equal(tl1.status, 200);
+  const tl1Data = await tl1.json();
+  assert.equal(tl1Data.authenticated, true);
+  assert.equal(tl1Data.notes.length, 0);
+  assert.equal(tl1Data.chatEntries.length, 1);
+  assert.equal(tl1Data.chatEntries[0].category, "ziwei");
+  assert.match(tl1Data.chatEntries[0].question, /主动跳槽/);
+  const srcMsgId = tl1Data.chatEntries[0].sourceMessageId;
+
+  // Promote the AI Q&A to a formal journal note
+  const promoted = await request("/api/timeline", {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: "http://localhost", cookie: authCookie },
+    body: JSON.stringify({
+      eventDate: tl1Data.chatEntries[0].eventDate,
+      category: "ziwei",
+      sourceMessageId: srcMsgId,
+      title: tl1Data.chatEntries[0].question,
+      prediction: cleanAiExcerpt(tl1Data.chatEntries[0].answer),
+      reality: "下半年确实拿到内部晋升，没急着跳是对的",
+      verdict: "matched",
+      mood: "bright",
+    }),
+  });
+  assert.equal(promoted.status, 201);
+
+  // Promoting the exact same sourceMessageId again deduplicates instead of creating a second row
+  const promotedAgain = await request("/api/timeline", {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: "http://localhost", cookie: authCookie },
+    body: JSON.stringify({
+      eventDate: tl1Data.chatEntries[0].eventDate,
+      category: "ziwei",
+      sourceMessageId: srcMsgId,
+      title: tl1Data.chatEntries[0].question,
+      prediction: cleanAiExcerpt(tl1Data.chatEntries[0].answer),
+      reality: "更新复盘：晋升顺利落地",
+      verdict: "matched",
+      mood: "bright",
+    }),
+  });
+  assert.equal(promotedAgain.status, 200);
+
+  // GET /api/timeline now has 1 promoted note and 0 duplicate raw chatEntries
+  const tl2 = await request("/api/timeline", { headers: { cookie: authCookie } });
+  const tl2Data = await tl2.json();
+  assert.equal(tl2Data.notes.length, 1);
+  assert.equal(tl2Data.notes[0].verdict, "matched");
+  assert.equal(tl2Data.chatEntries.length, 0);
 });
