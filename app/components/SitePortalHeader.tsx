@@ -12,6 +12,7 @@ export type PortalRouteKey =
   | "ziwei"
   | "bazi"
   | "zhouyi"
+  | "astrology"
   | "cases"
   | "chemistry"
   | "academy"
@@ -154,6 +155,14 @@ export default function SitePortalHeader({
             aria-current={activeKey === "zhouyi" ? "page" : undefined}
           >
             周易起卦
+          </Link>
+
+          <Link
+            href="/astrology"
+            className={`portal-nav-item${activeKey === "astrology" ? " active" : ""}`}
+            aria-current={activeKey === "astrology" ? "page" : undefined}
+          >
+            西方星盘
           </Link>
 
           {onSynastryClick ? (

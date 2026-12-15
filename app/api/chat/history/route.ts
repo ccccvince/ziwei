@@ -4,7 +4,7 @@ import { getDatabase } from "../../../../lib/server/database";
 
 export const runtime = "edge";
 
-type ChartType = "ziwei" | "bazi" | "zhouyi";
+type ChartType = "ziwei" | "bazi" | "zhouyi" | "astrology";
 type HistoryMessage = {
   role: "user" | "assistant";
   content: string;
@@ -37,7 +37,7 @@ function headers() {
 }
 
 function isChartType(value: unknown): value is ChartType {
-  return value === "ziwei" || value === "bazi" || value === "zhouyi";
+  return value === "ziwei" || value === "bazi" || value === "zhouyi" || value === "astrology";
 }
 
 function isId(value: unknown): value is string {

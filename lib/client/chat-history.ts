@@ -1,4 +1,4 @@
-export type ChatHistoryChartType = "ziwei" | "bazi" | "zhouyi";
+export type ChatHistoryChartType = "ziwei" | "bazi" | "zhouyi" | "astrology";
 
 export type ChatHistoryMessage = {
   role: "user" | "assistant";

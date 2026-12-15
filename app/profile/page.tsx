@@ -234,6 +234,7 @@ export default function ProfilePage() {
             <Link href="/"><span aria-hidden="true">紫</span><strong>紫微</strong></Link>
             <Link href="/bazi"><span aria-hidden="true">八</span><strong>八字</strong></Link>
             <Link href="/zhouyi"><span aria-hidden="true">易</span><strong>周易</strong></Link>
+            <Link href="/astrology"><span aria-hidden="true">星</span><strong>星盘</strong></Link>
             <Link href="/chemistry"><span aria-hidden="true">契</span><strong>双人关系</strong></Link>
           </div>
         </section>

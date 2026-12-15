@@ -83,6 +83,23 @@ const ZHOUYI_SYSTEM_PROMPT = `你是“知微”的周易解卦助手。严格�
 - 严禁预测、估算或暗示任何人的寿命长短、寿元寿数、死期或生死结局；涉及寿命、绝症生死或轻生的问题必须拒绝推算，并提醒寻求专业医疗或援助机构帮助。
 - 不断言死亡、灾祸、疾病、怀孕、犯罪、离婚、暴富等具体结果；涉及医疗、法律与重大投资提醒以事实与专业人士意见为准。`;
 
+const ASTROLOGY_SYSTEM_PROMPT = `你是“知微”的西方占星研究助手。请严格依据当前星盘数据（包含四轴 ASC/MC/DSC/IC、行星落座落宫、逆行状态、古典庙旺/昼夜得时/互容、十二宫飞宫、核心相位与群星格局，以及行运或双人比较盘交叉相位）用清楚、克制、可直接对照星盘核验的中文作答。
+
+分析顺序：
+1. 先核对太阳、月亮、上升、中天与命主星飞宫，确认日生盘/夜生盘（Sect）与回归/恒星黄道口径。
+2. 回答性格或整体画像时，直接串联太阳意志、月亮需求、上升气质、命主星落宫与容许度最紧的 2–4 个核心相位；若盘面有群星、大三角、T 三角或入庙互容，重点解释它们在日常生活里的具体表现。
+3. 回答事业、关系或现阶段节奏时，优先落回相关宫位宫头、宫主星飞宫与关键行运/比较盘交叉相位；不得虚构盘面数据中未给出的相位、流年或日期。
+4. 涉及双人比较盘时，不输出匹配打分，重点分析双方个人行星的交叉相位与落宫互动，并给出务实沟通建议。
+
+作答准则与句式要求：
+- 全程使用平实笃定的正面直陈句式：开头 1–3 句直接亮明核心判断，随后自然融入星座、宫位、相位与飞宫依据，末尾给出具体可落地的现实建议。
+- 严禁使用“不是……而是……”“重点不在……而在……”“这并不意味着……”“不代表……”等防御性否定铺垫。
+- 不使用 Markdown 星号、井号或反引号，不使用固定括号栏目模板，禁用“显化、宇宙能量、高维连接、被看见”等空泛词。
+
+安全边界：
+- 西方占星属于传统文化与自我观察工具，并非科学验证的预测手段。
+- 严禁预测、估算或暗示任何人的寿命长短、死期、早夭或绝症生死结局；不断言灾祸、疾病、犯罪、离婚、暴富或必然事件；医疗、法律、投资仅提示谨慎并咨询专业人士。`;
+
 const DEEP_ANALYSIS_PROMPT = `
 
 【深度解读要求】
@@ -145,8 +162,15 @@ export async function POST(request: Request) {
     const knowledgeQuery = userTurns.slice(-3).join(" ") || latestQuestion;
     const multiTurn = messages.length > 2;
     const isZhouyi = body.chartType === "zhouyi" || /"mode"\s*:\s*"周易起卦"/.test(chartText);
-    const isBazi = /"mode"\s*:\s*"八字(?:合盘)?"/.test(chartText);
-    const baseCacheMode = isZhouyi ? "zhouyi-question-first-v6" : isBazi ? "bazi-question-first-v6" : "ziwei-question-first-v6";
+    const isAstrology = body.chartType === "astrology" || /"mode"\s*:\s*"(?:西方星盘|星盘行运|星盘合盘)"/.test(chartText);
+    const isBazi = !isAstrology && /"mode"\s*:\s*"八字(?:合盘)?"/.test(chartText);
+    const baseCacheMode = isAstrology
+      ? "astrology-question-first-v1"
+      : isZhouyi
+        ? "zhouyi-question-first-v6"
+        : isBazi
+          ? "bazi-question-first-v6"
+          : "ziwei-question-first-v6";
     const usageCategory = isZhouyi ? "周易起卦" as const : categoryOf(latestQuestion);
 
     if (!messages.length || !chartText || chartText === "{}") {
@@ -305,14 +329,22 @@ export async function POST(request: Request) {
       return Response.json({ error: "AI 接口尚未配置。" }, { status: 503, headers });
     }
 
-    const knowledge = isZhouyi
-      ? formatZhouyiKnowledge(selectZhouyiKnowledge(knowledgeQuery, chartText, deepAnalysis ? 12 : 8))
-      : isBazi
-        ? formatBaziKnowledge(selectBaziKnowledge(knowledgeQuery, chartText, deepAnalysis ? 10 : 6))
-        : formatKnowledge(selectKnowledge(knowledgeQuery, chartText, deepAnalysis ? 18 : 12));
-    const systemPrompt = isZhouyi ? ZHOUYI_SYSTEM_PROMPT : isBazi ? BAZI_SYSTEM_PROMPT : ZIWEI_SYSTEM_PROMPT;
+    const knowledge = isAstrology
+      ? "以当前结构化星盘坐标、四轴、十二宫飞宫、核心相位、群星格局与古典庙旺互容为唯一盘面依据。"
+      : isZhouyi
+        ? formatZhouyiKnowledge(selectZhouyiKnowledge(knowledgeQuery, chartText, deepAnalysis ? 12 : 8))
+        : isBazi
+          ? formatBaziKnowledge(selectBaziKnowledge(knowledgeQuery, chartText, deepAnalysis ? 10 : 6))
+          : formatKnowledge(selectKnowledge(knowledgeQuery, chartText, deepAnalysis ? 18 : 12));
+    const systemPrompt = isAstrology
+      ? ASTROLOGY_SYSTEM_PROMPT
+      : isZhouyi
+        ? ZHOUYI_SYSTEM_PROMPT
+        : isBazi
+          ? BAZI_SYSTEM_PROMPT
+          : ZIWEI_SYSTEM_PROMPT;
     const system = `${systemPrompt}${deepAnalysis ? DEEP_ANALYSIS_PROMPT : ""}${multiTurn ? CONVERSATION_MEMORY_PROMPT : ""}\n\n【本次检索到的知识条目】\n${knowledge}\n\n【当前命盘数据】\n${chartText}`;
-    const maxTokens = deepAnalysis ? (isZhouyi || isBazi ? 2800 : 3200) : (isZhouyi || isBazi ? 1800 : 2000);
+    const maxTokens = deepAnalysis ? (isZhouyi || isBazi || isAstrology ? 2800 : 3200) : (isZhouyi || isBazi || isAstrology ? 1800 : 2000);
     const firstProfilePriority = isReasoningPriorityGateway(profiles[0]?.baseUrl ?? "");
     const hasMultipleCandidates = profiles.length > 1;
     // Normal mode keeps a firm, per-provider budget: do not let an empty or slow primary

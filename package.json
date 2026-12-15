@@ -21,6 +21,7 @@
     "@capacitor/cli": "^8.5.2",
     "@capacitor/core": "^8.5.2",
     "@capacitor/ios": "^8.5.2",
+    "astronomy-engine": "^2.1.19",
     "drizzle-orm": "0.45.2",
     "iztro": "^2.5.8",
     "lunar-typescript": "^1.8.6",
