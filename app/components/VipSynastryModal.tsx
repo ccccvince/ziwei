@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AlipayPaymentModal } from "./AlipayPaymentModal";
@@ -163,6 +164,10 @@ export default function VipSynastryModal({
                 <button type="button" onClick={handleRedeemUnlock}>
                   使用卡密兑换
                 </button>
+                <span aria-hidden="true">·</span>
+                <Link href="/chemistry" onClick={onClose} className="vip-chemistry-try-link">
+                  先免费测「相处化学反应卡」↗
+                </Link>
                 <span aria-hidden="true">·</span>
                 <button type="button" onClick={onClose}>
                   稍后再看

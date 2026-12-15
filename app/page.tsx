@@ -1591,6 +1591,7 @@ export default function Home() {
             <Link className="header-mode-link" href="/zhouyi">周易</Link>
             <button type="button" className={`header-synastry-button${showSynastry ? " active" : ""}`} onClick={() => { if (!isVip) { setVipSynastryModalOpen(true); return; } setShowSynastry((current) => !current); }} aria-expanded={showSynastry} aria-controls="synastry" title="双人紫微合盘（VIP 专享）">合盘</button>
             <i className="header-nav-divider" aria-hidden="true" />
+            <Link className="header-mode-link header-desktop-nav-link" href="/chemistry">合契</Link>
             <Link className="header-mode-link header-desktop-nav-link" href="/cases">档案</Link>
             <Link className="header-mode-link header-desktop-nav-link" href="/academy">学堂</Link>
             <Link className="header-mode-link header-desktop-nav-link" href="/play">雅趣</Link>
@@ -1607,6 +1608,8 @@ export default function Home() {
         <a href="#chat">问盘</a>
         <a href="#evidence">依据</a>
         <a href="#about">说明</a>
+        <Link href="/chemistry">合契</Link>
+        <Link href="/cases?tab=timeline">手账</Link>
         <Link href="/cases">档案</Link>
         <Link href="/academy">学堂</Link>
         <Link href="/play">雅趣</Link>

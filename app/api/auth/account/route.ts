@@ -33,6 +33,7 @@ export async function DELETE(request: Request) {
 
   const statements = [
     db.prepare("DELETE FROM saved_charts WHERE user_id = ?").bind(user.id),
+    db.prepare("DELETE FROM timeline_notes WHERE user_id = ?").bind(user.id),
     db.prepare("DELETE FROM chart_shares WHERE user_id = ?").bind(user.id),
     db.prepare("DELETE FROM chat_messages WHERE thread_id IN (SELECT id FROM chat_threads WHERE user_id = ?)").bind(user.id),
     db.prepare("DELETE FROM chat_threads WHERE user_id = ?").bind(user.id),

@@ -7262,3 +7262,1413 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
     width: 100%;
   }
 }
+
+
+/* ==========================================================================
+   专属人生时间轴手账 (/cases?tab=timeline) & 相处化学反应卡 (/chemistry)
+   ========================================================================== */
+
+.cases-view-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 5px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper-deep) 78%, transparent);
+}
+.cases-view-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .16s ease, color .16s ease, border-color .16s ease;
+}
+.cases-view-tabs button.active {
+  background: color-mix(in srgb, var(--paper) 94%, #ffffff);
+  border-color: color-mix(in srgb, var(--green) 28%, var(--line));
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(23, 37, 34, 0.06);
+}
+.cases-view-tabs button em {
+  font-style: normal;
+  font-size: 12px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink-soft);
+}
+.cases-view-tabs button i {
+  font-style: normal;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--cinnabar);
+  color: #fff9ed;
+}
+
+.archive-card-footer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.archive-journal-btn {
+  border: 1px solid color-mix(in srgb, var(--green) 36%, var(--line));
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  background: color-mix(in srgb, var(--green-light) 55%, transparent);
+  color: var(--green);
+  cursor: pointer;
+}
+.archive-journal-btn:hover {
+  border-color: var(--green);
+}
+
+/* Life Timeline View */
+.timeline-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.timeline-hero-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.timeline-hero-row h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 2.5vw, 25px);
+  letter-spacing: .04em;
+}
+.timeline-hero-row p {
+  margin: 5px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+.timeline-add-btn {
+  border: none;
+  cursor: pointer;
+  min-height: 42px;
+  white-space: nowrap;
+}
+
+.timeline-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.timeline-stat-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--paper) 65%, rgba(255, 255, 255, 0.5));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.timeline-stat-card span {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.timeline-stat-card strong {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  color: var(--ink);
+}
+.timeline-stat-card.is-matched strong {
+  color: var(--green);
+}
+
+.timeline-composer {
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line));
+  border-radius: 14px;
+  padding: 18px;
+  background: color-mix(in srgb, var(--paper) 82%, rgba(255, 255, 255, 0.72));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 8px 24px rgba(23, 37, 34, 0.06);
+}
+.timeline-composer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.timeline-composer-head h3 {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: 18px;
+}
+.timeline-close-btn {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 12px;
+  min-height: 36px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.timeline-template-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.timeline-template-chip {
+  border: 1px dashed color-mix(in srgb, var(--gold) 65%, var(--line));
+  border-radius: 999px;
+  padding: 5px 11px;
+  background: color-mix(in srgb, var(--gold) 9%, transparent);
+  color: var(--ink);
+  font-size: 12px;
+  cursor: pointer;
+}
+.timeline-template-chip:hover {
+  border-style: solid;
+  border-color: var(--gold);
+}
+
+.timeline-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.timeline-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.timeline-field span,
+.timeline-chip-group > span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.timeline-field input,
+.timeline-field select,
+.timeline-field textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--paper) 92%, #ffffff);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.timeline-field textarea {
+  resize: vertical;
+  min-height: 78px;
+}
+.timeline-ganzhi-preview {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--green);
+  background: color-mix(in srgb, var(--green-light) 55%, transparent);
+  border-radius: 6px;
+  padding: 4px 9px;
+}
+.timeline-chip-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.timeline-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.timeline-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.timeline-chip i {
+  font-style: normal;
+  font-family: var(--font-kai);
+  font-size: 13px;
+}
+.timeline-chip.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff9ed;
+}
+.timeline-chip.verdict-matched.active {
+  background: #245c46;
+  border-color: #245c46;
+}
+.timeline-chip.verdict-shifted.active {
+  background: var(--cinnabar);
+  border-color: var(--cinnabar);
+}
+.timeline-form-error {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--cinnabar) 12%, transparent);
+  color: var(--cinnabar);
+  font-size: 13px;
+}
+.timeline-composer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.timeline-cancel-btn {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 16px;
+  min-height: 42px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.timeline-save-btn {
+  border: none;
+  border-radius: 9px;
+  padding: 9px 20px;
+  min-height: 42px;
+  background: var(--cinnabar);
+  color: #fff9ed;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.timeline-save-btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.timeline-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.timeline-filter-row {
+  align-items: center;
+}
+.timeline-verdict-select {
+  margin-left: auto;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  min-height: 36px;
+  background: color-mix(in srgb, var(--paper) 90%, #ffffff);
+  color: var(--ink);
+  font-size: 12.5px;
+}
+
+/* Chronological Year Axis */
+.timeline-years {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.timeline-year-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.timeline-year-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.timeline-year-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cinnabar);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cinnabar) 16%, transparent);
+  flex-shrink: 0;
+  align-self: center;
+}
+.timeline-year-header h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 21px;
+}
+.timeline-year-header em {
+  font-style: normal;
+  font-family: var(--font-kai);
+  font-size: 15px;
+  color: var(--gold);
+}
+.timeline-year-header small {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.timeline-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.timeline-list::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  bottom: 12px;
+  width: 1.5px;
+  background: color-mix(in srgb, var(--gold) 45%, var(--line));
+}
+.timeline-entry {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.timeline-entry-rail {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding-top: 14px;
+}
+.timeline-node-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px 10px 4px 10px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-kai);
+  font-size: 15px;
+  color: #fff9ed;
+  background: var(--green);
+  box-shadow: 0 2px 6px rgba(23, 37, 34, 0.14);
+}
+.timeline-node-badge.cat-ziwei { background: var(--cinnabar); }
+.timeline-node-badge.cat-bazi { background: var(--green); }
+.timeline-node-badge.cat-zhouyi { background: #8c6a30; }
+.timeline-node-badge.cat-life { background: #485b57; }
+
+.timeline-entry-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--paper) 75%, rgba(255, 255, 255, 0.58));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.timeline-entry-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.timeline-entry-date {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.timeline-entry-date strong {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: var(--ink);
+}
+.timeline-entry-date span {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.timeline-entry-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.timeline-mood-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+.timeline-mood-pill i {
+  font-style: normal;
+  font-family: var(--font-kai);
+  color: var(--gold);
+}
+.timeline-verdict-pill {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.timeline-verdict-pill.tone-watching {
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
+  border-color: color-mix(in srgb, var(--gold) 45%, transparent);
+  color: #846326;
+}
+[data-theme="dark"] .timeline-verdict-pill.tone-watching {
+  color: #e4c585;
+}
+.timeline-verdict-pill.tone-matched {
+  background: color-mix(in srgb, var(--green) 16%, transparent);
+  border-color: color-mix(in srgb, var(--green) 42%, transparent);
+  color: var(--green);
+}
+.timeline-verdict-pill.tone-partial {
+  background: color-mix(in srgb, #3a6b8c 16%, transparent);
+  border-color: color-mix(in srgb, #3a6b8c 40%, transparent);
+  color: #2f5b78;
+}
+[data-theme="dark"] .timeline-verdict-pill.tone-partial {
+  color: #96c7e8;
+}
+.timeline-verdict-pill.tone-shifted {
+  background: color-mix(in srgb, var(--cinnabar) 14%, transparent);
+  border-color: color-mix(in srgb, var(--cinnabar) 38%, transparent);
+  color: var(--cinnabar);
+}
+.timeline-entry-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  line-height: 1.45;
+  color: var(--ink);
+  word-break: break-word;
+}
+.timeline-linked-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+.timeline-linked-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--green-light) 58%, transparent);
+  color: var(--green);
+}
+.timeline-linked-pill.is-static {
+  color: var(--ink-soft);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.timeline-contrast-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+.timeline-contrast-box {
+  border-radius: 9px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+}
+.timeline-contrast-box.is-prediction {
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
+}
+.timeline-contrast-box.is-reality {
+  background: color-mix(in srgb, var(--green-light) 34%, transparent);
+}
+.timeline-contrast-box span {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.timeline-contrast-box p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.timeline-entry-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.timeline-entry-actions {
+  display: inline-flex;
+  gap: 12px;
+}
+.timeline-entry-actions button {
+  border: none;
+  background: transparent;
+  padding: 4px 2px;
+  font-size: 12.5px;
+  color: var(--green);
+  cursor: pointer;
+}
+.timeline-entry-actions button.is-danger {
+  color: var(--cinnabar);
+}
+.timeline-empty-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+.timeline-secondary-btn {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 16px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   相处化学反应卡 (/chemistry)
+   ========================================================================== */
+.chemistry-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px clamp(14px, 3vw, 28px) 84px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.chemistry-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 92% 18%, rgba(163, 71, 56, 0.09), transparent 44%),
+    color-mix(in srgb, var(--paper) 72%, rgba(255, 255, 255, 0.62));
+}
+.chemistry-hero-text {
+  max-width: 620px;
+}
+.chemistry-hero h2 {
+  margin: 6px 0 8px;
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 3vw, 29px);
+  line-height: 1.3;
+}
+.chemistry-hero p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+.chemistry-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.chemistry-demo-btn,
+.chemistry-sub-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 92%, #ffffff);
+  color: var(--ink);
+  font-size: 13px;
+  cursor: pointer;
+}
+.chemistry-demo-btn:hover,
+.chemistry-sub-link:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.chemistry-invite-banner {
+  border: 1px solid color-mix(in srgb, var(--cinnabar) 40%, var(--line));
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--cinnabar) 8%, var(--paper));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.chemistry-invite-banner strong {
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  color: var(--cinnabar);
+}
+.chemistry-invite-banner span {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.chemistry-relation-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.chemistry-relation-pill {
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 11px 13px;
+  background: color-mix(in srgb, var(--paper) 70%, rgba(255, 255, 255, 0.5));
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease;
+}
+.chemistry-relation-pill strong {
+  font-size: 14px;
+  color: var(--ink);
+}
+.chemistry-relation-pill small {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+.chemistry-relation-pill.active {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green-light) 60%, var(--paper));
+}
+.chemistry-relation-pill.active strong {
+  color: var(--green);
+}
+
+.chemistry-form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.chemistry-collapsed-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--paper-deep) 68%, transparent);
+}
+.chemistry-collapsed-bar strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 15px;
+}
+.chemistry-collapsed-bar span {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.chemistry-collapsed-bar button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 12px;
+  min-height: 38px;
+  background: color-mix(in srgb, var(--paper) 92%, #ffffff);
+  color: var(--green);
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chemistry-persons-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.chemistry-person-card {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 16px;
+  background: color-mix(in srgb, var(--paper) 75%, rgba(255, 255, 255, 0.56));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.chemistry-person-card.is-invited {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--gold) 65%, var(--line));
+}
+.chemistry-person-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.chemistry-person-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px 8px 4px 8px;
+  display: grid;
+  place-items: center;
+  background: var(--green);
+  color: #fff9ed;
+  font-family: var(--font-kai);
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.chemistry-person-card:nth-child(2) .chemistry-person-badge {
+  background: var(--cinnabar);
+}
+.chemistry-person-head strong {
+  font-size: 14.5px;
+}
+.chemistry-person-head em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--gold);
+}
+.chemistry-gender-pills {
+  margin-left: auto;
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.chemistry-gender-pills button {
+  border: none;
+  background: transparent;
+  padding: 5px 12px;
+  min-height: 34px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.chemistry-gender-pills button.active {
+  background: var(--green);
+  color: #fff9ed;
+}
+.chemistry-inline-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.chemistry-date-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.chemistry-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.chemistry-field span {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.chemistry-field input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 10px;
+  background: color-mix(in srgb, var(--paper) 94%, #ffffff);
+  color: var(--ink);
+  font-size: 14px;
+}
+.chemistry-field input:disabled {
+  opacity: .55;
+}
+.chemistry-cal-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  min-height: 40px;
+}
+.chemistry-cal-switch button {
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.chemistry-cal-switch button.active {
+  background: var(--green);
+  color: #fff9ed;
+}
+.chemistry-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.chemistry-checkbox input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--green);
+}
+.chemistry-masked-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+.chemistry-reset-invite {
+  align-self: flex-start;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 12px;
+  background: transparent;
+  color: var(--green);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.chemistry-notice {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--green-light) 68%, transparent);
+  color: var(--green);
+  font-size: 13px;
+}
+.chemistry-submit-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.chemistry-primary-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 12px 22px;
+  min-height: 46px;
+  background: var(--cinnabar);
+  color: #fff9ed;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: .04em;
+}
+.chemistry-share-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.chemistry-invite-btn,
+.chemistry-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 1px solid color-mix(in srgb, var(--green) 42%, var(--line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--paper) 92%, #ffffff);
+  color: var(--green);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Result Card */
+.chemistry-result {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.chemistry-card-hero {
+  border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line));
+  border-radius: 16px;
+  padding: 22px;
+  background:
+    radial-gradient(circle at 10% 8%, rgba(170, 138, 84, 0.14), transparent 36%),
+    radial-gradient(circle at 92% 88%, rgba(36, 74, 68, 0.08), transparent 40%),
+    color-mix(in srgb, var(--paper) 82%, rgba(255, 255, 255, 0.72));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.chemistry-card-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.chemistry-seal {
+  width: 60px;
+  height: 60px;
+  border-radius: 6px 14px 6px 14px;
+  background: var(--cinnabar);
+  color: #fff9ed;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-kai);
+  font-size: 32px;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 2px rgba(255, 249, 237, 0.28), 0 6px 18px rgba(163, 71, 56, 0.2);
+}
+.chemistry-rel-badge {
+  display: inline-block;
+  font-size: 11.5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
+  color: var(--gold);
+  font-weight: 600;
+}
+.chemistry-card-top h3 {
+  margin: 4px 0 3px;
+  font-family: var(--font-serif);
+  font-size: clamp(21px, 3vw, 27px);
+}
+.chemistry-subtitle {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--cinnabar);
+  font-weight: 500;
+}
+.chemistry-oneliner {
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 9px 9px 0;
+  background: color-mix(in srgb, var(--paper-deep) 55%, transparent);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.chemistry-duo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+.chemistry-duo-x {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--gold);
+  font-weight: 700;
+}
+.chemistry-duo-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  background: color-mix(in srgb, var(--paper) 88%, #ffffff);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.chemistry-duo-card.is-left { border-top: 3px solid var(--green); }
+.chemistry-duo-card.is-right { border-top: 3px solid var(--cinnabar); }
+.chemistry-duo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.chemistry-duo-head strong {
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+}
+.chemistry-role-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--green-light) 70%, transparent);
+  color: var(--green);
+}
+.chemistry-role-tag.is-warm {
+  background: color-mix(in srgb, var(--cinnabar) 14%, transparent);
+  color: var(--cinnabar);
+}
+.chemistry-duo-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chemistry-duo-meta span {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink-soft);
+}
+.chemistry-duo-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.chemistry-role-dynamic {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.chemistry-dims-block {
+  border-top: 1px dashed var(--line);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.chemistry-dims-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.chemistry-dims-head h4 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+}
+.chemistry-dims-head small {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.chemistry-dims-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+}
+.chemistry-dim-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.chemistry-dim-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 13.5px;
+}
+.chemistry-dim-row span {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 15px;
+}
+.chemistry-bar-track {
+  height: 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  overflow: hidden;
+}
+.chemistry-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--green);
+}
+.chemistry-bar-fill.tone-complement { background: var(--gold); }
+.chemistry-bar-fill.tone-spark { background: var(--cinnabar); }
+.chemistry-dim-item p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.chemistry-insights-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.chemistry-insight-card {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 15px 16px;
+  background: color-mix(in srgb, var(--paper) 75%, rgba(255, 255, 255, 0.56));
+}
+.chemistry-insight-card h4 {
+  margin: 0 0 10px;
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+}
+.chemistry-insight-card.is-highlight h4 { color: var(--green); }
+.chemistry-insight-card.is-pitfall h4 { color: var(--cinnabar); }
+.chemistry-insight-card.is-tip h4 { color: #8c6a30; }
+[data-theme="dark"] .chemistry-insight-card.is-tip h4 { color: var(--gold); }
+.chemistry-insight-card ul {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.chemistry-action-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chemistry-evidence {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 16px;
+  background: color-mix(in srgb, var(--paper-deep) 52%, transparent);
+}
+.chemistry-evidence summary {
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.chemistry-evidence-body {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.chemistry-evidence-body p { margin: 0; }
+.chemistry-evidence-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.chemistry-evidence-tags span {
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink);
+}
+.chemistry-caveat {
+  color: var(--ink-soft);
+  font-size: 12px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+
+.chemistry-vip-bridge {
+  border: 1px solid color-mix(in srgb, var(--gold) 52%, var(--line));
+  border-radius: 14px;
+  padding: 18px 20px;
+  background: color-mix(in srgb, var(--gold) 9%, var(--paper));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.chemistry-vip-bridge h4 {
+  margin: 4px 0 6px;
+  font-family: var(--font-serif);
+  font-size: 17px;
+}
+.chemistry-vip-bridge p {
+  margin: 0;
+  max-width: 560px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+.chemistry-vip-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Poster Modal */
+.chemistry-poster-dialog {
+  max-width: 480px;
+}
+.chemistry-poster-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+}
+.chemistry-poster-head {
+  text-align: center;
+}
+.chemistry-poster-head h3 {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: 19px;
+}
+.chemistry-poster-img {
+  width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(23, 37, 34, 0.14);
+}
+.chemistry-poster-actions {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.vip-chemistry-try-link {
+  color: var(--green);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Crosslinks on /play */
+.play-feature-crosslinks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.play-feature-link-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--paper) 75%, rgba(255, 255, 255, 0.56));
+}
+.play-feature-link-card:hover {
+  border-color: var(--green);
+}
+.play-feature-seal {
+  width: 36px;
+  height: 36px;
+  border-radius: 4px 9px 4px 9px;
+  display: grid;
+  place-items: center;
+  background: var(--cinnabar);
+  color: #fff9ed;
+  font-family: var(--font-kai);
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.play-feature-seal.is-jade { background: var(--green); }
+.play-feature-link-card strong {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+}
+.play-feature-link-card small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+.play-feature-link-card i {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 18px;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 768px) {
+  .timeline-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .timeline-form-grid,
+  .chemistry-persons-grid,
+  .chemistry-dims-grid,
+  .chemistry-insights-grid,
+  .play-feature-crosslinks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chemistry-relation-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .chemistry-duo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chemistry-duo-x {
+    padding: 2px 0;
+  }
+  .chemistry-share-box {
+    align-items: flex-start;
+    width: 100%;
+  }
+  .chemistry-primary-btn,
+  .chemistry-invite-btn {
+    width: 100%;
+    text-align: center;
+  }
+  .timeline-verdict-select {
+    margin-left: 0;
+    width: 100%;
+  }
+  .timeline-entry {
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .timeline-list::before {
+    left: 13px;
+  }
+  .timeline-node-badge {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+  .chemistry-card-hero {
+    padding: 16px;
+  }
+  .chemistry-seal {
+    width: 48px;
+    height: 48px;
+    font-size: 26px;
+  }
+}

@@ -112,6 +112,7 @@ export async function getDatabase() {
       db.prepare("CREATE TABLE IF NOT EXISTS pay_orders (id TEXT PRIMARY KEY NOT NULL, user_id TEXT NOT NULL, username TEXT NOT NULL, plan TEXT NOT NULL, base_price_cents INTEGER NOT NULL, pay_amount TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', qr_code_url TEXT NOT NULL, notify_payload TEXT, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, paid_at INTEGER)"),
       db.prepare("CREATE TABLE IF NOT EXISTS card_settings (id TEXT PRIMARY KEY NOT NULL, month_buy_url TEXT NOT NULL DEFAULT '', lifetime_buy_url TEXT NOT NULL DEFAULT '', custom_note TEXT NOT NULL DEFAULT '', updated_at INTEGER NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS vip_cards (id TEXT PRIMARY KEY NOT NULL, card_code TEXT NOT NULL, card_type TEXT NOT NULL, duration_days INTEGER NOT NULL, vip_level INTEGER NOT NULL DEFAULT 1, status TEXT NOT NULL DEFAULT 'unused', used_by_user_id TEXT, used_by_username TEXT, used_at INTEGER, batch_no TEXT, note TEXT, created_at INTEGER NOT NULL, expires_at INTEGER)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS timeline_notes (id TEXT PRIMARY KEY NOT NULL, user_id TEXT NOT NULL, event_date TEXT NOT NULL, category TEXT NOT NULL DEFAULT 'life', chart_id TEXT, chart_label TEXT, title TEXT NOT NULL, prediction TEXT NOT NULL DEFAULT '', reality TEXT NOT NULL DEFAULT '', verdict TEXT NOT NULL DEFAULT 'watching', mood TEXT NOT NULL DEFAULT 'calm', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)"),
       db.prepare("CREATE INDEX IF NOT EXISTS anonymous_users_last_seen_idx ON anonymous_users (last_seen_at)"),
       db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS users_username_normalized_uidx ON users (username_normalized)"),
       db.prepare("CREATE INDEX IF NOT EXISTS users_last_seen_idx ON users (last_seen_at)"),
@@ -147,6 +148,7 @@ export async function getDatabase() {
       db.prepare("CREATE INDEX IF NOT EXISTS vip_cards_status_type_idx ON vip_cards (status, card_type)"),
       db.prepare("CREATE INDEX IF NOT EXISTS vip_cards_batch_idx ON vip_cards (batch_no)"),
       db.prepare("CREATE INDEX IF NOT EXISTS vip_cards_created_idx ON vip_cards (created_at)"),
+      db.prepare("CREATE INDEX IF NOT EXISTS timeline_notes_user_date_idx ON timeline_notes (user_id, event_date DESC, created_at DESC)"),
     ]).then(async () => {
       for (const query of [
         "ALTER TABLE users ADD COLUMN email TEXT",

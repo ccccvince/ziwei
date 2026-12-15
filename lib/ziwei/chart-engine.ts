@@ -6,7 +6,7 @@ import {
   trueSolarDescription,
   type SolarDateParts,
   type TrueSolarTime,
-} from "../true-solar-time";
+} from "../true-solar-time.ts";
 
 export type ZiweiForm = {
   name: string;

@@ -4,12 +4,13 @@ import Link from "next/link";
 import AccountPanel from "./AccountPanel";
 import ThemeToggle from "./ThemeToggle";
 
-export type SubpageRouteKey = "cases" | "academy" | "profile" | "vip" | "play";
+export type SubpageRouteKey = "cases" | "academy" | "profile" | "vip" | "play" | "chemistry";
 
 const DESKTOP_NAV_ITEMS: Array<{ key: string; href: string; label: string }> = [
   { key: "ziwei", href: "/", label: "紫微" },
   { key: "bazi", href: "/bazi", label: "八字" },
   { key: "zhouyi", href: "/zhouyi", label: "周易" },
+  { key: "chemistry", href: "/chemistry", label: "合契" },
   { key: "cases", href: "/cases", label: "档案" },
   { key: "academy", href: "/academy", label: "学堂" },
   { key: "play", href: "/play", label: "雅趣" },

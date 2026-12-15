@@ -29,6 +29,10 @@ export async function GET(request: Request) {
      FROM chat_messages m JOIN chat_threads t ON t.id = m.thread_id
      WHERE t.user_id = ? ORDER BY m.thread_id, m.sequence ASC`,
   ).bind(user.id).all<{ id: string; threadId: string; role: string; content: string; mode: string | null; cacheHit: number; sequence: number; createdAt: number }>();
+  const timelineNotes = await db.prepare(
+    `SELECT id, event_date AS eventDate, category, chart_id AS chartId, chart_label AS chartLabel, title, prediction, reality, verdict, mood, created_at AS createdAt, updated_at AS updatedAt
+     FROM timeline_notes WHERE user_id = ? ORDER BY event_date DESC, created_at DESC`,
+  ).bind(user.id).all();
   return Response.json({
     exportedAt: new Date().toISOString(),
     account: { username: user.username, email: user.email },
@@ -45,6 +49,7 @@ export async function GET(request: Request) {
       threads: chatThreads.results ?? [],
       messages: chatMessages.results ?? [],
     },
+    timelineNotes: timelineNotes.results ?? [],
   }, {
     headers: {
       "cache-control": "no-store",

@@ -218,13 +218,23 @@ export default function ProfilePage() {
           </span>
         </Link>
 
+        <Link href="/cases?tab=timeline" className="app-saved-shortcut">
+          <span>
+            <strong>专属人生时间轴手账</strong>
+            <small>流年拐点、起卦应验与事后复盘</small>
+          </span>
+          <span className="app-shortcut-count">
+            打开 <i aria-hidden="true">›</i>
+          </span>
+        </Link>
+
         <section className="app-profile-section">
           <h2>常用工具</h2>
           <div className="app-tool-grid">
             <Link href="/"><span aria-hidden="true">紫</span><strong>紫微</strong></Link>
             <Link href="/bazi"><span aria-hidden="true">八</span><strong>八字</strong></Link>
             <Link href="/zhouyi"><span aria-hidden="true">易</span><strong>周易</strong></Link>
-            <Link href="/?synastry=1#synastry"><span aria-hidden="true">合</span><strong>合盘</strong></Link>
+            <Link href="/chemistry"><span aria-hidden="true">契</span><strong>化学反应</strong></Link>
           </div>
         </section>
 

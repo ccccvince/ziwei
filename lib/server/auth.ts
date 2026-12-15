@@ -144,6 +144,7 @@ export async function mergeVisitorIntoAccount(request: Request, userId: string) 
   const db = await getDatabase();
   await db.batch([
     db.prepare("UPDATE saved_charts SET user_id = ? WHERE user_id = ?").bind(userId, visitorId),
+    db.prepare("UPDATE timeline_notes SET user_id = ? WHERE user_id = ?").bind(userId, visitorId),
     db.prepare("UPDATE usage_events SET user_id = ? WHERE user_id = ?").bind(userId, visitorId),
     db.prepare("UPDATE feedback_threads SET user_id = ? WHERE user_id = ?").bind(userId, visitorId),
     db.prepare("UPDATE anonymous_users SET account_id = ? WHERE id = ?").bind(userId, visitorId),

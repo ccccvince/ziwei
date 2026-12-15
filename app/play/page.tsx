@@ -391,6 +391,25 @@ export default function PlayPage() {
         <p className="wuxing-controls-hint">
           电脑端使用方向键 / WASD；手机端直接在棋盘上向任意方向轻滑即可，无时间限制。
         </p>
+
+        <div className="play-feature-crosslinks">
+          <Link href="/chemistry" className="play-feature-link-card">
+            <span className="play-feature-seal" aria-hidden="true">契</span>
+            <div>
+              <strong>相处化学反应卡</strong>
+              <small>免费轻合盘 · 测测双人角色分工与相处锦囊，可发链接邀 TA 来合</small>
+            </div>
+            <i aria-hidden="true">›</i>
+          </Link>
+          <Link href="/cases?tab=timeline" className="play-feature-link-card">
+            <span className="play-feature-seal is-jade" aria-hidden="true">卷</span>
+            <div>
+              <strong>专属人生时间轴手账</strong>
+              <small>按干支岁月记录流年拐点、起卦应验与事后复盘</small>
+            </div>
+            <i aria-hidden="true">›</i>
+          </Link>
+        </div>
       </div>
     </main>
   );
