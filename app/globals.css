@@ -9734,6 +9734,7 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
   background: color-mix(in srgb, var(--paper) 94%, #ffffff);
   padding: 14px;
   box-shadow: 0 6px 24px rgba(24, 38, 34, 0.05);
+  contain: layout style;
 }
 .astro-wheel-svg {
   width: 100%;
@@ -9744,9 +9745,6 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
 }
 .astro-wheel-hit {
   cursor: pointer;
-}
-.astro-wheel-hit:hover {
-  filter: brightness(0.95);
 }
 .astro-wheel-legend {
   margin-top: 10px;
@@ -9948,6 +9946,10 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
   overflow-x: auto;
   padding-bottom: 2px;
   border-bottom: 1px solid var(--line);
+  scrollbar-width: none;
+}
+.astro-tabs::-webkit-scrollbar {
+  display: none;
 }
 .astro-tabs button {
   padding: 8px 13px;

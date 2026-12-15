@@ -1,22 +1,14 @@
 "use client";
 
-import type { FormEvent } from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import SitePortalHeader from "../components/SitePortalHeader";
 import AstrologyWheel, { type WheelSelection } from "../components/AstrologyWheel";
-import ChatHeadControls from "../components/ChatHeadControls";
-import FormattedAiAnswer from "../components/FormattedAiAnswer";
-import AiAnswerDisclaimer from "../components/AiAnswerDisclaimer";
+import AstroAiChat from "../components/AstroAiChat";
 import CopyButton from "../components/CopyButton";
 import SaveToTimelineButton from "../components/SaveToTimelineButton";
 import MobileAiFloatButton from "../components/MobileAiFloatButton";
-import type { AiProfileSelection } from "../components/AiModelPicker";
-import { checkChatSafety } from "../../lib/chat-safety";
-import { createTextPacer, extractClientTextDelta, resizeChatComposer, scrollChatToBottom } from "../../lib/client/stream-text";
-import { persistChatHistory, type ChatHistoryMessage } from "../../lib/client/chat-history";
 import { loadSharedBirth, saveSharedBirth } from "../../lib/client/shared-birth";
 import {
-  ASTRO_CITIES,
   findAstroCity,
   formatGeoCoord,
   formatUtcOffset,
@@ -90,15 +82,6 @@ const DEFAULT_PARTNER: FormState = {
   tzOffset: "8",
 };
 
-const ASTRO_PRESETS = [
-  { label: "整体画像", mark: "盘", question: "请结合太阳、月亮、上升、命主星飞宫和最紧相位，直接总结这张本命星盘的核心性格底色、外在给人的印象与内在驱动力。" },
-  { label: "事业与天顶", mark: "业", question: "请依据中天 MC、第十宫宫主星飞宫、土星与太阳位置，说明适合的职业赛道、工作方式以及长期积累的突破点。" },
-  { label: "关系与金火", mark: "合", question: "请结合金星、火星、下降点与第七宫配置，分析在亲密关系与深度合作中的吸引点、相处习惯与沟通建议。" },
-  { label: "当前行运", mark: "运", question: "请结合当前行运与本命的紧密交叉相位，说明未来一到三个月最容易有感的议题与务实的应对节奏。" },
-  { label: "古典庙旺", mark: "古", question: "请从古典占星视角（昼夜得时、入庙入旺与落陷、互容与宫主星飞宫）梳理盘面的强弱结构与借力点。" },
-  { label: "群星与格局", mark: "格", question: "请解读盘面中的群星落点或主要相位格局（如大三角/T三角），说明它们在日常生活中的具体表现。" },
-];
-
 function nowLocalParts() {
   const d = new Date();
   return {
@@ -108,20 +91,6 @@ function nowLocalParts() {
     hour: String(d.getHours()),
     minute: String(d.getMinutes()),
   };
-}
-
-function cleanAiAnswer(value: string) {
-  return value
-    .replace(/\r\n/g, "\n")
-    .replace(/```(?:[a-zA-Z0-9_-]+)?\n?/g, "")
-    .replace(/`([^`]+)`/g, "$1")
-    .replace(/\*\*([\s\S]*?)\*\*/g, "$1")
-    .replace(/__([\s\S]*?)__/g, "$1")
-    .replace(/(^|\n)\s*[-*+]\s+/g, "$1　")
-    .replace(/(^|\n)\s*#{1,6}\s+/g, "$1")
-    .replace(/^\s*>\s?/gm, "")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
 }
 
 function toAstroInput(
@@ -182,17 +151,8 @@ export default function AstrologyPage() {
   const [notice, setNotice] = useState("");
   const [promptKind, setPromptKind] = useState<"natal" | "transit" | "synastry" | "classical">("natal");
   const wheelSvgRef = useRef<SVGSVGElement | null>(null);
-
-  // Built-in AI 问盘 state
-  const [messages, setMessages] = useState<ChatHistoryMessage[]>([]);
-  const [question, setQuestion] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [chatNotice, setChatNotice] = useState("");
-  const [analysisMode, setAnalysisMode] = useState<"standard" | "deep">("standard");
-  const [aiProfile, setAiProfile] = useState<AiProfileSelection>("auto");
-  const [chatThreadId, setChatThreadId] = useState<string | null>(null);
-  const chatEndRef = useRef<HTMLDivElement | null>(null);
-  const composerRef = useRef<HTMLTextAreaElement | null>(null);
+  const sharedSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const handleWheelSelect = useCallback((sel: WheelSelection) => setSelection(sel), []);
 
   // Hydrate from URL hash (#chart=...) or shared birth storage on mount
   useEffect(() => {
@@ -240,61 +200,88 @@ export default function AstrologyPage() {
     }
   }, []);
 
-  // Keep shared birth updated when user edits main birth date
-  const syncSharedBirth = (next: FormState) => {
-    saveSharedBirth({
-      name: next.name,
-      calendar: "solar",
-      year: next.year,
-      month: next.month,
-      day: next.day,
-      hour: next.hour,
-      minute: next.minute,
-      gender: "女",
-      isLeap: false,
-      birthPlace: next.placeName,
-      longitude: next.lon,
-    });
-  };
+  // Debounced sync to shared birth storage (avoids localStorage write on every keystroke)
+  const syncSharedBirth = useCallback((next: FormState) => {
+    if (sharedSyncTimerRef.current) clearTimeout(sharedSyncTimerRef.current);
+    sharedSyncTimerRef.current = setTimeout(() => {
+      saveSharedBirth({
+        name: next.name,
+        calendar: "solar",
+        year: next.year,
+        month: next.month,
+        day: next.day,
+        hour: next.hour,
+        minute: next.minute,
+        gender: "女",
+        isLeap: false,
+        birthPlace: next.placeName,
+        longitude: next.lon,
+      });
+    }, 350);
+  }, []);
 
   const chartOptions = useMemo(
     () => ({ zodiac, houseSystem, orbPreset, includeMinor, includeExtra }),
     [zodiac, houseSystem, orbPreset, includeMinor, includeExtra],
   );
 
-  const natal = useMemo(
-    () => calculateNatalChart(toAstroInput(form, chartOptions)),
-    [form, chartOptions],
-  );
+  // Decouple ephemeris calculations from name/placeName text typing & defer during rapid numeric edits
+  const natalCoordsKey = `${form.year}|${form.month}|${form.day}|${form.hour}|${form.minute}|${form.tzOffset}|${form.lat}|${form.lon}`;
+  const deferredNatalKey = useDeferredValue(natalCoordsKey);
+  const partnerCoordsKey = `${partnerForm.year}|${partnerForm.month}|${partnerForm.day}|${partnerForm.hour}|${partnerForm.minute}|${partnerForm.tzOffset}|${partnerForm.lat}|${partnerForm.lon}`;
+  const deferredPartnerKey = useDeferredValue(partnerCoordsKey);
+  const transitDateKey = `${transitForm.year}|${transitForm.month}|${transitForm.day}|${transitForm.hour}|${transitForm.minute}`;
+  const deferredTransitKey = useDeferredValue(transitDateKey);
 
-  const partnerNatal = useMemo(
-    () => (mode === "synastry" ? calculateNatalChart(toAstroInput(partnerForm, chartOptions)) : null),
-    [mode, partnerForm, chartOptions],
-  );
+  const natal = useMemo(() => {
+    const [year, month, day, hour, minute, tzOffset, lat, lon] = deferredNatalKey.split("|");
+    return calculateNatalChart(
+      toAstroInput(
+        { name: form.name, placeName: form.placeName, year, month, day, hour, minute, tzOffset, lat, lon },
+        chartOptions,
+      ),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deferredNatalKey, chartOptions]);
+
+  const partnerNatal = useMemo(() => {
+    if (mode !== "synastry") return null;
+    const [year, month, day, hour, minute, tzOffset, lat, lon] = deferredPartnerKey.split("|");
+    return calculateNatalChart(
+      toAstroInput(
+        { name: partnerForm.name, placeName: partnerForm.placeName, year, month, day, hour, minute, tzOffset, lat, lon },
+        chartOptions,
+      ),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, deferredPartnerKey, chartOptions]);
 
   const transitResult = useMemo(() => {
     if (mode !== "transit") return null;
+    const [year, month, day, hour, minute] = deferredTransitKey.split("|");
     return calculateTransitChart(natal, {
-      year: Number(transitForm.year) || new Date().getFullYear(),
-      month: Number(transitForm.month) || 1,
-      day: Number(transitForm.day) || 1,
-      hour: Number(transitForm.hour) || 12,
-      minute: Number(transitForm.minute) || 0,
+      year: Number(year) || new Date().getFullYear(),
+      month: Number(month) || 1,
+      day: Number(day) || 1,
+      hour: Number(hour) || 12,
+      minute: Number(minute) || 0,
       tzOffset: natal.input.tzOffset,
     });
-  }, [mode, natal, transitForm]);
+  }, [mode, natal, deferredTransitKey]);
 
+  // Lazy-compute 90-day timeline only when the user actually views the 90-day timeline tab
   const transitTimeline = useMemo(() => {
-    if (mode !== "transit") return [];
+    if (mode !== "transit" || activeTab !== "timeline") return [];
+    const [year, month, day] = deferredTransitKey.split("|");
     const base = new Date(
       Date.UTC(
-        Number(transitForm.year) || new Date().getFullYear(),
-        (Number(transitForm.month) || 1) - 1,
-        Number(transitForm.day) || 1,
+        Number(year) || new Date().getFullYear(),
+        (Number(month) || 1) - 1,
+        Number(day) || 1,
       ),
     );
     return calculateTransitTimeline(natal, base, 90);
-  }, [mode, natal, transitForm]);
+  }, [mode, activeTab, natal, deferredTransitKey]);
 
   const synastryResult = useMemo(() => {
     if (mode !== "synastry" || !partnerNatal) return null;
@@ -496,125 +483,11 @@ export default function AstrologyPage() {
     img.src = url;
   };
 
-  // Built-in Zhiwei AI 问盘 submission
-  const askAi = async (promptText: string) => {
-    const trimmed = promptText.trim();
-    if (!trimmed || loading) return;
-    const safety = checkChatSafety(trimmed);
-    if (!safety.allowed) {
-      setChatNotice(safety.message);
-      return;
-    }
-
-    setChatNotice("");
-    const userMsg: ChatHistoryMessage = { role: "user", content: trimmed };
-    const nextHistory = [...messages, userMsg];
-    setMessages([...nextHistory, { role: "assistant", content: "", mode: "ai" }]);
-    setQuestion("");
-    if (composerRef.current) resizeChatComposer(composerRef.current);
-    setLoading(true);
-    scrollChatToBottom(chatEndRef.current, true);
-
-    const payload = serializeAstroForChat(natal, { mode, transit: transitResult, synastry: synastryResult });
-
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          chartType: "astrology",
-          chart: payload,
-          messages: nextHistory.map((m) => ({ role: m.role, content: m.content })),
-          analysisMode,
-          aiProfile,
-        }),
-      });
-
-      if (!res.ok || !res.body) {
-        const errData = (await res.json().catch(() => ({}))) as { error?: string };
-        const fallback = errData.error || "AI 服务暂时不可用，请点击上方「复制 AI 提示词」或稍后再试。";
-        setMessages([...nextHistory, { role: "assistant", content: fallback, mode: "local" }]);
-        setChatNotice(fallback);
-        setLoading(false);
-        return;
-      }
-
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      let fullText = "";
-
-      const pacer = createTextPacer((visible) => {
-        setMessages((prev) => {
-          const copy = [...prev];
-          copy[copy.length - 1] = { role: "assistant", content: cleanAiAnswer(visible), mode: "ai" };
-          return copy;
-        });
-        scrollChatToBottom(chatEndRef.current, true);
-      });
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const chunks = buffer.split("\n");
-        buffer = chunks.pop() ?? "";
-        for (const rawLine of chunks) {
-          const line = rawLine.trim();
-          if (!line.startsWith("data:")) continue;
-          const jsonStr = line.slice(5).trim();
-          if (!jsonStr || jsonStr === "[DONE]") continue;
-          try {
-            const parsed = JSON.parse(jsonStr);
-            const delta = extractClientTextDelta(parsed);
-            if (delta) {
-              fullText += delta;
-              pacer.push(delta);
-            }
-          } catch {
-            // Ignore partial/keep-alive frames
-          }
-        }
-      }
-      await pacer.finish();
-
-      const cleaned = cleanAiAnswer(fullText);
-      const finalMessages: ChatHistoryMessage[] = [
-        ...nextHistory,
-        { role: "assistant", content: cleaned || "本次未收到有效回复，请重试。", mode: "ai" },
-      ];
-      setMessages(finalMessages);
-
-      if (cleaned) {
-        try {
-          const saved = await persistChatHistory({
-            threadId: chatThreadId,
-            chartType: "astrology",
-            title: `${natal.input.name} · ${trimmed.slice(0, 24)}`,
-            messages: finalMessages,
-          });
-          if (saved.thread?.id) setChatThreadId(saved.thread.id);
-        } catch {
-          // Non-logged-in users still keep in-page chat
-        }
-      }
-    } catch {
-      const msg = "网络连接中断，请稍后重试。";
-      setMessages([...nextHistory, { role: "assistant", content: msg, mode: "local" }]);
-      setChatNotice(msg);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleChatSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    void askAi(question);
-  };
-
   const sun = natal.planets.find((p) => p.id === "sun")!;
   const moon = natal.planets.find((p) => p.id === "moon")!;
 
+  const displayName = form.name.trim() || "本命星盘";
+  const displayPlace = form.placeName.trim() || natal.input.placeName;
   const timelineSummaryText = `太阳${sun.fullPosition}(第${sun.house}宫) · 月亮${moon.fullPosition}(第${moon.house}宫) · 上升${natal.angles.asc.fullPosition} · 中天${natal.angles.mc.fullPosition}。命主星${natal.chartRuler.modern.name}飞入第${natal.chartRuler.modern.house}宫。`;
 
   return (
@@ -660,9 +533,9 @@ export default function AstrologyPage() {
         <section className="astro-form-card">
           <div className="astro-form-head">
             <div>
-              <strong>{natal.input.name}</strong>
+              <strong>{displayName}</strong>
               <small>
-                {natal.localLabel}（{formatUtcOffset(natal.input.tzOffset)}）· {natal.input.placeName}（{formatGeoCoord(natal.input.lat, natal.input.lon)}）
+                {natal.localLabel}（{formatUtcOffset(natal.input.tzOffset)}）· {displayPlace}（{formatGeoCoord(natal.input.lat, natal.input.lon)}）
               </small>
             </div>
             <div className="astro-form-head-actions">
@@ -976,7 +849,7 @@ export default function AstrologyPage() {
               outerLabel={mode === "transit" ? "行运" : partnerForm.name || "乙方"}
               crossAspects={mode === "transit" ? transitResult?.crossAspects : mode === "synastry" ? synastryResult?.crossAspects : null}
               selection={selection}
-              onSelect={setSelection}
+              onSelect={handleWheelSelect}
               svgRef={wheelSvgRef}
             />
 
@@ -1078,7 +951,7 @@ export default function AstrologyPage() {
               </button>
               {mode === "transit" && (
                 <button type="button" role="tab" aria-selected={activeTab === "timeline"} className={activeTab === "timeline" ? "active" : ""} onClick={() => setActiveTab("timeline")}>
-                  90 天行运 ({transitTimeline.length})
+                  90 天行运{activeTab === "timeline" ? ` (${transitTimeline.length})` : ""}
                 </button>
               )}
               {mode === "synastry" && (
@@ -1330,105 +1203,14 @@ export default function AstrologyPage() {
           </section>
         </div>
 
-        {/* Built-in Zhiwei AI 问盘 Section */}
-        <section id="astro-ai-chat" className="astro-ai-section" aria-label="星盘 AI 问盘">
-          <div className="astro-ai-head">
-            <div>
-              <span className="section-kicker">知微星盘 AI 问盘 · 直接读取当前星盘坐标与相位</span>
-              <h2>针对这张星盘直接提问</h2>
-            </div>
-            <ChatHeadControls
-              chartType="astrology"
-              activeThreadId={chatThreadId}
-              disabled={loading}
-              analysisMode={analysisMode}
-              onChangeAnalysisMode={setAnalysisMode}
-              aiProfile={aiProfile}
-              onChangeAiProfile={setAiProfile}
-              onLoadHistory={(thread, loadedMessages) => {
-                setChatThreadId(thread.id);
-                setMessages(loadedMessages);
-              }}
-              onNewChat={() => {
-                setMessages([]);
-                setChatThreadId(null);
-              }}
-            />
-          </div>
-
-          <div className="astro-preset-row">
-            {ASTRO_PRESETS.map((preset) => (
-              <button
-                key={preset.label}
-                type="button"
-                className="astro-preset-btn"
-                disabled={loading}
-                onClick={() => void askAi(preset.question)}
-              >
-                <i>{preset.mark}</i>
-                <span>{preset.label}</span>
-              </button>
-            ))}
-          </div>
-
-          {messages.length > 0 && (
-            <div className="astro-chat-messages chat-messages">
-              {messages.map((msg, idx) => (
-                <div key={idx} className={`chat-bubble ${msg.role === "user" ? "user" : "assistant"}`}>
-                  {msg.role === "user" ? (
-                    <p>{msg.content}</p>
-                  ) : (
-                    <>
-                      <FormattedAiAnswer
-                        value={msg.content || (loading && idx === messages.length - 1 ? "正在读取星盘结构与相位……" : "")}
-                        streaming={loading && idx === messages.length - 1}
-                      />
-                      {msg.content && (
-                        <div className="astro-answer-actions">
-                          <CopyButton text={msg.content} label="复制回答" />
-                          <SaveToTimelineButton
-                            category="life"
-                            chartLabel={natal.input.name}
-                            question={messages[idx - 1]?.content || `${natal.input.name} 星盘问盘`}
-                            answer={msg.content}
-                          />
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
-              ))}
-              <div ref={chatEndRef} />
-            </div>
-          )}
-
-          {chatNotice && <p className="timeline-form-error" role="alert">{chatNotice}</p>}
-
-          <form className="astro-chat-form" onSubmit={handleChatSubmit}>
-            <textarea
-              ref={composerRef}
-              rows={2}
-              maxLength={500}
-              value={question}
-              onChange={(e) => {
-                setQuestion(e.target.value);
-                resizeChatComposer(e.currentTarget);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  void askAi(question);
-                }
-              }}
-              placeholder="例如：结合我的太阳、月亮和土星落宫，分析近两年在职业转型上最需要注意什么？"
-            />
-            <button type="submit" className="astro-primary-btn" disabled={loading || !question.trim()}>
-              {loading ? "解读中…" : "发送提问 →"}
-            </button>
-          </form>
-
-          <AiAnswerDisclaimer />
-        </section>
+        {/* Isolated Memoized AI 问盘 Section (zero impact on wheel & tables during typing/streaming) */}
+        <AstroAiChat
+          natal={natal}
+          chartLabel={displayName}
+          mode={mode}
+          transitResult={transitResult}
+          synastryResult={synastryResult}
+        />
       </div>
 
       <MobileAiFloatButton targetId="astro-ai-chat" />

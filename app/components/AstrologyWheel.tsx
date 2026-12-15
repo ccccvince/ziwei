@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import {
   ZODIAC_SIGNS,
   normalizeDeg,
@@ -82,7 +82,113 @@ function spreadPlanets(planets: PlanetPlacement[], minGapDeg: number): PlacedGly
   return sorted;
 }
 
-export default function AstrologyWheel({
+const ZodiacRingLayer = memo(function ZodiacRingLayer({
+  asc,
+  size,
+  rOuterRim,
+  rZodiacIn,
+  rHouseRim,
+  rAspect,
+  isBiWheel,
+}: {
+  asc: number;
+  size: number;
+  rOuterRim: number;
+  rZodiacIn: number;
+  rHouseRim: number;
+  rAspect: number;
+  isBiWheel: boolean;
+}) {
+  const cx = size / 2;
+  const cy = size / 2;
+  const polar = (lon: number, r: number) => {
+    const rad = (180 - (lon - asc)) * DEG2RAD;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  };
+  const arcPath = (startLon: number, endLon: number, rOuter: number, rInner: number) => {
+    const p1 = polar(startLon, rOuter);
+    const p2 = polar(endLon, rOuter);
+    const p3 = polar(endLon, rInner);
+    const p4 = polar(startLon, rInner);
+    return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${rOuter} ${rOuter} 0 0 0 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)} A ${rInner} ${rInner} 0 0 1 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)} Z`;
+  };
+
+  return (
+    <g>
+      <circle cx={cx} cy={cy} r={rOuterRim} fill="url(#astroParchmentGlow)" stroke="#aa8a54" strokeWidth="1.6" />
+      {ZODIAC_SIGNS.map((sign) => {
+        const startLon = sign.index * 30;
+        const endLon = startLon + 30;
+        const midLon = startLon + 15;
+        const glyphPt = polar(midLon + 4.8, (rOuterRim + rZodiacIn) / 2);
+        const namePt = polar(midLon - 5.2, (rOuterRim + rZodiacIn) / 2);
+        return (
+          <g key={sign.id}>
+            <path
+              d={arcPath(startLon, endLon, rOuterRim, rZodiacIn)}
+              fill={ELEMENT_FILL[sign.element]}
+              stroke="rgba(170, 138, 84, 0.42)"
+              strokeWidth="0.9"
+            />
+            <text
+              x={glyphPt.x}
+              y={glyphPt.y}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize="15"
+              fontWeight="600"
+              fill={ELEMENT_TEXT[sign.element]}
+            >
+              {sign.glyph}
+            </text>
+            <text
+              x={namePt.x}
+              y={namePt.y}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize="10.5"
+              fontWeight="600"
+              fill="#444038"
+            >
+              {sign.shortName}
+            </text>
+            {[5, 10, 15, 20, 25].map((step) => {
+              const tickLen = step === 10 || step === 20 ? 5.5 : 3.2;
+              const a = polar(startLon + step, rZodiacIn);
+              const b = polar(startLon + step, rZodiacIn + tickLen);
+              return (
+                <line
+                  key={step}
+                  x1={a.x}
+                  y1={a.y}
+                  x2={b.x}
+                  y2={b.y}
+                  stroke="rgba(110, 96, 72, 0.35)"
+                  strokeWidth="0.7"
+                />
+              );
+            })}
+          </g>
+        );
+      })}
+      <circle cx={cx} cy={cy} r={rZodiacIn} fill="none" stroke="#244a44" strokeWidth="1.25" />
+      {isBiWheel && (
+        <circle
+          cx={cx}
+          cy={cy}
+          r={rHouseRim}
+          fill="rgba(255, 252, 245, 0.45)"
+          stroke="rgba(158, 59, 46, 0.45)"
+          strokeWidth="1.1"
+          strokeDasharray="3 2.5"
+        />
+      )}
+      <circle cx={cx} cy={cy} r={rAspect} fill="#fbf8f0" stroke="rgba(36, 74, 68, 0.45)" strokeWidth="1.1" />
+    </g>
+  );
+});
+
+const AstrologyWheel = memo(function AstrologyWheel({
   natal,
   outerChart,
   outerLabel,
@@ -153,15 +259,6 @@ export default function AstrologyWheel({
         ? selection.angleId
         : null;
 
-  const arcPath = (startLon: number, endLon: number, rOuter: number, rInner: number) => {
-    const p1 = polar(startLon, rOuter);
-    const p2 = polar(endLon, rOuter);
-    const p3 = polar(endLon, rInner);
-    const p4 = polar(startLon, rInner);
-    // Because zodiac goes counter-clockwise (increasing screen angle in +y down = decreasing rad -> sweep-flag 0)
-    return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${rOuter} ${rOuter} 0 0 0 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)} A ${rInner} ${rInner} 0 0 1 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)} Z`;
-  };
-
   const angleNodes: Array<{ id: AngleId; label: string; lon: number }> = [
     { id: "asc", label: "AC", lon: natal.angles.asc.longitude },
     { id: "mc", label: "MC", lon: natal.angles.mc.longitude },
@@ -186,84 +283,15 @@ export default function AstrologyWheel({
           </radialGradient>
         </defs>
 
-        {/* Warm Parchment Base Disc */}
-        <circle cx={cx} cy={cy} r={R_OUTER_RIM} fill="url(#astroParchmentGlow)" stroke="#aa8a54" strokeWidth="1.6" />
-
-        {/* 12 Zodiac Sign Sectors */}
-        {ZODIAC_SIGNS.map((sign) => {
-          const startLon = sign.index * 30;
-          const endLon = startLon + 30;
-          const midLon = startLon + 15;
-          const midPt = polar(midLon, (R_OUTER_RIM + R_ZODIAC_IN) / 2);
-          const glyphPt = polar(midLon + 4.8, (R_OUTER_RIM + R_ZODIAC_IN) / 2);
-          const namePt = polar(midLon - 5.2, (R_OUTER_RIM + R_ZODIAC_IN) / 2);
-          return (
-            <g key={sign.id}>
-              <path
-                d={arcPath(startLon, endLon, R_OUTER_RIM, R_ZODIAC_IN)}
-                fill={ELEMENT_FILL[sign.element]}
-                stroke="rgba(170, 138, 84, 0.42)"
-                strokeWidth="0.9"
-              />
-              <text
-                x={glyphPt.x}
-                y={glyphPt.y}
-                textAnchor="middle"
-                dominantBaseline="central"
-                fontSize="15"
-                fontWeight="600"
-                fill={ELEMENT_TEXT[sign.element]}
-              >
-                {sign.glyph}
-              </text>
-              <text
-                x={namePt.x}
-                y={namePt.y}
-                textAnchor="middle"
-                dominantBaseline="central"
-                fontSize="10.5"
-                fontWeight="600"
-                fill="#444038"
-              >
-                {sign.shortName}
-              </text>
-              {/* 5-degree & 10-degree graduation ticks inside zodiac inner rim */}
-              {[5, 10, 15, 20, 25].map((step) => {
-                const tickLen = step === 10 || step === 20 ? 5.5 : 3.2;
-                const a = polar(startLon + step, R_ZODIAC_IN);
-                const b = polar(startLon + step, R_ZODIAC_IN + tickLen);
-                return (
-                  <line
-                    key={step}
-                    x1={a.x}
-                    y1={a.y}
-                    x2={b.x}
-                    y2={b.y}
-                    stroke="rgba(110, 96, 72, 0.35)"
-                    strokeWidth="0.7"
-                  />
-                );
-              })}
-              {/* Keep midPt reference unused-warning free */}
-              <circle cx={midPt.x} cy={midPt.y} r="0" fill="none" />
-            </g>
-          );
-        })}
-
-        {/* Inner Structural Rings */}
-        <circle cx={cx} cy={cy} r={R_ZODIAC_IN} fill="none" stroke="#244a44" strokeWidth="1.25" />
-        {isBiWheel && (
-          <circle
-            cx={cx}
-            cy={cy}
-            r={R_HOUSE_RIM}
-            fill="rgba(255, 252, 245, 0.45)"
-            stroke="rgba(158, 59, 46, 0.45)"
-            strokeWidth="1.1"
-            strokeDasharray="3 2.5"
-          />
-        )}
-        <circle cx={cx} cy={cy} r={R_ASPECT} fill="#fbf8f0" stroke="rgba(36, 74, 68, 0.45)" strokeWidth="1.1" />
+        <ZodiacRingLayer
+          asc={asc}
+          size={size}
+          rOuterRim={R_OUTER_RIM}
+          rZodiacIn={R_ZODIAC_IN}
+          rHouseRim={R_HOUSE_RIM}
+          rAspect={R_ASPECT}
+          isBiWheel={isBiWheel}
+        />
 
         {/* 12 House Cusps & Numbers */}
         {natal.houses.map((cusp, idx) => {
@@ -316,7 +344,7 @@ export default function AstrologyWheel({
 
         {/* Four Angle Badges (AC / MC / DC / IC) */}
         {angleNodes.map((ang) => {
-          const p = polar(ang.lon, R_HOUSE_RIM - 12);
+          const p = polar(ang.lon, R_HOUSE_RIM - 6);
           const isSelected = selection?.kind === "angle" && selection.angleId === ang.id;
           return (
             <g
@@ -538,4 +566,6 @@ export default function AstrologyWheel({
       </div>
     </div>
   );
-}
+});
+
+export default AstrologyWheel;
