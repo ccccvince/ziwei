@@ -449,16 +449,13 @@ export default function ChemistryPage() {
 
   return (
     <main className="app-shell chemistry-shell">
-      <SubpageHeader title="二十七星宿关系 · 相处化学反应卡" activeKey="chemistry" useHeading />
+      <SubpageHeader title="二十七星宿 · 双人关系" activeKey="chemistry" useHeading />
 
       <div className="chemistry-container">
         <header className="chemistry-hero">
           <div className="chemistry-hero-text">
             <span className="section-kicker">唐代《宿曜经》二十七星宿 · 免费轻合盘 · 无需时辰也能测</span>
             <h2>测测你和 TA 是安坏、荣亲、危成还是业胎</h2>
-            <p>
-              依据传统二十七星宿「三九秘宿法」精准推算双方本命宿、谁是安星/坏星/荣星/亲星与近中远距离，并结合八字五行与紫微主星，生成一张高颜值「相处化学反应卡」，一键发给对方来合。
-            </p>
           </div>
           <div className="chemistry-hero-actions">
             <button type="button" className="chemistry-demo-btn" onClick={applyDemoPair}>
@@ -528,7 +525,7 @@ export default function ChemistryPage() {
 
               <div className="chemistry-submit-bar">
                 <button type="button" className="chemistry-primary-btn" onClick={() => runCalculation()}>
-                  生成相处化学反应卡 →
+                  生成双人关系 →
                 </button>
 
                 {!inviteInfo && (
@@ -552,7 +549,7 @@ export default function ChemistryPage() {
         </section>
 
         {result && (
-          <section id="chemistry-result" className="chemistry-result" aria-label="二十七星宿与相处化学反应结果">
+          <section id="chemistry-result" className="chemistry-result" aria-label="二十七星宿与双人关系结果">
             <article className="chemistry-card-hero">
               <div className="xiuyao-hero-layout">
                 <div className="xiuyao-hero-main">

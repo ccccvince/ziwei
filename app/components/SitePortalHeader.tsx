@@ -66,11 +66,6 @@ export default function SitePortalHeader({
               <span className="seal small" aria-hidden="true">知</span>
               <strong>知微</strong>
             </Link>
-            <span className="portal-utility-tagline">
-              <span>紫微斗数 · 四柱八字 · 周易起卦</span>
-              <i aria-hidden="true">|</i>
-              <span>见微知著 · 以古法观今事</span>
-            </span>
           </div>
 
           <div className="portal-utility-right">
@@ -103,7 +98,11 @@ export default function SitePortalHeader({
             <span className="seal" aria-hidden="true">知</span>
             <span className="portal-brand-text">
               <strong>知微</strong>
-              <small>ZHIWEI · 东方传统历法与命理研习台</small>
+              <small>
+                <span>紫微斗数 · 四柱八字 · 周易起卦</span>
+                <i aria-hidden="true">|</i>
+                <span>见微知著 · 以古法观今事</span>
+              </small>
             </span>
           </Link>
 
@@ -112,7 +111,7 @@ export default function SitePortalHeader({
               href="/chemistry"
               className={activeKey === "chemistry" ? "active" : ""}
             >
-              相处化学反应卡
+              双人关系
             </Link>
             <Link
               href="/cases?tab=timeline"

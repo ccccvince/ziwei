@@ -396,8 +396,8 @@ export default function PlayPage() {
           <Link href="/chemistry" className="play-feature-link-card">
             <span className="play-feature-seal" aria-hidden="true">契</span>
             <div>
-              <strong>相处化学反应卡</strong>
-              <small>免费轻合盘 · 测测双人角色分工与相处锦囊，可发链接邀 TA 来合</small>
+              <strong>双人关系</strong>
+              <small>二十七星宿安坏 / 荣亲 / 危成免费轻合盘，可发链接邀 TA 同测</small>
             </div>
             <i aria-hidden="true">›</i>
           </Link>

@@ -232,13 +232,15 @@ test("server-renders /chemistry and /cases timeline switcher", async () => {
   const chemRes = await request("/chemistry", { headers: { accept: "text/html" } });
   assert.equal(chemRes.status, 200);
   const chemHtml = await chemRes.text();
-  assert.match(chemHtml, /相处化学反应卡/);
-  assert.match(chemHtml, /生成相处化学反应卡/);
+  assert.match(chemHtml, /双人关系/);
+  assert.match(chemHtml, /生成双人关系/);
   assert.match(chemHtml, /试试示例组合/);
   assert.match(chemHtml, /二十七星宿/);
   assert.match(chemHtml, /安坏/);
   assert.match(chemHtml, /荣亲/);
   assert.match(chemHtml, /危成/);
+  assert.doesNotMatch(chemHtml, /相处化学反应卡/);
+  assert.doesNotMatch(chemHtml, /ZHIWEI · 东方传统历法与命理研习台/);
 
   const casesRes = await request("/cases", { headers: { accept: "text/html" } });
   assert.equal(casesRes.status, 200);

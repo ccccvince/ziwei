@@ -166,7 +166,7 @@ export default function VipSynastryModal({
                 </button>
                 <span aria-hidden="true">·</span>
                 <Link href="/chemistry" onClick={onClose} className="vip-chemistry-try-link">
-                  先免费测「相处化学反应卡」↗
+                  先免费测「双人关系」↗
                 </Link>
                 <span aria-hidden="true">·</span>
                 <button type="button" onClick={onClose}>
