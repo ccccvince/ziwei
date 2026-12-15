@@ -14,7 +14,113 @@ import {
   type ChemistryRelation,
   type ChemistryResult,
 } from "../../lib/chemistry";
+import { XIUYAO_27 } from "../../lib/xiuyao";
 import { loadSharedBirth } from "../../lib/client/shared-birth";
+
+const XIUYAO_GLOSSARY = [
+  { key: "anhuai", name: "安坏", tag: "强磁拉扯", desc: "一安一坏，极强宿命吸引与推拉破局" },
+  { key: "rongqin", name: "荣亲", tag: "家人暖意", desc: "一荣一亲，松弛滋养、像自家人般安心" },
+  { key: "weicheng", name: "危成", tag: "并肩成事", desc: "一危一成，理性互补、利于事业与现实成长" },
+  { key: "youshuai", name: "友衰", tag: "灵魂玩伴", desc: "一友一衰，精神同频、聊天解压快乐多" },
+  { key: "yetai", name: "业胎", tag: "三分周天", desc: "一业一胎，似曾相识的深层默契与羁绊" },
+  { key: "ming", name: "命之星", tag: "同宿照影", desc: "同落一宿，思维与软肋惊人相似的镜像" },
+] as const;
+
+function XiuyaoStarRing({
+  leftIndex,
+  rightIndex,
+  seal,
+  shortTag,
+  stepDistance,
+}: {
+  leftIndex: number;
+  rightIndex: number;
+  seal: string;
+  shortTag: string;
+  stepDistance: number;
+}) {
+  const cx = 130;
+  const cy = 130;
+  const ringR = 96;
+  const labelR = 115;
+  const angleOf = (i: number) => -Math.PI / 2 + (i * Math.PI * 2) / 27;
+  const lx = cx + Math.cos(angleOf(leftIndex)) * ringR;
+  const ly = cy + Math.sin(angleOf(leftIndex)) * ringR;
+  const rx = cx + Math.cos(angleOf(rightIndex)) * ringR;
+  const ry = cy + Math.sin(angleOf(rightIndex)) * ringR;
+
+  return (
+    <div className="xiuyao-ring-wrap" aria-label={`二十七星宿方位环：${shortTag}，相距 ${stepDistance} 宿`}>
+      <svg viewBox="0 0 260 260" className="xiuyao-ring-svg" role="img" aria-label={`${shortTag}星宿环图`}>
+        <circle cx={cx} cy={cy} r={ringR} fill="none" stroke="currentColor" strokeOpacity="0.18" strokeWidth="1.2" />
+        <circle cx={cx} cy={cy} r={ringR - 22} fill="none" stroke="currentColor" strokeOpacity="0.09" strokeWidth="1" strokeDasharray="3 3" />
+
+        {leftIndex !== rightIndex && (
+          <line
+            x1={lx}
+            y1={ly}
+            x2={rx}
+            y2={ry}
+            stroke="var(--cinnabar)"
+            strokeOpacity="0.58"
+            strokeWidth="1.8"
+            strokeDasharray="4 3"
+          />
+        )}
+
+        {XIUYAO_27.map((m) => {
+          const a = angleOf(m.index);
+          const x = cx + Math.cos(a) * ringR;
+          const y = cy + Math.sin(a) * ringR;
+          const tx = cx + Math.cos(a) * labelR;
+          const ty = cy + Math.sin(a) * labelR;
+          const isLeft = m.index === leftIndex;
+          const isRight = m.index === rightIndex;
+          const isBoth = isLeft && isRight;
+          return (
+            <g key={m.index}>
+              <circle
+                cx={x}
+                cy={y}
+                r={isBoth ? 6 : isLeft || isRight ? 5 : 2}
+                fill={isBoth ? "var(--gold)" : isLeft ? "var(--green)" : isRight ? "var(--cinnabar)" : "currentColor"}
+                fillOpacity={isLeft || isRight ? 1 : 0.28}
+              />
+              <text
+                x={tx}
+                y={ty}
+                textAnchor="middle"
+                dominantBaseline="central"
+                className={`xiuyao-ring-label${isLeft ? " is-left" : ""}${isRight ? " is-right" : ""}`}
+              >
+                {m.name.replace("宿", "")}
+              </text>
+            </g>
+          );
+        })}
+
+        <rect
+          x={cx - 26}
+          y={cy - 26}
+          width="52"
+          height="52"
+          rx="10"
+          fill="var(--cinnabar)"
+          stroke="rgba(255,249,237,0.45)"
+          strokeWidth="1.4"
+        />
+        <text x={cx} y={cy + 2} textAnchor="middle" dominantBaseline="central" className="xiuyao-ring-seal-text">
+          {seal}
+        </text>
+      </svg>
+      <div className="xiuyao-ring-legend">
+        <span><i className="dot-left" />甲方 {XIUYAO_27[leftIndex].name}</span>
+        <span><i className="dot-right" />乙方 {XIUYAO_27[rightIndex].name}</span>
+        <span>环距 {stepDistance} 宿</span>
+      </div>
+    </div>
+  );
+}
 
 function defaultPerson(name: string, year: string, month: string, day: string, hour: string, gender: "男" | "女"): ChemistryPersonInput {
   return {
@@ -38,9 +144,9 @@ function validatePerson(p: ChemistryPersonInput, label: string): string | null {
   if (!Number.isInteger(y) || y < 1900 || y > 2099) return `${label}出生年份请输入 1900–2099 之间的整数`;
   if (!Number.isInteger(m) || m < 1 || m > 12) return `${label}出生月份请输入 1–12`;
   if (!Number.isInteger(d) || d < 1 || d > 31) return `${label}出生日期请输入 1–31`;
-  if (!p.unknownHour) {
+  if (!p.unknownHour && p.hour.trim() !== "") {
     const h = Number(p.hour);
-    if (!Number.isInteger(h) || h < 0 || h > 23) return `${label}出生小时请输入 0–23，或勾选「不知时辰」`;
+    if (!Number.isInteger(h) || h < 0 || h > 23) return `${label}出生小时请输入 0–23，或留空/勾选「不知时辰」`;
   }
   return null;
 }
@@ -117,6 +223,11 @@ export default function ChemistryPage() {
     };
   }, []);
 
+  function normalizeForCalc(p: ChemistryPersonInput): ChemistryPersonInput {
+    const unknown = Boolean(p.unknownHour || !p.hour.trim());
+    return { ...p, unknownHour: unknown, hour: unknown ? "12" : p.hour };
+  }
+
   function runCalculation(nextRelation = relation) {
     setError("");
     setNotice("");
@@ -131,7 +242,7 @@ export default function ChemistryPage() {
       return;
     }
     try {
-      const card = calculateChemistryCard(left, right, nextRelation);
+      const card = calculateChemistryCard(normalizeForCalc(left), normalizeForCalc(right), nextRelation);
       setResult(card);
       setFormCollapsed(true);
       window.setTimeout(() => {
@@ -146,7 +257,7 @@ export default function ChemistryPage() {
     setRelation(next);
     if (result) {
       try {
-        setResult(calculateChemistryCard(left, right, next));
+        setResult(calculateChemistryCard(normalizeForCalc(left), normalizeForCalc(right), next));
       } catch {
         // Ignore if inputs were partially cleared while result was open.
       }
@@ -165,24 +276,26 @@ export default function ChemistryPage() {
       relation,
       hideBirth: hideBirthOnShare,
       ref: referralCode || undefined,
-      person: left,
+      person: normalizeForCalc(left),
     });
     const url = new URL(`${window.location.origin}/chemistry`);
     url.searchParams.set("invite", token);
     if (referralCode) url.searchParams.set("ref", referralCode);
     try {
       await navigator.clipboard.writeText(url.toString());
-      setNotice("专属邀合链接已复制！发给对方，TA 只需填自己的生日即可看到你们的相处化学反应卡。");
+      setNotice("专属星宿邀合链接已复制！发给对方，TA 只需填自己生日即可揭晓你们是安坏、荣亲还是危成。");
     } catch {
       setNotice(`请手动复制链接：${url.toString()}`);
     }
   }
 
   function applyDemoPair() {
+    // Curated demo pairs covering iconic 安坏 / 荣亲 / 危成 / 业胎
     const demos: Array<[ChemistryPersonInput, ChemistryPersonInput, ChemistryRelation]> = [
-      [defaultPerson("林青", "1996", "3", "21", "9", "女"), defaultPerson("陈屿", "1994", "11", "14", "19", "男"), "partner"],
+      [defaultPerson("林青", "1996", "3", "21", "9", "女"), defaultPerson("陈屿", "1995", "10", "8", "15", "男"), "partner"],
       [defaultPerson("小禾", "1998", "8", "5", "14", "女"), defaultPerson("阿宁", "1997", "1", "26", "7", "女"), "friend"],
       [defaultPerson("老周", "1991", "6", "12", "11", "男"), defaultPerson("苏言", "1995", "9", "29", "16", "女"), "work"],
+      [defaultPerson("沈宁", "2000", "4", "20", "18", "男"), defaultPerson("顾晚", "1999", "11", "11", "10", "女"), "partner"],
     ];
     const [a, b, rel] = demos[Math.floor(Math.random() * demos.length)];
     setInviteInfo(null);
@@ -212,7 +325,7 @@ export default function ChemistryPage() {
             <em>已填好 · 隐藏出生细节</em>
           </div>
           <p className="chemistry-masked-note">
-            对方已提前录入信息并选择隐藏具体出生日期，只需填写你的资料即可生成两人的相处化学反应卡。
+            对方已提前录入信息并选择隐藏具体出生日期，只需填写你的生日即可揭晓两人的星宿关系（安坏 / 荣亲 / 危成 / 友衰 / 业胎）。
           </p>
           <button
             type="button"
@@ -308,14 +421,14 @@ export default function ChemistryPage() {
             />
           </label>
           <label className="chemistry-field">
-            <span>时</span>
+            <span>时（选填）</span>
             <input
               type="number"
               inputMode="numeric"
               min={0}
               max={23}
               disabled={Boolean(person.unknownHour)}
-              placeholder={person.unknownHour ? "略" : "0-23"}
+              placeholder={person.unknownHour ? "略" : "选填"}
               value={person.unknownHour ? "" : person.hour}
               onChange={(e) => setPerson((prev) => ({ ...prev, hour: e.target.value }))}
             />
@@ -328,7 +441,7 @@ export default function ChemistryPage() {
             checked={Boolean(person.unknownHour)}
             onChange={(e) => setPerson((prev) => ({ ...prev, unknownHour: e.target.checked }))}
           />
-          <span>不知道对方准确出生时辰（按八字日柱与月令速测）</span>
+          <span>不知道出生时辰（星宿关系只需年月日，无需时辰即可精准推算）</span>
         </label>
       </div>
     );
@@ -336,15 +449,15 @@ export default function ChemistryPage() {
 
   return (
     <main className="app-shell chemistry-shell">
-      <SubpageHeader title="相处化学反应卡" activeKey="chemistry" useHeading />
+      <SubpageHeader title="二十七星宿关系 · 相处化学反应卡" activeKey="chemistry" useHeading />
 
       <div className="chemistry-container">
         <header className="chemistry-hero">
           <div className="chemistry-hero-text">
-            <span className="section-kicker">免费轻合盘 · 本地演算零上传 · 支持邀 TA 同测</span>
-            <h2>看看你们在一起会产生什么化学反应</h2>
+            <span className="section-kicker">唐代《宿曜经》二十七星宿 · 免费轻合盘 · 无需时辰也能测</span>
+            <h2>测测你和 TA 是安坏、荣亲、危成还是业胎</h2>
             <p>
-              结合双方八字日主、五行互补与紫微命宫主星，提炼成一张一眼看懂的相处角色卡——谁像军师、谁来点火、哪句最容易踩雷，一键出海报还能直接发给对方合。
+              依据传统二十七星宿「三九秘宿法」精准推算双方本命宿、谁是安星/坏星/荣星/亲星与近中远距离，并结合八字五行与紫微主星，生成一张高颜值「相处化学反应卡」，一键发给对方来合。
             </p>
           </div>
           <div className="chemistry-hero-actions">
@@ -359,8 +472,8 @@ export default function ChemistryPage() {
 
         {inviteInfo && (
           <div className="chemistry-invite-banner" role="status">
-            <strong>{inviteInfo.person.name || "你的好友"} 邀请你一起测一张「相处化学反应卡」</strong>
-            <span>下方已载入对方信息，只需填好你的出生日期，点击生成就能看到你们的化学反应。</span>
+            <strong>{inviteInfo.person.name || "你的好友"} 邀请你一起揭晓你们的「二十七星宿关系」</strong>
+            <span>下方已载入对方信息，只需填好你的出生日期，点击生成就能看到你们是安坏、荣亲、危成还是业胎。</span>
           </div>
         )}
 
@@ -384,8 +497,10 @@ export default function ChemistryPage() {
           {formCollapsed && result ? (
             <div className="chemistry-collapsed-bar">
               <div>
-                <strong>{result.left.name} × {result.right.name}</strong>
-                <span>{result.relationLabel} · {result.archetypeTitle}</span>
+                <strong>
+                  {result.left.name}（{result.left.mansionName} · {result.left.xiuyaoRoleTitle}） × {result.right.name}（{result.right.mansionName} · {result.right.xiuyaoRoleTitle}）
+                </strong>
+                <span>{result.archetypeTitle} · {result.relationLabel}</span>
               </div>
               <button type="button" onClick={() => setFormCollapsed(false)}>修改双方资料 ▾</button>
             </div>
@@ -437,27 +552,46 @@ export default function ChemistryPage() {
         </section>
 
         {result && (
-          <section id="chemistry-result" className="chemistry-result" aria-label="相处化学反应结果">
+          <section id="chemistry-result" className="chemistry-result" aria-label="二十七星宿与相处化学反应结果">
             <article className="chemistry-card-hero">
-              <div className="chemistry-card-top">
-                <span className="chemistry-seal" aria-hidden="true">{result.seal}</span>
-                <div>
-                  <span className="chemistry-rel-badge">{result.relationLabel}</span>
-                  <h3>{result.archetypeTitle}</h3>
+              <div className="xiuyao-hero-layout">
+                <div className="xiuyao-hero-main">
+                  <div className="xiuyao-badges-row">
+                    <span className="chemistry-rel-badge">{result.relationLabel}</span>
+                    <span className="xiuyao-dist-badge">{result.xiuyao.distanceLabel} · 相距 {result.xiuyao.stepDistance} 宿</span>
+                    <span className="xiuyao-bazi-badge">五行：{result.baziPairTitle}</span>
+                  </div>
+                  <h3 className="xiuyao-result-title">{result.archetypeTitle}</h3>
                   <p className="chemistry-subtitle">{result.archetypeSubtitle}</p>
+
+                  <div className="xiuyao-direction-banner">
+                    <strong>{result.xiuyao.directionSummary}</strong>
+                    <p>{result.xiuyao.distanceInsight}</p>
+                  </div>
                 </div>
+
+                <XiuyaoStarRing
+                  leftIndex={result.xiuyao.left.mansion.index}
+                  rightIndex={result.xiuyao.right.mansion.index}
+                  seal={result.seal}
+                  shortTag={result.xiuyao.shortTag}
+                  stepDistance={result.xiuyao.stepDistance}
+                />
               </div>
-              <p className="chemistry-oneliner">“{result.oneLiner}”</p>
 
               <div className="chemistry-duo-grid">
                 <div className="chemistry-duo-card is-left">
                   <div className="chemistry-duo-head">
-                    <strong>{result.left.name}</strong>
-                    <span className="chemistry-role-tag">{result.left.roleTitle}</span>
+                    <div>
+                      <strong>{result.left.name}</strong>
+                      <em className="xiuyao-mansion-chip">{result.left.mansionName} · {result.left.mansionFullName}</em>
+                    </div>
+                    <span className="chemistry-role-tag">{result.left.xiuyaoRoleTitle}</span>
                   </div>
                   <div className="chemistry-duo-meta">
-                    <span>{result.left.stemTag}</span>
-                    <span>{result.left.seasonTag}</span>
+                    <span>{result.left.mansionQuadrant}</span>
+                    <span>{result.left.mansionArchetype}</span>
+                    <span>八字 {result.left.stemTag}</span>
                     <span>{result.left.ziweiStarLabel}</span>
                   </div>
                   <p>{result.left.roleDesc}</p>
@@ -467,12 +601,16 @@ export default function ChemistryPage() {
 
                 <div className="chemistry-duo-card is-right">
                   <div className="chemistry-duo-head">
-                    <strong>{result.right.name}</strong>
-                    <span className="chemistry-role-tag is-warm">{result.right.roleTitle}</span>
+                    <div>
+                      <strong>{result.right.name}</strong>
+                      <em className="xiuyao-mansion-chip is-warm">{result.right.mansionName} · {result.right.mansionFullName}</em>
+                    </div>
+                    <span className="chemistry-role-tag is-warm">{result.right.xiuyaoRoleTitle}</span>
                   </div>
                   <div className="chemistry-duo-meta">
-                    <span>{result.right.stemTag}</span>
-                    <span>{result.right.seasonTag}</span>
+                    <span>{result.right.mansionQuadrant}</span>
+                    <span>{result.right.mansionArchetype}</span>
+                    <span>八字 {result.right.stemTag}</span>
                     <span>{result.right.ziweiStarLabel}</span>
                   </div>
                   <p>{result.right.roleDesc}</p>
@@ -483,8 +621,8 @@ export default function ChemistryPage() {
 
               <div className="chemistry-dims-block">
                 <div className="chemistry-dims-head">
-                  <h4>四维相处风格刻度</h4>
-                  <small>仅反映互动风格强弱，并非宿命打分</small>
+                  <h4>星宿 × 五行四维相处刻度</h4>
+                  <small>综合二十七星宿距离与八字干支互动，反映相处风格而非宿命打分</small>
                 </div>
                 <div className="chemistry-dims-grid">
                   {result.dimensions.map((dim) => (
@@ -505,7 +643,7 @@ export default function ChemistryPage() {
 
             <div className="chemistry-insights-grid">
               <article className="chemistry-insight-card is-highlight">
-                <h4>✦ 默契高光</h4>
+                <h4>✦ 宿缘高光</h4>
                 <ul>
                   {result.highlights.map((text, idx) => (
                     <li key={idx}>{text}</li>
@@ -514,7 +652,7 @@ export default function ChemistryPage() {
               </article>
 
               <article className="chemistry-insight-card is-pitfall">
-                <h4>⚡ 容易踩的小坑</h4>
+                <h4>⚡ 容易踩的雷</h4>
                 <ul>
                   {result.pitfalls.map((text, idx) => (
                     <li key={idx}>{text}</li>
@@ -523,7 +661,7 @@ export default function ChemistryPage() {
               </article>
 
               <article className="chemistry-insight-card is-tip">
-                <h4>🍵 相处锦囊</h4>
+                <h4>🍵 双向相处锦囊</h4>
                 <ul>
                   {result.tips.map((text, idx) => (
                     <li key={idx}>{text}</li>
@@ -534,10 +672,10 @@ export default function ChemistryPage() {
 
             <div className="chemistry-action-strip">
               <button type="button" className="chemistry-primary-btn" onClick={() => setPosterOpen(true)}>
-                生成分享海报 (PNG)
+                生成星宿关系海报 (PNG)
               </button>
               <button type="button" className="chemistry-secondary-btn" onClick={() => void copyInviteLink()}>
-                复制链接邀好友也来测
+                复制链接邀好友来测星宿
               </button>
               <Link href="/cases?tab=timeline" className="chemistry-secondary-btn">
                 去人生时间轴记一笔 ↗
@@ -549,10 +687,11 @@ export default function ChemistryPage() {
               open={evidenceOpen}
               onToggle={(e) => setEvidenceOpen(e.currentTarget.open)}
             >
-              <summary>查看真实盘面演算依据（八字日主 / 干支交叉关系）</summary>
+              <summary>查看《宿曜经》与八字双维演算依据</summary>
               <div className="chemistry-evidence-body">
-                <p><strong>日主互动：</strong>{result.evidence.dayMasterRelation}</p>
-                <p><strong>日支互动：</strong>{result.evidence.dayBranchRelation}</p>
+                <p><strong>二十七星宿依据：</strong>{result.evidence.xiuyaoBasis}</p>
+                <p><strong>八字日主互动：</strong>{result.evidence.dayMasterRelation}</p>
+                <p><strong>八字日支互动：</strong>{result.evidence.dayBranchRelation}</p>
                 {result.evidence.crossRelations.length > 0 && (
                   <div>
                     <strong>检出的双盘干支关系：</strong>
@@ -569,10 +708,10 @@ export default function ChemistryPage() {
 
             <aside className="chemistry-vip-bridge">
               <div>
-                <span className="section-kicker">想要更深的专业逐宫对照？</span>
+                <span className="section-kicker">看完星宿关系，想进一步追问细节？</span>
                 <h4>解锁完整双人「紫微 / 八字深度合盘」+ AI 多轮问答</h4>
                 <p>
-                  化学反应卡帮你一眼看清相处风格；若想进一步核对双方夫妻宫四化飞星、十神喜忌与未来流年交集，可直接使用知微深度合盘。
+                  二十七星宿一眼看清「安坏 / 荣亲 / 危成 / 友衰 / 业胎」底色；若想细看双方夫妻宫四化飞星、十神喜忌与未来流年走势，可直接体验知微深度合盘。
                 </p>
               </div>
               <div className="chemistry-vip-links">
@@ -582,6 +721,27 @@ export default function ChemistryPage() {
             </aside>
           </section>
         )}
+
+        <section className="xiuyao-glossary-section" aria-label="六大星宿关系速查">
+          <div className="xiuyao-glossary-head">
+            <h3>《宿曜经》六大星宿关系速览</h3>
+            <span>除命之星与业胎外，其余四大关系均分近 / 中 / 远三种距离</span>
+          </div>
+          <div className="xiuyao-glossary-grid">
+            {XIUYAO_GLOSSARY.map((item) => (
+              <div
+                key={item.key}
+                className={`xiuyao-glossary-card${result?.xiuyao.type === item.key ? " is-current" : ""}`}
+              >
+                <div>
+                  <strong>{item.name}</strong>
+                  <em>{item.tag}</em>
+                </div>
+                <p>{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
 
       {posterOpen && result && (

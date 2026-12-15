@@ -9,6 +9,12 @@ import {
   encodeChemistryInvite,
 } from "../lib/chemistry.ts";
 import { cleanAiExcerpt, getDateGanzhiMeta, isValidEventDate } from "../lib/timeline.ts";
+import {
+  calculateXiuyaoPair,
+  getNatalMansionFromLunar,
+  roleOfOffset,
+  XIUYAO_27,
+} from "../lib/xiuyao.ts";
 
 const databaseDirectory = mkdtempSync(join(tmpdir(), "zhiwei-timeline-"));
 process.env.SQLITE_PATH = join(databaseDirectory, "timeline.db");
@@ -82,7 +88,112 @@ test("chemistry engine computes authentic Bazi + Ziwei card for known and unknow
   assert.equal(workUnknownHour.relation, "work");
   assert.equal(workUnknownHour.left.hourKnown, false);
   assert.match(workUnknownHour.left.ziweiStarLabel, /未填时辰/);
-  assert.notEqual(workUnknownHour.tips[0], partner.tips[0]);
+  assert.notEqual(workUnknownHour.tips.join("\n"), partner.tips.join("\n"));
+
+  // Verify Xiuyao star relation integration & blank-hour support
+  assert.ok(partner.xiuyao.fullTitle.length >= 3);
+  assert.ok(partner.xiuyao.shortTag.length >= 2);
+  assert.match(partner.left.mansionName, /宿$/);
+  assert.match(partner.right.mansionName, /宿$/);
+  assert.match(partner.evidence.xiuyaoBasis, /《宿曜经》/);
+  const blankHourCard = calculateChemistryCard(
+    { ...left, hour: "", unknownHour: false },
+    { ...right, hour: "", unknownHour: false },
+    "partner",
+  );
+  assert.equal(blankHourCard.left.hourKnown, false);
+  assert.equal(blankHourCard.xiuyao.fullTitle, partner.xiuyao.fullTitle);
+  assert.equal(blankHourCard.left.mansionName, partner.left.mansionName);
+  assert.equal(blankHourCard.right.mansionName, partner.right.mansionName);
+});
+
+test("canonical 27-mansion Xiuyao engine matches 《宿曜经》 across all 27 offsets and swap symmetry", () => {
+  assert.equal(XIUYAO_27.length, 27);
+  // Canonical lunar month day-1 anchors: 正月起室、二月起奎、三月起胃、八月起角、十二月起虚
+  assert.equal(getNatalMansionFromLunar(1, 1).mansion.name, "室宿");
+  assert.equal(getNatalMansionFromLunar(1, 5).mansion.name, "胃宿");
+  assert.equal(getNatalMansionFromLunar(2, 1).mansion.name, "奎宿");
+  assert.equal(getNatalMansionFromLunar(8, 1).mansion.name, "角宿");
+  assert.equal(getNatalMansionFromLunar(12, 1).mansion.name, "虚宿");
+  assert.equal(getNatalMansionFromLunar(6, 1, true).mansion.name, "鬼宿");
+  assert.match(getNatalMansionFromLunar(6, 1, true).lunarLabel, /^农历闰六月初一$/);
+
+  // Reciprocal role mapping across all 27 offsets
+  const reciprocal = {
+    命: "命",
+    业: "胎",
+    胎: "业",
+    荣: "亲",
+    亲: "荣",
+    友: "衰",
+    衰: "友",
+    安: "坏",
+    坏: "安",
+    危: "成",
+    成: "危",
+  };
+  const counts = { ming: 0, yetai: 0, rongqin: 0, youshuai: 0, anhuai: 0, weicheng: 0 };
+  const distanceCounts = { same: 0, yetai: 0, near: 0, mid: 0, far: 0 };
+
+  // Lunar 8/1 is 角宿 (index 0); Lunar 8/(1+d) walks indices 0..26 consecutively
+  for (let d = 0; d < 27; d++) {
+    const forwardRole = roleOfOffset(d);
+    const backwardRole = roleOfOffset((27 - d) % 27);
+    assert.equal(backwardRole, reciprocal[forwardRole], `non-reciprocal roles at offset ${d}`);
+
+    const a = { name: "甲", calendar: "lunar", year: 2024, month: 8, day: 1 };
+    const b = { name: "乙", calendar: "lunar", year: 2024, month: 8, day: 1 + d };
+    const pair = calculateXiuyaoPair(a, b);
+    const swapped = calculateXiuyaoPair(b, a);
+
+    assert.equal(pair.offset, d);
+    assert.equal(pair.stepDistance, Math.min(d, 27 - d));
+    assert.equal(pair.rightRoleForLeft, forwardRole);
+    assert.equal(pair.leftRoleForRight, backwardRole);
+
+    // Swapping A and B preserves type/distance/title and swaps directional roles
+    assert.equal(swapped.type, pair.type);
+    assert.equal(swapped.distance, pair.distance);
+    assert.equal(swapped.fullTitle, pair.fullTitle);
+    assert.equal(swapped.shortTag, pair.shortTag);
+    assert.equal(swapped.leftRoleForRight, pair.rightRoleForLeft);
+    assert.equal(swapped.rightRoleForLeft, pair.leftRoleForRight);
+
+    counts[pair.type]++;
+    distanceCounts[pair.distance]++;
+  }
+
+  assert.deepEqual(counts, { ming: 1, yetai: 2, rongqin: 6, youshuai: 6, anhuai: 6, weicheng: 6 });
+  assert.deepEqual(distanceCounts, { same: 1, yetai: 2, near: 8, mid: 8, far: 8 });
+
+  // Spot-check classic named examples starting from 角宿 (8/1)
+  const nearAnhuai = calculateXiuyaoPair(
+    { name: "甲", calendar: "lunar", year: 2024, month: 8, day: 1 }, // 角(0)
+    { name: "乙", calendar: "lunar", year: 2024, month: 8, day: 4 }, // 房(3)
+  );
+  assert.equal(nearAnhuai.type, "anhuai");
+  assert.equal(nearAnhuai.distance, "near");
+  assert.equal(nearAnhuai.shortTag, "近安坏");
+  assert.equal(nearAnhuai.fullTitle, "近距离安坏关系");
+  assert.equal(nearAnhuai.rightRoleTitle, "安星");
+  assert.equal(nearAnhuai.leftRoleTitle, "坏星");
+
+  const midWeicheng = calculateXiuyaoPair(
+    { name: "甲", calendar: "lunar", year: 2024, month: 8, day: 1 }, // 角(0)
+    { name: "乙", calendar: "lunar", year: 2024, month: 8, day: 6 }, // 尾(5)
+  );
+  assert.equal(midWeicheng.type, "weicheng");
+  assert.equal(midWeicheng.distance, "mid");
+  assert.equal(midWeicheng.shortTag, "中危成");
+
+  const yetai = calculateXiuyaoPair(
+    { name: "甲", calendar: "lunar", year: 2024, month: 8, day: 1 }, // 角(0)
+    { name: "乙", calendar: "lunar", year: 2024, month: 8, day: 10 }, // 虚(9)
+  );
+  assert.equal(yetai.type, "yetai");
+  assert.equal(yetai.distance, "yetai");
+  assert.equal(yetai.rightRoleTitle, "业星");
+  assert.equal(yetai.leftRoleTitle, "胎星");
 });
 
 test("chemistry invite codec roundtrips Chinese nicknames and rejects tampered tokens", () => {
@@ -124,6 +235,10 @@ test("server-renders /chemistry and /cases timeline switcher", async () => {
   assert.match(chemHtml, /相处化学反应卡/);
   assert.match(chemHtml, /生成相处化学反应卡/);
   assert.match(chemHtml, /试试示例组合/);
+  assert.match(chemHtml, /二十七星宿/);
+  assert.match(chemHtml, /安坏/);
+  assert.match(chemHtml, /荣亲/);
+  assert.match(chemHtml, /危成/);
 
   const casesRes = await request("/cases", { headers: { accept: "text/html" } });
   assert.equal(casesRes.status, 200);

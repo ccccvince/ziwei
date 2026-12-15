@@ -9233,3 +9233,221 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
     top: 86px;
   }
 }
+
+
+/* ==========================================================================
+   二十七星宿关系环图 & 角色卡样式 (/chemistry)
+   ========================================================================== */
+.xiuyao-hero-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: 20px;
+  align-items: center;
+}
+.xiuyao-hero-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.xiuyao-badges-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.xiuyao-dist-badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cinnabar) 14%, transparent);
+  color: var(--cinnabar);
+}
+.xiuyao-bazi-badge {
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--green-light) 70%, transparent);
+  color: var(--green);
+}
+.xiuyao-result-title {
+  margin: 2px 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(24px, 3.4vw, 31px);
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+.xiuyao-direction-banner {
+  margin-top: 6px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--cinnabar);
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--paper-deep) 56%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.xiuyao-direction-banner strong {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.xiuyao-direction-banner p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.xiuyao-ring-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.xiuyao-ring-svg {
+  width: 236px;
+  height: 236px;
+  color: var(--ink);
+  overflow: visible;
+}
+.xiuyao-ring-label {
+  font-family: var(--font-serif);
+  font-size: 9px;
+  fill: var(--ink-soft);
+  opacity: 0.72;
+}
+.xiuyao-ring-label.is-left {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--green);
+  opacity: 1;
+}
+.xiuyao-ring-label.is-right {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--cinnabar);
+  opacity: 1;
+}
+.xiuyao-ring-seal-text {
+  font-family: var(--font-kai);
+  font-size: 28px;
+  font-weight: 700;
+  fill: #fff9ed;
+}
+.xiuyao-ring-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+.xiuyao-ring-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.xiuyao-ring-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.xiuyao-ring-legend .dot-left { background: var(--green); }
+.xiuyao-ring-legend .dot-right { background: var(--cinnabar); }
+
+.xiuyao-mansion-chip {
+  display: inline-block;
+  margin-left: 8px;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green);
+}
+.xiuyao-mansion-chip.is-warm {
+  color: var(--cinnabar);
+}
+
+.xiuyao-glossary-section {
+  margin-top: 6px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--paper) 75%, rgba(255, 255, 255, 0.5));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.xiuyao-glossary-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.xiuyao-glossary-head h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 16px;
+}
+.xiuyao-glossary-head span {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.xiuyao-glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.xiuyao-glossary-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 12px;
+  background: color-mix(in srgb, var(--paper) 88%, #ffffff);
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.xiuyao-glossary-card.is-current {
+  border-color: var(--cinnabar);
+  background: color-mix(in srgb, var(--cinnabar) 7%, var(--paper));
+}
+.xiuyao-glossary-card > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.xiuyao-glossary-card strong {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  color: var(--ink);
+}
+.xiuyao-glossary-card em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--gold);
+}
+.xiuyao-glossary-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 768px) {
+  .xiuyao-hero-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .xiuyao-ring-svg {
+    width: 212px;
+    height: 212px;
+  }
+  .xiuyao-glossary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

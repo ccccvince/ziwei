@@ -1,5 +1,6 @@
 import { analyzeBaziSynastry, calculateBazi, tenGodOf, type BaziChart, type BaziForm } from "./bazi/calculate.ts";
 import { createChart, type EngineChart, type ZiweiForm } from "./ziwei/chart-engine.ts";
+import { calculateXiuyaoPair, type XiuyaoPairResult } from "./xiuyao.ts";
 
 export type ChemistryRelation = "partner" | "friend" | "work" | "family";
 
@@ -26,6 +27,13 @@ export type ChemistryInvitePayload = {
 
 export type ChemistryPersonaSummary = {
   name: string;
+  mansionName: string;
+  mansionFullName: string;
+  mansionQuadrant: string;
+  mansionArchetype: string;
+  mansionTraits: string;
+  xiuyaoRoleTitle: string;
+  lunarLabel: string;
   dayStem: string;
   dayElement: string;
   dayYinYang: string;
@@ -49,9 +57,11 @@ export type ChemistryDimension = {
 export type ChemistryResult = {
   relation: ChemistryRelation;
   relationLabel: string;
+  xiuyao: XiuyaoPairResult;
   seal: string;
   archetypeTitle: string;
   archetypeSubtitle: string;
+  baziPairTitle: string;
   oneLiner: string;
   left: ChemistryPersonaSummary;
   right: ChemistryPersonaSummary;
@@ -61,6 +71,7 @@ export type ChemistryResult = {
   pitfalls: string[];
   tips: string[];
   evidence: {
+    xiuyaoBasis: string;
     dayMasterRelation: string;
     dayBranchRelation: string;
     crossRelations: string[];
@@ -211,6 +222,8 @@ function summarizePersona(
   fallbackName: string,
   bazi: BaziChart,
   ziwei: EngineChart | null,
+  xiuyaoSide: XiuyaoPairResult["left"],
+  xiuyaoRoleTitle: string,
   relation: ChemistryRelation,
 ): ChemistryPersonaSummary {
   const stem = bazi.dayMaster.gan;
@@ -219,9 +232,9 @@ function summarizePersona(
   const sortedElements = [...bazi.elements].sort((a, b) => b.value - a.value);
   const topElement = sortedElements[0]?.name ?? bazi.dayMaster.element;
 
-  let ziweiStarLabel = "未填时辰 · 以八字为主";
+  let ziweiStarLabel = "未填时辰 · 以星宿与八字为主";
   let roleTitle = relation === "work" ? stemInfo.workRole : stemInfo.partnerRole;
-  let roleDesc = stemInfo.style;
+  let roleDesc = `${xiuyaoSide.mansion.traits}`;
 
   if (ziwei && !person.unknownHour) {
     const ming = getZiweiMingLead(ziwei);
@@ -229,12 +242,19 @@ function summarizePersona(
     const zMeta = ZIWEI_ROLE_GROUP[ming.leadStar];
     if (zMeta) {
       roleTitle = relation === "work" ? zMeta.role : `${zMeta.role} · ${stemInfo.partnerRole.slice(0, 2)}`;
-      roleDesc = `${zMeta.trait}；${stemInfo.style}`;
+      roleDesc = `${xiuyaoSide.mansion.traits}；紫微${ming.label}呈「${zMeta.trait}」之象。`;
     }
   }
 
   return {
     name: person.name.trim() || fallbackName,
+    mansionName: xiuyaoSide.mansion.name,
+    mansionFullName: xiuyaoSide.mansion.fullName,
+    mansionQuadrant: xiuyaoSide.mansion.quadrant,
+    mansionArchetype: xiuyaoSide.mansion.archetype,
+    mansionTraits: xiuyaoSide.mansion.traits,
+    xiuyaoRoleTitle,
+    lunarLabel: xiuyaoSide.lunarLabel,
     dayStem: stem,
     dayElement: bazi.dayMaster.element,
     dayYinYang: bazi.dayMaster.yinYang,
@@ -254,10 +274,37 @@ function clamp(n: number, min = 36, max = 96) {
 }
 
 export function calculateChemistryCard(
-  leftInput: ChemistryPersonInput,
-  rightInput: ChemistryPersonInput,
+  rawLeftInput: ChemistryPersonInput,
+  rawRightInput: ChemistryPersonInput,
   relation: ChemistryRelation = "partner",
 ): ChemistryResult {
+  const leftInput: ChemistryPersonInput = {
+    ...rawLeftInput,
+    unknownHour: Boolean(rawLeftInput.unknownHour || !String(rawLeftInput.hour ?? "").trim()),
+  };
+  const rightInput: ChemistryPersonInput = {
+    ...rawRightInput,
+    unknownHour: Boolean(rawRightInput.unknownHour || !String(rawRightInput.hour ?? "").trim()),
+  };
+  const xiuyao = calculateXiuyaoPair(
+    {
+      name: leftInput.name,
+      calendar: leftInput.calendar,
+      year: Number(leftInput.year),
+      month: Number(leftInput.month),
+      day: Number(leftInput.day),
+      isLeap: leftInput.isLeap,
+    },
+    {
+      name: rightInput.name,
+      calendar: rightInput.calendar,
+      year: Number(rightInput.year),
+      month: Number(rightInput.month),
+      day: Number(rightInput.day),
+      isLeap: rightInput.isLeap,
+    },
+  );
+
   const leftBazi = calculateBazi(toBaziForm(leftInput));
   const rightBazi = calculateBazi(toBaziForm(rightInput));
   const synastry = analyzeBaziSynastry(leftBazi, rightBazi);
@@ -265,8 +312,8 @@ export function calculateChemistryCard(
   const leftZiwei = leftInput.unknownHour ? null : createChart(toZiweiForm(leftInput));
   const rightZiwei = rightInput.unknownHour ? null : createChart(toZiweiForm(rightInput));
 
-  const left = summarizePersona(leftInput, "甲方", leftBazi, leftZiwei, relation);
-  const right = summarizePersona(rightInput, "乙方", rightBazi, rightZiwei, relation);
+  const left = summarizePersona(leftInput, "甲方", leftBazi, leftZiwei, xiuyao.left, xiuyao.leftRoleTitle, relation);
+  const right = summarizePersona(rightInput, "乙方", rightBazi, rightZiwei, xiuyao.right, xiuyao.rightRoleTitle, relation);
 
   const pairKey = `${left.dayElement}-${right.dayElement}`;
   const baseArchetype = PAIR_ARCHETYPES[pairKey] ?? PAIR_ARCHETYPES["木-火"];
@@ -287,162 +334,161 @@ export function calculateChemistryCard(
   const positiveCrossCount = (crossJoined.match(/六合|三合|五合/g) ?? []).length;
   const frictionCrossCount = (crossJoined.match(/六冲|相刑|相害|相破/g) ?? []).length;
 
-  // Element complementarity (sum of absolute % differences)
   const elementDiff = leftBazi.elements.reduce((acc, el) => {
     const other = rightBazi.elements.find((x) => x.name === el.name)?.percent ?? 0;
     return acc + Math.abs(el.percent - other);
   }, 0);
 
-  // Compute 4 style dimensions (grounded in real chart interactions, framed as style scales)
+  // Fuse Xiuyao relation + distance weight with Bazi interactions
+  const distBoost = xiuyao.distance === "near" ? 10 : xiuyao.distance === "mid" ? 5 : xiuyao.distance === "yetai" || xiuyao.distance === "same" ? 12 : 0;
+  const xiuyaoResonance =
+    xiuyao.type === "rongqin" ? 16
+    : xiuyao.type === "yetai" ? 18
+    : xiuyao.type === "ming" ? 17
+    : xiuyao.type === "youshuai" ? 14
+    : xiuyao.type === "anhuai" ? 12
+    : 10;
+  const xiuyaoComplement =
+    xiuyao.type === "weicheng" ? 18
+    : xiuyao.type === "anhuai" ? 14
+    : xiuyao.type === "rongqin" ? 12
+    : xiuyao.type === "yetai" ? 10
+    : xiuyao.type === "youshuai" ? 8
+    : 4;
+  const xiuyaoFlow =
+    xiuyao.type === "rongqin" ? 16
+    : xiuyao.type === "youshuai" ? 14
+    : xiuyao.type === "ming" ? 10
+    : xiuyao.type === "yetai" ? 9
+    : xiuyao.type === "weicheng" ? 6
+    : -6;
+  const xiuyaoSpark =
+    xiuyao.type === "anhuai" ? 24 + (xiuyao.distance === "near" ? 10 : xiuyao.distance === "mid" ? 5 : 0)
+    : xiuyao.type === "weicheng" ? 14
+    : xiuyao.type === "yetai" ? 12
+    : xiuyao.type === "ming" ? 10
+    : xiuyao.type === "youshuai" ? 6
+    : 2;
+
   const resonance = clamp(
-    64
-      + (stemCombo ? 18 : 0)
-      + (isGenerating ? 12 : isSameElement ? 10 : 0)
-      + (hasDayLiuHe ? 12 : hasDaySanHe ? 8 : 0)
-      + Math.min(8, positiveCrossCount * 3)
-      - (hasDayChong ? 8 : 0),
+    54
+      + xiuyaoResonance
+      + Math.round(distBoost * 0.6)
+      + (stemCombo ? 12 : 0)
+      + (isGenerating ? 8 : isSameElement ? 6 : 0)
+      + (hasDayLiuHe ? 8 : hasDaySanHe ? 5 : 0)
+      + Math.min(6, positiveCrossCount * 2)
+      - (hasDayChong ? 6 : 0),
   );
 
   const complement = clamp(
-    56
-      + (isYinYangOpposite ? 11 : 0)
-      + (isGenerating ? 10 : isControlling ? 13 : -4)
-      + Math.min(18, Math.round(elementDiff / 4.5))
-      + (left.topElement !== right.topElement ? 8 : -4),
+    50
+      + xiuyaoComplement
+      + (isYinYangOpposite ? 8 : 0)
+      + (isGenerating ? 8 : isControlling ? 10 : -2)
+      + Math.min(14, Math.round(elementDiff / 5))
+      + (left.topElement !== right.topElement ? 6 : -3),
   );
 
   const flow = clamp(
-    68
-      + (isGenerating ? 10 : isSameElement ? 6 : -6)
-      + (hasDayLiuHe || hasDaySanHe ? 10 : 0)
-      + (leftBazi.monthCommand.element === rightBazi.monthCommand.element ? 7 : GENERATES[leftBazi.monthCommand.element] === rightBazi.monthCommand.element || GENERATES[rightBazi.monthCommand.element] === leftBazi.monthCommand.element ? 6 : 0)
-      - (hasDayChong ? 14 : 0)
-      - (hasDayXingHai ? 8 : 0)
-      - Math.min(10, frictionCrossCount * 2),
+    58
+      + xiuyaoFlow
+      + (isGenerating ? 8 : isSameElement ? 5 : -4)
+      + (hasDayLiuHe || hasDaySanHe ? 8 : 0)
+      + (leftBazi.monthCommand.element === rightBazi.monthCommand.element ? 6 : 0)
+      - (hasDayChong ? 12 : 0)
+      - (hasDayXingHai ? 6 : 0)
+      - Math.min(8, frictionCrossCount * 2),
   );
 
   const spark = clamp(
-    44
-      + (isControlling ? 18 : 0)
-      + (hasDayChong ? 18 : 0)
-      + (hasDayXingHai ? 10 : 0)
-      + (stemCombo ? 8 : 0)
-      + Math.min(14, frictionCrossCount * 3)
-      + (isSameElement && left.dayYinYang === "阳" ? 8 : 0),
+    36
+      + xiuyaoSpark
+      + (isControlling ? 12 : 0)
+      + (hasDayChong ? 12 : 0)
+      + (hasDayXingHai ? 8 : 0)
+      + (stemCombo ? 6 : 0)
+      + Math.min(10, frictionCrossCount * 2),
   );
 
   const leftSeesRight = tenGodOf(left.dayStem, right.dayStem);
   const rightSeesLeft = tenGodOf(right.dayStem, left.dayStem);
 
   const relationMeta = CHEMISTRY_RELATIONS.find((r) => r.id === relation) ?? CHEMISTRY_RELATIONS[0];
-  const archetypeTitle = stemCombo ? `${baseArchetype.title.split(" · ")[0]} · ${stemCombo.name}` : baseArchetype.title;
-  const archetypeSubtitle = stemCombo ? stemCombo.vibe : baseArchetype.subtitle;
+  const baziPairTitle = stemCombo ? `${baseArchetype.title.split(" · ")[0]} · ${stemCombo.name}` : baseArchetype.title;
+  const archetypeTitle = xiuyao.fullTitle;
+  const archetypeSubtitle = xiuyao.vibeTagline;
 
-  const roleDynamic = `${left.name}偏向「${left.roleTitle}」（${left.stemTag}），${right.name}偏向「${right.roleTitle}」（${right.stemTag}）；在相处中，${left.name}眼里的${right.name}带有「${leftSeesRight}」气息，而${right.name}眼里的${left.name}带有「${rightSeesLeft}」气息。`;
+  const roleDynamic = `${xiuyao.coreDynamic} 同时结合八字日主（${left.name}${left.dayStem}${left.dayElement} × ${right.name}${right.dayStem}${right.dayElement}），呈「${baziPairTitle}」之象，彼此眼中的气质偏「${leftSeesRight} / ${rightSeesLeft}」。`;
 
-  const highlights: string[] = [];
+  const highlights: string[] = [...xiuyao.highlights];
   if (stemCombo) {
-    highlights.push(`天干遇「${stemCombo.name}」：第一次深聊就容易产生“被接住”的感觉，${stemCombo.vibe}。`);
+    highlights.push(`八字天干再遇「${stemCombo.name}」：在星宿牵引之外，现实沟通与分工也很容易自然接上拍子。`);
   } else if (isGenerating) {
     const giver = GENERATES[left.dayElement] === right.dayElement ? left.name : right.name;
     const receiver = giver === left.name ? right.name : left.name;
-    highlights.push(`五行相生循环：${giver}天然容易给${receiver}提供启发与情绪托举，${receiver}的反馈又能让${giver}很有成就感。`);
-  } else if (isSameElement) {
-    highlights.push(`双${left.dayElement}同频共振：底层价值判断相近，不用过多解释背景就能接上彼此的话茬。`);
+    highlights.push(`五行相生加持：${giver}天然容易给${receiver}提供启发与托举，${baseArchetype.oneLiner}`);
   } else {
-    highlights.push(`异频互补视野：两人看同一件事的切入点完全不同，遇到卡点时最容易帮彼此打开盲区。`);
+    highlights.push(`八字「${baziPairTitle}」：${baseArchetype.oneLiner}`);
   }
 
-  if (hasDayLiuHe || hasDaySanHe) {
-    highlights.push(`日支「${left.dayBranch}×${right.dayBranch}」带合意：日常私下相处比较放松，很多小默契不需要刻意经营。`);
-  } else if (left.topElement !== right.topElement) {
-    highlights.push(`五行能量互补（${left.name}偏${left.topElement}、${right.name}偏${right.topElement}）：一个擅长的环节，刚好能补上另一方最耗神的短板。`);
-  } else {
-    highlights.push(`节奏感一致（均偏${left.topElement}气）：在消费观、时间节奏或审美偏好上更容易一拍即合。`);
-  }
-
-  if (relation === "partner") {
-    highlights.push(isYinYangOpposite
-      ? "一阴一阳的节奏差，让亲密相处既保有新鲜感，又容易形成「一个主外拿主意、一个主内顾感受」的默契。"
-      : "同阴阳的表达节奏很直接，双方都更看重平等与坦诚，适合做并肩前行的长期拍档。");
-  } else if (relation === "work") {
-    highlights.push(`${left.name}（${left.roleTitle}）与${right.name}（${right.roleTitle}）组合推进项目时，只要前期把权责划清，配合效率会非常高。`);
-  } else if (relation === "friend") {
-    highlights.push("做朋友最大的舒服点在于「各有主线、聚散自如」，隔一段时间不见再约依然不生分。");
-  } else {
-    highlights.push("作为家人亲友，彼此其实都在用自己的方式关心对方，只是表达偏重不同——看见对方的「动作语言」会瞬间暖很多。");
-  }
-
-  const pitfalls: string[] = [];
+  const pitfalls: string[] = [...xiuyao.pitfalls];
   if (hasDayChong || hasDayXingHai) {
-    pitfalls.push(`日支「${left.dayBranch}×${right.dayBranch}」带张力（${dayBranchEvidence}）：越熟悉越容易在生活习惯、作息或临场反应速度上互相嫌弃。`);
-  } else if (isControlling) {
-    pitfalls.push(`${left.dayElement}与${right.dayElement}相克张力：一方给出的「理性建议」，在另一方听来偶尔会像「否定或催促」。`);
-  } else if (isSameElement) {
-    pitfalls.push(`双${left.dayElement}都很有主见：平时很合拍，一旦都在气头上，容易谁也不肯先给台阶下。`);
-  } else {
-    pitfalls.push("相生关系虽温和，但付出更多的一方容易憋在心里等对方主动察觉，久了会悄悄攒小委屈。");
-  }
-
-  if (relation === "work") {
-    pitfalls.push("共事时最怕「默认对方懂了」——把截止时间、交付标准和谁拍板提前写清楚，能省掉八成内耗。");
-  } else if (relation === "partner") {
-    pitfalls.push("吵架或冷战时节奏可能不同步：一个想立刻把话说开，另一个需要先安静 20 分钟消化情绪。");
-  } else if (relation === "friend") {
-    pitfalls.push("聊天很投机时容易互相倒太多情绪，偶尔也给彼此留一点「今天不想给建议，只想听你说」的轻松空间。");
-  } else {
-    pitfalls.push("越亲近越容易省掉客气话，好心提醒如果带着着急语气，反而容易触发对方的防御心。");
-  }
-
-  const tips: string[] = [];
-  if (relation === "partner") {
-    tips.push(`遇到意见不合先约定「暂停暗号」：给情绪留 15 分钟冷却，再聊“我希望我们一起解决什么”，而非翻旧账。`);
-    tips.push(`善用你们的互补优势：把需要${left.topElement === "金" || left.topElement === "火" ? "拍板推进" : "细心沟通"}的事多交给${left.name}，把需要${right.topElement === "土" || right.topElement === "水" ? "兜底复盘" : "打开局面"}的环节交给${right.name}。`);
+    pitfalls.push(`八字日支「${left.dayBranch}×${right.dayBranch}」带张力（${dayBranchEvidence}）：生活习惯或临场节奏容易一快一慢，提前对齐预期更省力。`);
   } else if (relation === "work") {
-    tips.push(`开会定分工时直接按角色来：${left.name}适合偏「${left.roleTitle}」视角，${right.name}适合偏「${right.roleTitle}」视角，避免两人同时盯同一处细节。`);
-    tips.push("给反馈时先说肯定的一点，再给具体修改建议，比泛泛评价高效得多。");
+    pitfalls.push("共事协作最怕靠默契猜进度——把权责边界与时间节点落到纸面，能省掉八成内耗。");
+  }
+
+  const tips: string[] = [
+    xiuyao.leftAdvice,
+    xiuyao.rightAdvice,
+  ];
+  if (relation === "partner") {
+    tips.push("遇到情绪拉扯先约定「15 分钟冷静暗号」，情绪落地后再聊具体做法，比冷战或硬碰硬管用十倍。");
+  } else if (relation === "work") {
+    tips.push(`共事分工可按角色错位：${left.name}发挥「${left.roleTitle}」优势，${right.name}发挥「${right.roleTitle}」优势，少在同一处细节内耗。`);
   } else if (relation === "friend") {
-    tips.push("想约对方时直接给两个具体时间或地点选项，比“改天约”更容易成行。");
-    tips.push("对方倾诉时先问一句「你需要我帮你分析，还是陪你吐槽」，默契度立刻翻倍。");
+    tips.push("对方倾诉时先问一句「要我帮你出主意，还是陪你一起吐槽」，朋友默契度直接拉满。");
   } else {
-    tips.push("把「你怎么又这样」换成「我有点担心……」，同样是关心，接收阻力会少一半。");
-    tips.push("保留各自独立的小习惯和空间，不必事事统一标准，相处反而更长久。");
+    tips.push("亲友之间把「你怎么又这样」换成「我有点担心……」，同样是关心，接收阻力会少一半。");
   }
 
   const dimensions: ChemistryDimension[] = [
     {
       key: "resonance",
-      label: "默契共振",
+      label: "宿缘牵引",
       value: resonance,
-      summary: resonance >= 80 ? "天然同频，聊天与直觉极易对上拍子" : resonance >= 65 ? "相处自然，熟悉之后越处越舒服" : "慢热型默契，需要通过共同经历慢慢升温",
+      summary: resonance >= 80 ? `${xiuyao.shortTag}磁吸感极强，很难忽视彼此的存在` : resonance >= 65 ? "相处自然舒服，熟悉后默契越来越深" : "慢热型缘分，越通过具体经历越见真心",
     },
     {
       key: "complement",
-      label: "能量互补",
+      label: "现实助力",
       value: complement,
-      summary: complement >= 78 ? "强互补组合，彼此刚好补上对方盲区" : complement >= 62 ? "有同有异，既能理解彼此又能互相启发" : "同质度较高，像照镜子一样懂对方",
+      summary: complement >= 78 ? "强互补拍档，彼此刚好能补上对方盲区" : complement >= 62 ? "有同有异，既能互相理解又能彼此启发" : "同频度较高，像照镜子一样懂彼此",
     },
     {
       key: "flow",
-      label: "沟通顺畅",
+      label: "相处顺畅",
       value: flow,
-      summary: flow >= 78 ? "交流阻力低，有话直说也不容易伤和气" : flow >= 62 ? "日常沟通顺畅，重要决定提前对齐更稳" : "表达节奏存在差异，多确认一句「你的意思是…」",
+      summary: flow >= 78 ? "氛围松弛阻力低，有话直说也不易伤和气" : flow >= 62 ? "整体顺畅，重要决定提前说透更稳" : "表达与情绪节奏存在反差，多确认一句少误会",
     },
     {
       key: "spark",
-      label: "磨合火花",
+      label: "拉扯张力",
       value: spark,
-      summary: spark >= 72 ? "张力偏高，磨合期有碰撞，磨通后成长极快" : spark >= 56 ? "适度张力，既不会平淡无趣也不易失控" : "温和舒缓，细水长流、少大起大落",
+      summary: spark >= 72 ? "高张力高火花，磨合期有推拉，磨通后成长极快" : spark >= 56 ? "适度张力，既有心动火花也不容易失控" : "温和舒缓，细水长流、少大起大落",
     },
   ];
 
   return {
     relation,
     relationLabel: relationMeta.label,
-    seal: baseArchetype.seal,
+    xiuyao,
+    seal: xiuyao.seal,
     archetypeTitle,
     archetypeSubtitle,
-    oneLiner: baseArchetype.oneLiner,
+    baziPairTitle,
+    oneLiner: xiuyao.directionSummary,
     left,
     right,
     roleDynamic,
@@ -451,12 +497,13 @@ export function calculateChemistryCard(
     pitfalls,
     tips,
     evidence: {
+      xiuyaoBasis: `依《宿曜经》二十七宿月日法：${left.name}（${left.lunarLabel}）落${left.mansionName}（${left.mansionFullName}），${right.name}（${right.lunarLabel}）落${right.mansionName}（${right.mansionFullName}），环距 ${xiuyao.stepDistance} 宿，构成「${xiuyao.fullTitle}」。`,
       dayMasterRelation: synastry.axes.find((a) => a.title === "日主关系")?.evidence ?? "",
       dayBranchRelation: dayBranchEvidence,
       crossRelations: synastry.crossRelations.slice(0, 8),
       leftElements: leftBazi.elements.map((e) => ({ name: e.name, percent: e.percent })),
       rightElements: rightBazi.elements.map((e) => ({ name: e.name, percent: e.percent })),
-      caveat: "相处化学反应卡依据双方八字日主、五行结构、干支互动与紫微命宫主星本地演算，用于轻松观察相处风格与沟通盲区，并非宿命结论。",
+      caveat: "二十七星宿关系依唐代《宿曜经》三九秘宿法，并结合八字日主与五行结构本地演算，用于轻松观察相处模式与沟通盲区，并非宿命定论。",
     },
   };
 }

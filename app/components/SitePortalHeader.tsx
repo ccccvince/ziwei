@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import AccountPanel from "./AccountPanel";
 import AnnouncementPanel from "./AnnouncementPanel";
@@ -43,7 +44,17 @@ export default function SitePortalHeader({
   synastryTitle = "双人合盘（VIP 专享）",
   onSynastryClick,
 }: SitePortalHeaderProps) {
+  const navInnerRef = useRef<HTMLDivElement | null>(null);
   const showBreadcrumb = Boolean(pageTitle && activeKey !== "ziwei");
+
+  useEffect(() => {
+    const container = navInnerRef.current;
+    if (!container || window.innerWidth >= 900) return;
+    const active = container.querySelector<HTMLElement>(".portal-nav-item.active, .header-synastry-button.active");
+    if (active) {
+      active.scrollIntoView({ inline: "center", block: "nearest" });
+    }
+  }, [activeKey, synastryActive]);
 
   return (
     <header className={`portal-header${className ? ` ${className}` : ""}`}>
@@ -121,7 +132,7 @@ export default function SitePortalHeader({
 
       {/* Tier 3: Full-Width Song Jade Primary Navigation Bar */}
       <nav className="portal-nav-bar" aria-label="命理工具与全站导航">
-        <div className="portal-inner portal-nav-inner">
+        <div className="portal-inner portal-nav-inner" ref={navInnerRef}>
           <Link
             href="/"
             className={`portal-nav-item${activeKey === "ziwei" && !synastryActive ? " active" : ""}`}

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "相处化学反应卡｜知微 · 双人默契速测",
-  description: "依据双方八字日主、五行互补与紫微命宫主星，免费生成趣味「相处化学反应卡」与分享海报，支持发链接邀请对方来合。",
+  title: "二十七星宿关系 · 相处化学反应卡｜知微",
+  description: "依唐代《宿曜经》二十七星宿精准测算安坏、荣亲、危成、友衰、业胎、命之星与近中远距离，结合八字五行生成相处化学反应卡与分享海报。",
 };
 
 export default function ChemistryLayout({ children }: { children: React.ReactNode }) {

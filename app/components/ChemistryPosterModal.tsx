@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { ChemistryResult } from "../../lib/chemistry";
+import { XIUYAO_27 } from "../../lib/xiuyao";
 
 function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const chars = Array.from(text);
@@ -46,7 +47,7 @@ export default function ChemistryPosterModal({
     if (!ctx) return;
 
     const W = 780;
-    const H = 1280;
+    const H = 1320;
     const scale = 2;
     const fontSerif = "'Source Han Serif SC', 'Noto Serif SC', 'Songti SC', 'STSong', serif";
     const fontKai = "'Kaiti SC', 'STKaiti', 'KaiTi', serif";
@@ -56,10 +57,10 @@ export default function ChemistryPosterModal({
     canvas.height = H * scale;
     ctx.scale(scale, scale);
 
-    // Warm parchment background with subtle glow
+    // Parchment background
     ctx.fillStyle = "#f4f0e6";
     ctx.fillRect(0, 0, W, H);
-    const glow = ctx.createRadialGradient(W * 0.16, 120, 10, W * 0.16, 120, 320);
+    const glow = ctx.createRadialGradient(W * 0.5, 190, 20, W * 0.5, 190, 340);
     glow.addColorStop(0, "rgba(170, 138, 84, 0.16)");
     glow.addColorStop(1, "rgba(170, 138, 84, 0)");
     ctx.fillStyle = glow;
@@ -87,49 +88,99 @@ export default function ChemistryPosterModal({
     drawCorner(30, H - 30, 1, -1);
     drawCorner(W - 30, H - 30, -1, -1);
 
-    // Top kicker & relation tag
+    // Top kicker
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#aa8a54";
     ctx.font = `600 14px ${fontSans}`;
-    ctx.fillText(`知 微  ·  相 处 化 学 反 应 卡  ·  ${result.relationLabel}`, W / 2, 66);
+    ctx.fillText(`知 微  ·  二 十 七 星 宿 关 系 卡  ·  ${result.relationLabel}`, W / 2, 62);
 
-    // Vermilion seal
-    const sealSize = 58;
+    // Mini 27-mansion orbital ring with vermilion seal at center
+    const cx = W / 2;
+    const cy = 158;
+    const outerR = 72;
+    ctx.strokeStyle = "rgba(170, 138, 84, 0.35)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const leftIdx = result.xiuyao.left.mansion.index;
+    const rightIdx = result.xiuyao.right.mansion.index;
+    const angleOf = (i: number) => -Math.PI / 2 + (i * Math.PI * 2) / 27;
+    const lx = cx + Math.cos(angleOf(leftIdx)) * outerR;
+    const ly = cy + Math.sin(angleOf(leftIdx)) * outerR;
+    const rx = cx + Math.cos(angleOf(rightIdx)) * outerR;
+    const ry = cy + Math.sin(angleOf(rightIdx)) * outerR;
+
+    // Connecting chord
+    if (leftIdx !== rightIdx) {
+      ctx.strokeStyle = "rgba(163, 71, 56, 0.55)";
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(rx, ry);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 27 mansion ticks
+    for (let i = 0; i < 27; i += 1) {
+      const a = angleOf(i);
+      const px = cx + Math.cos(a) * outerR;
+      const py = cy + Math.sin(a) * outerR;
+      const isLeft = i === leftIdx;
+      const isRight = i === rightIdx;
+      ctx.fillStyle = isLeft ? "#244a44" : isRight ? "#a34738" : "rgba(23, 37, 34, 0.24)";
+      ctx.beginPath();
+      ctx.arc(px, py, isLeft || isRight ? 5.5 : 2, 0, Math.PI * 2);
+      ctx.fill();
+      if (isLeft || isRight) {
+        const tx = cx + Math.cos(a) * (outerR + 18);
+        const ty = cy + Math.sin(a) * (outerR + 18);
+        ctx.fillStyle = isLeft ? "#244a44" : "#a34738";
+        ctx.font = `700 12px ${fontSerif}`;
+        ctx.fillText(XIUYAO_27[i].name.replace("宿", ""), tx, ty);
+      }
+    }
+
+    // Center vermilion seal
+    const sealSize = 54;
     ctx.fillStyle = "#a34738";
     ctx.beginPath();
-    ctx.roundRect(W / 2 - sealSize / 2, 92, sealSize, sealSize, [6, 14, 6, 14]);
+    ctx.roundRect(cx - sealSize / 2, cy - sealSize / 2, sealSize, sealSize, [6, 13, 6, 13]);
     ctx.fill();
     ctx.strokeStyle = "rgba(255, 249, 237, 0.45)";
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.fillStyle = "#fff9ed";
-    ctx.font = `bold 32px ${fontKai}`;
-    ctx.fillText(result.seal, W / 2, 92 + sealSize / 2 + 2);
+    ctx.font = `bold 30px ${fontKai}`;
+    ctx.fillText(result.seal, cx, cy + 2);
 
-    // Archetype title & subtitle
+    // Main Xiuyao Title & Vibe
     ctx.fillStyle = "#172522";
     ctx.font = `700 30px ${fontSerif}`;
-    ctx.fillText(result.archetypeTitle, W / 2, 184);
+    ctx.fillText(result.archetypeTitle, W / 2, 266);
 
     ctx.fillStyle = "#a34738";
-    ctx.font = `500 16px ${fontSans}`;
-    ctx.fillText(result.archetypeSubtitle, W / 2, 218);
+    ctx.font = `500 15.5px ${fontSans}`;
+    ctx.fillText(`${result.archetypeSubtitle}  ·  相距 ${result.xiuyao.stepDistance} 宿`, W / 2, 298);
 
-    // One-liner quote
-    ctx.fillStyle = "#51605c";
-    ctx.font = `15px ${fontSans}`;
-    const quoteLines = wrapText(ctx, `“${result.oneLiner}”`, W - 130);
-    quoteLines.slice(0, 2).forEach((line, idx) => {
-      ctx.fillText(line, W / 2, 250 + idx * 24);
+    // Directional role summary
+    ctx.fillStyle = "#263532";
+    ctx.font = `600 14.5px ${fontSans}`;
+    const dirLines = wrapText(ctx, result.oneLiner, W - 120);
+    dirLines.slice(0, 2).forEach((line, idx) => {
+      ctx.fillText(line, W / 2, 332 + idx * 22);
     });
 
-    // Dual persona cards
-    const cardY = 306;
+    // Dual Natal Mansion cards
+    const cardY = 382;
     const cardW = 326;
-    const cardH = 128;
+    const cardH = 134;
     const drawPersona = (x: number, person: ChemistryResult["left"], accent: string) => {
-      ctx.fillStyle = "rgba(255, 255, 255, 0.62)";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
       ctx.strokeStyle = "rgba(23, 37, 34, 0.14)";
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -142,44 +193,43 @@ export default function ChemistryPosterModal({
 
       ctx.textAlign = "left";
       ctx.fillStyle = "#172522";
-      ctx.font = `700 20px ${fontSerif}`;
-      ctx.fillText(person.name.slice(0, 10), x + 20, cardY + 32);
+      ctx.font = `700 19px ${fontSerif}`;
+      ctx.fillText(`${person.name.slice(0, 8)} · ${person.mansionName}`, x + 20, cardY + 32);
 
       ctx.fillStyle = accent;
-      ctx.font = `600 13px ${fontSans}`;
-      ctx.fillText(person.roleTitle, x + 20, cardY + 60);
+      ctx.font = `700 13.5px ${fontSans}`;
+      ctx.fillText(`关系角色：${person.xiuyaoRoleTitle}（${person.mansionFullName}）`, x + 20, cardY + 60);
 
       ctx.fillStyle = "#51605c";
-      ctx.font = `13px ${fontSans}`;
-      ctx.fillText(`${person.stemTag} · ${person.seasonTag}`, x + 20, cardY + 86);
-      ctx.fillText(person.ziweiStarLabel, x + 20, cardY + 108);
+      ctx.font = `12.5px ${fontSans}`;
+      ctx.fillText(`${person.mansionQuadrant} · ${person.mansionArchetype}`, x + 20, cardY + 86);
+      ctx.fillText(`八字日主：${person.stemTag}`, x + 20, cardY + 110);
     };
     drawPersona(52, result.left, "#244a44");
     drawPersona(W - 52 - cardW, result.right, "#a34738");
 
-    // Center "×"
     ctx.textAlign = "center";
     ctx.fillStyle = "#aa8a54";
     ctx.font = `700 22px ${fontSerif}`;
     ctx.fillText("×", W / 2, cardY + cardH / 2);
 
-    // 4 Chemistry Dimensions bars
-    let y = 464;
-    ctx.fillStyle = "rgba(255, 255, 255, 0.52)";
+    // 4 Style Dimensions bars
+    let y = 542;
+    ctx.fillStyle = "rgba(255, 255, 255, 0.54)";
     ctx.strokeStyle = "rgba(23, 37, 34, 0.12)";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.roundRect(52, y, W - 104, 214, 10);
+    ctx.roundRect(52, y, W - 104, 206, 10);
     ctx.fill();
     ctx.stroke();
 
     ctx.textAlign = "left";
     ctx.fillStyle = "#172522";
     ctx.font = `600 15px ${fontSerif}`;
-    ctx.fillText("四维相处风格刻度", 74, y + 28);
+    ctx.fillText(`星宿 × 五行双维刻度（${result.baziPairTitle}）`, 74, y + 28);
 
     result.dimensions.forEach((dim, idx) => {
-      const rowY = y + 60 + idx * 38;
+      const rowY = y + 58 + idx * 36;
       ctx.fillStyle = "#172522";
       ctx.font = `600 14px ${fontSans}`;
       ctx.textAlign = "left";
@@ -203,59 +253,58 @@ export default function ChemistryPosterModal({
       ctx.fillText(`${dim.value}`, W - 74, rowY);
     });
 
-    // Highlights, Pitfalls & Tips blocks
-    y = 702;
+    // Highlights, Pitfalls & Tips
+    y = 774;
     const drawSection = (title: string, items: string[], badgeColor: string, maxItems = 2) => {
-      const startY = y;
       ctx.textAlign = "left";
       ctx.fillStyle = badgeColor;
       ctx.font = `700 15px ${fontSerif}`;
-      ctx.fillText(title, 66, startY);
+      ctx.fillText(title, 66, y);
       y += 26;
 
       ctx.fillStyle = "#263532";
-      ctx.font = `14px ${fontSans}`;
+      ctx.font = `13.5px ${fontSans}`;
       for (const item of items.slice(0, maxItems)) {
         const wrapped = wrapText(ctx, `· ${item}`, W - 136);
         for (const line of wrapped.slice(0, 2)) {
           ctx.fillText(line, 66, y);
           y += 22;
         }
-        y += 6;
+        y += 5;
       }
-      y += 12;
+      y += 10;
     };
 
-    drawSection("✦ 默契高光", result.highlights, "#244a44", 2);
-    drawSection("⚡ 容易踩的小坑", result.pitfalls, "#a34738", 2);
-    drawSection("🍵 相处锦囊", result.tips, "#8a6830", 2);
+    drawSection("✦ 宿缘高光", result.highlights, "#244a44", 2);
+    drawSection("⚡ 容易踩的雷", result.pitfalls, "#a34738", 2);
+    drawSection("🍵 双向相处锦囊", result.tips, "#8a6830", 2);
 
     // Footer
     ctx.strokeStyle = "rgba(23, 37, 34, 0.14)";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(56, H - 102);
-    ctx.lineTo(W - 56, H - 102);
+    ctx.moveTo(56, H - 96);
+    ctx.lineTo(W - 56, H - 96);
     ctx.stroke();
 
     ctx.textAlign = "left";
     ctx.fillStyle = "#172522";
     ctx.font = `600 14px ${fontSerif}`;
-    ctx.fillText("知微 · ziwei.chanderaskhar.xyz/chemistry", 56, H - 72);
+    ctx.fillText("知微 · ziwei.chanderaskhar.xyz/chemistry", 56, H - 68);
     ctx.fillStyle = "#51605c";
     ctx.font = `12px ${fontSans}`;
     ctx.fillText(
       referralCode
         ? `注册填写邀请码 ${referralCode}，双方各赠 3 天知微 VIP`
-        : "传统文化与相处风格观察参考 · 非宿命结论",
+        : "依唐代《宿曜经》二十七星宿与八字本地演算 · 传统文化观察参考",
       56,
-      H - 48,
+      H - 44,
     );
 
     ctx.textAlign = "right";
     ctx.fillStyle = "#aa8a54";
     ctx.font = `600 13px ${fontSans}`;
-    ctx.fillText("免费测你们的相处化学反应 ↗", W - 56, H - 62);
+    ctx.fillText("测测你和 TA 是安坏还是荣亲 ↗", W - 56, H - 58);
 
     setDataUrl(canvas.toDataURL("image/png"));
   }, [result, referralCode]);
@@ -263,7 +312,7 @@ export default function ChemistryPosterModal({
   function download() {
     if (!dataUrl) return;
     const link = document.createElement("a");
-    link.download = `知微-相处化学反应卡-${result.left.name}x${result.right.name}.png`;
+    link.download = `知微-星宿关系-${result.xiuyao.shortTag}-${result.left.name}x${result.right.name}.png`;
     link.href = dataUrl;
     link.click();
   }
@@ -276,19 +325,19 @@ export default function ChemistryPosterModal({
         if (e.currentTarget === e.target) onClose();
       }}
     >
-      <section className="account-dialog chemistry-poster-dialog" role="dialog" aria-modal="true" aria-label="相处化学反应海报预览">
+      <section className="account-dialog chemistry-poster-dialog" role="dialog" aria-modal="true" aria-label="二十七星宿关系海报预览">
         <button type="button" className="account-close" onClick={onClose} aria-label="关闭海报预览">
           ×
         </button>
         <div className="account-dialog-body chemistry-poster-body">
           <div className="chemistry-poster-head">
             <span className="section-kicker">长按或点击下载保存 · 适合发微信 / 小红书</span>
-            <h3>相处化学反应海报</h3>
+            <h3>二十七星宿关系海报 · {result.xiuyao.shortTag}</h3>
           </div>
           {dataUrl ? (
-            <img src={dataUrl} alt="相处化学反应海报预览" className="chemistry-poster-img" />
+            <img src={dataUrl} alt="二十七星宿关系海报预览" className="chemistry-poster-img" />
           ) : (
-            <div className="archive-loading">正在绘制宣纸海报…</div>
+            <div className="archive-loading">正在绘制宣纸星宿海报…</div>
           )}
           <div className="chemistry-poster-actions">
             <button type="button" className="timeline-cancel-btn" onClick={onClose}>关闭</button>
