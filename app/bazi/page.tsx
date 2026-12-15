@@ -7,14 +7,10 @@ import { createTextPacer, extractClientTextDelta, resizeChatComposer, scrollChat
 import { persistChatHistory, type ChatHistoryMessage } from "../../lib/client/chat-history";
 import { buildChatFingerprint, clearChatDraft, loadChatDraft, saveChatDraft } from "../../lib/client/chat-memory";
 import { checkChatSafety } from "../../lib/chat-safety";
-import AccountPanel from "../components/AccountPanel";
-import AnnouncementPanel from "../components/AnnouncementPanel";
-import FeedbackPanel from "../components/FeedbackPanel";
 import AiAnswerDisclaimer from "../components/AiAnswerDisclaimer";
-import VipFeatureStrip from "../components/VipFeatureStrip";
 import ChatHeadControls from "../components/ChatHeadControls";
 import type { AiProfileSelection } from "../components/AiModelPicker";
-import ThemeToggle from "../components/ThemeToggle";
+import SitePortalHeader from "../components/SitePortalHeader";
 import FormattedAiAnswer from "../components/FormattedAiAnswer";
 import CopyButton from "../components/CopyButton";
 import SaveToTimelineButton from "../components/SaveToTimelineButton";
@@ -806,10 +802,26 @@ export default function BaziPage() {
 
   return (
     <main className="app-shell bazi-shell">
-      <header className="site-header">
-        <Link className="brand" href="/" aria-label="知微首页"><span className="seal">知</span><span><strong>知微</strong></span></Link>
-        <div className="header-actions"><div className="header-product-nav" aria-label="命理工具与全站导航"><Link className="header-mode-link" href="/">紫微</Link><Link className="header-mode-link active" href="/bazi" aria-current="page">八字</Link><Link className="header-mode-link" href="/zhouyi">周易</Link><button type="button" className={`header-synastry-button${showSynastry ? " active" : ""}`} onClick={() => { if (!isVip) { setVipSynastryModalOpen(true); return; } setShowSynastry((current) => { const next = !current; if (next) window.setTimeout(() => document.getElementById("bazi-synastry")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); return next; }); }} aria-expanded={showSynastry} aria-controls="bazi-synastry" title="双人八字合盘（VIP 专享）">合盘</button><i className="header-nav-divider" aria-hidden="true" /><Link className="header-mode-link header-desktop-nav-link" href="/chemistry">合契</Link><Link className="header-mode-link header-desktop-nav-link" href="/cases">档案</Link><Link className="header-mode-link header-desktop-nav-link" href="/academy">学堂</Link><Link className="header-mode-link header-desktop-nav-link" href="/play">雅趣</Link><Link className="header-mode-link header-desktop-nav-link" href="/vip">会员</Link></div><VipFeatureStrip /><div className="header-tools"><ThemeToggle /><AnnouncementPanel /><FeedbackPanel /><AccountPanel /></div></div>
-       </header>
+      <SitePortalHeader
+        activeKey="bazi"
+        pageTitle="四柱八字"
+        synastryActive={showSynastry}
+        synastryControlsId="bazi-synastry"
+        synastryTitle="双人八字合盘（VIP 专享）"
+        onSynastryClick={() => {
+          if (!isVip) {
+            setVipSynastryModalOpen(true);
+            return;
+          }
+          setShowSynastry((current) => {
+            const next = !current;
+            if (next) {
+              window.setTimeout(() => document.getElementById("bazi-synastry")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
+            }
+            return next;
+          });
+        }}
+      />
 
        <nav className="mobile-section-nav" aria-label="本页快捷导航">
          <a href="#bazi-chart">四柱</a>

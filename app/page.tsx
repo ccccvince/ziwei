@@ -22,16 +22,12 @@ import {
 import { CITY_LONGITUDES, findCityLongitude, formatLongitude } from "../lib/city-longitude";
 import { starNote } from "../lib/ziwei/star-notes";
 import { displayPalaceName, samePalaceName } from "../lib/ziwei/palace-names";
-import AccountPanel from "./components/AccountPanel";
-import AnnouncementPanel from "./components/AnnouncementPanel";
-import FeedbackPanel from "./components/FeedbackPanel";
 import AiAnswerDisclaimer from "./components/AiAnswerDisclaimer";
 import LandingOverlay from "./components/LandingOverlay";
-import VipFeatureStrip from "./components/VipFeatureStrip";
 import FormattedAiAnswer from "./components/FormattedAiAnswer";
 import ChatHeadControls from "./components/ChatHeadControls";
 import type { AiProfileSelection } from "./components/AiModelPicker";
-import ThemeToggle from "./components/ThemeToggle";
+import SitePortalHeader from "./components/SitePortalHeader";
 import ChartPosterModal from "./components/ChartPosterModal";
 import VipSynastryModal from "./components/VipSynastryModal";
 import CopyButton from "./components/CopyButton";
@@ -1580,28 +1576,21 @@ export default function Home() {
 
   return (
     <main className="app-shell">
-      <header className="site-header">
-        <a className="brand" href="#top" aria-label="知微首页">
-          <span className="seal">知</span>
-          <span><strong>知微</strong></span>
-        </a>
-        <div className="header-actions">
-          <div className="header-product-nav" aria-label="命理工具与全站导航">
-            <a className="header-mode-link active" href="#top" aria-current="page">紫微</a>
-            <Link className="header-mode-link" href="/bazi">八字</Link>
-            <Link className="header-mode-link" href="/zhouyi">周易</Link>
-            <button type="button" className={`header-synastry-button${showSynastry ? " active" : ""}`} onClick={() => { if (!isVip) { setVipSynastryModalOpen(true); return; } setShowSynastry((current) => !current); }} aria-expanded={showSynastry} aria-controls="synastry" title="双人紫微合盘（VIP 专享）">合盘</button>
-            <i className="header-nav-divider" aria-hidden="true" />
-            <Link className="header-mode-link header-desktop-nav-link" href="/chemistry">合契</Link>
-            <Link className="header-mode-link header-desktop-nav-link" href="/cases">档案</Link>
-            <Link className="header-mode-link header-desktop-nav-link" href="/academy">学堂</Link>
-            <Link className="header-mode-link header-desktop-nav-link" href="/play">雅趣</Link>
-            <Link className="header-mode-link header-desktop-nav-link" href="/vip">会员</Link>
-          </div>
-          <VipFeatureStrip />
-          <div className="header-tools"><ThemeToggle /><button type="button" className="landing-trigger" onClick={() => setLandingOpen(true)} aria-label="了解知微" title="了解知微"><span aria-hidden="true">卷</span></button><AnnouncementPanel /><FeedbackPanel /><AccountPanel /></div>
-        </div>
-      </header>
+      <SitePortalHeader
+        activeKey="ziwei"
+        showLandingTrigger
+        onOpenLanding={() => setLandingOpen(true)}
+        synastryActive={showSynastry}
+        synastryControlsId="synastry"
+        synastryTitle="双人紫微合盘（VIP 专享）"
+        onSynastryClick={() => {
+          if (!isVip) {
+            setVipSynastryModalOpen(true);
+            return;
+          }
+          setShowSynastry((current) => !current);
+        }}
+      />
 
       <nav className="mobile-section-nav" aria-label="本页快捷导航">
         <a href="#chart">命盘</a>

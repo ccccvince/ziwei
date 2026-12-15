@@ -8748,3 +8748,488 @@ footer p { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 11
   font-weight: 600;
   color: var(--cinnabar);
 }
+
+
+/* ==========================================================================
+   知微三层书院式门户顶栏 (SitePortalHeader — 参照期刊库层次，保持知微宣纸青墨风格)
+   ========================================================================== */
+.portal-header,
+.portal-header.unified-sub-header {
+  display: block;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border-bottom: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  position: relative;
+  top: auto;
+  z-index: 42;
+  width: 100%;
+  background: var(--paper);
+}
+[data-theme="dark"] .portal-header.unified-sub-header {
+  background: var(--paper);
+}
+
+.portal-inner {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 clamp(14px, 3vw, 36px);
+}
+
+/* Tier 1: Slim Dark Pine-Ink Utility Ribbon */
+.portal-utility-bar {
+  position: relative;
+  z-index: 48;
+  background: #172522;
+  color: rgba(244, 240, 230, 0.86);
+  border-bottom: 1px solid rgba(170, 138, 84, 0.24);
+}
+[data-theme="dark"] .portal-utility-bar {
+  background: #0d1412;
+  border-bottom-color: rgba(196, 162, 101, 0.22);
+}
+
+.portal-utility-inner {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.portal-utility-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.portal-mobile-brand {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  color: #f6f1e5;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.portal-mobile-brand strong {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  letter-spacing: 0.14em;
+  color: #f6f1e5;
+}
+
+.portal-utility-tagline {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: rgba(244, 240, 230, 0.78);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.portal-utility-tagline i {
+  font-style: normal;
+  color: rgba(170, 138, 84, 0.65);
+}
+
+.portal-utility-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.portal-utility-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* Harmonize existing header triggers on the dark utility ribbon */
+.portal-utility-bar .vip-strip {
+  display: inline-flex;
+  margin-left: 0;
+  padding: 3px 11px;
+  font-size: 11.5px;
+  border-color: rgba(215, 185, 127, 0.45);
+  background: linear-gradient(135deg, rgba(215, 185, 127, 0.2), rgba(170, 138, 84, 0.08));
+  color: #edd7a6;
+}
+.portal-utility-bar .vip-strip:hover {
+  border-color: rgba(235, 208, 152, 0.78);
+  background: linear-gradient(135deg, rgba(215, 185, 127, 0.28), rgba(170, 138, 84, 0.14));
+}
+
+.portal-utility-bar .theme-toggle,
+.portal-utility-bar .landing-trigger,
+.portal-utility-bar .announcement-trigger,
+.portal-utility-bar .feedback-trigger {
+  width: 28px;
+  height: 28px;
+  border-color: rgba(244, 240, 230, 0.22);
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(244, 240, 230, 0.9);
+  font-size: 12px;
+}
+.portal-utility-bar .theme-toggle:hover,
+.portal-utility-bar .landing-trigger:hover,
+.portal-utility-bar .announcement-trigger:hover,
+.portal-utility-bar .feedback-trigger:hover {
+  border-color: rgba(215, 185, 127, 0.65);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff9ed;
+}
+
+.portal-utility-bar .account-trigger {
+  height: 28px;
+  max-width: 170px;
+  padding: 0 11px 0 7px;
+  border-color: rgba(215, 185, 127, 0.36);
+  background: rgba(255, 255, 255, 0.09);
+  color: #f6f1e5;
+  font-size: 12px;
+}
+.portal-utility-bar .account-trigger:hover {
+  border-color: rgba(215, 185, 127, 0.72);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Tier 2: Warm Parchment Brand Masthead */
+.portal-masthead {
+  position: relative;
+  z-index: 44;
+  background:
+    radial-gradient(circle at 12% 50%, rgba(170, 138, 84, 0.1), transparent 34%),
+    color-mix(in srgb, var(--paper) 94%, #ffffff);
+  border-bottom: 1px solid var(--line);
+}
+[data-theme="dark"] .portal-masthead {
+  background:
+    radial-gradient(circle at 12% 50%, rgba(196, 162, 101, 0.08), transparent 34%),
+    var(--paper);
+}
+
+.portal-masthead-inner {
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.portal-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.portal-brand .seal {
+  width: 42px;
+  height: 42px;
+  font-size: 24px;
+}
+.portal-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.portal-brand-text strong {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.18em;
+  color: var(--ink);
+}
+.portal-brand-text small {
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.portal-quick-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.portal-quick-links a {
+  position: relative;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: 0.04em;
+  padding-bottom: 3px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 38%, transparent);
+  transition: color 0.16s ease, border-color 0.16s ease;
+  white-space: nowrap;
+}
+.portal-quick-links a:hover,
+.portal-quick-links a.active {
+  color: var(--cinnabar);
+  border-bottom-color: var(--cinnabar);
+}
+
+/* Tier 3: Full-Width Song Jade Primary Navigation Bar */
+.portal-nav-bar {
+  position: sticky;
+  top: 0;
+  z-index: 41;
+  background: #244a44;
+  color: rgba(247, 243, 234, 0.88);
+  box-shadow: 0 3px 12px rgba(23, 37, 34, 0.12);
+}
+[data-theme="dark"] .portal-nav-bar {
+  background: #1b3631;
+  border-bottom: 1px solid rgba(196, 162, 101, 0.18);
+}
+
+.portal-nav-inner {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  min-height: 46px;
+}
+
+.portal-nav-item,
+.portal-nav-bar .header-synastry-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 46px;
+  padding: 0 18px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(247, 243, 234, 0.88);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: none;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.portal-nav-item:hover,
+.portal-nav-bar .header-synastry-button:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.portal-nav-item.active,
+.portal-nav-bar .header-synastry-button.active {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: inset 0 -3px 0 #f4efe4;
+}
+
+.portal-nav-bar .header-synastry-button::after {
+  content: "VIP";
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: rgba(229, 198, 131, 0.22);
+  color: #f3dba0;
+  border: 1px solid rgba(229, 198, 131, 0.45);
+  margin-left: 4px;
+  letter-spacing: 0;
+}
+.portal-nav-bar .header-synastry-button:hover::after,
+.portal-nav-bar .header-synastry-button.active::after {
+  background: #f3dba0;
+  color: #172522;
+  border-color: transparent;
+}
+
+/* Dropdown menu for 档案 (我的命盘 + 人生时间轴手账) */
+.portal-nav-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+}
+.portal-nav-dropdown > .portal-nav-item::before {
+  content: "";
+}
+.portal-nav-dropdown > .portal-nav-item {
+  padding-right: 24px;
+}
+.portal-nav-dropdown::after {
+  content: "▾";
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: rgba(247, 243, 234, 0.7);
+  pointer-events: none;
+}
+
+.portal-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 230px;
+  padding: 6px;
+  background: color-mix(in srgb, var(--paper) 97%, #ffffff);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--gold);
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 12px 30px rgba(23, 37, 34, 0.16);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 60;
+}
+.portal-nav-dropdown:hover .portal-dropdown-menu,
+.portal-nav-dropdown:focus-within .portal-dropdown-menu {
+  display: flex;
+}
+.portal-dropdown-menu a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background 0.14s ease;
+}
+.portal-dropdown-menu a:hover {
+  background: color-mix(in srgb, var(--green-light) 65%, transparent);
+}
+.portal-dropdown-menu strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.portal-dropdown-menu small {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+/* Tier 4: Slim Subpage Breadcrumb */
+.portal-breadcrumb-bar {
+  background: color-mix(in srgb, var(--paper-deep) 46%, var(--paper));
+  border-bottom: 1px solid var(--line);
+}
+.portal-breadcrumb-inner {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.portal-breadcrumb-inner a {
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.portal-breadcrumb-inner a:hover {
+  color: var(--green);
+}
+.portal-breadcrumb-current {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Mobile Responsive: compact 2-row sticky header (zero vertical bloat, zero overflow) */
+@media (max-width: 899px) {
+  .portal-header,
+  .portal-header.unified-sub-header {
+    position: sticky;
+    top: 0;
+    z-index: 42;
+    padding: 0;
+    height: auto;
+    min-height: 0;
+  }
+  .portal-masthead {
+    display: none;
+  }
+  .portal-utility-tagline {
+    display: none;
+  }
+  .portal-mobile-brand {
+    display: inline-flex;
+  }
+  .portal-utility-inner {
+    min-height: 46px;
+    padding-top: max(5px, env(safe-area-inset-top));
+    padding-bottom: 5px;
+  }
+  .portal-utility-bar .vip-strip {
+    display: none;
+  }
+  .portal-utility-bar .landing-trigger {
+    display: none;
+  }
+  .portal-utility-bar .theme-toggle,
+  .portal-utility-bar .announcement-trigger,
+  .portal-utility-bar .feedback-trigger {
+    width: 34px;
+    height: 34px;
+  }
+  .portal-utility-bar .account-trigger {
+    height: 34px;
+    max-width: 112px;
+    font-size: 11.5px;
+  }
+  .portal-nav-bar {
+    position: static;
+  }
+  .portal-nav-inner {
+    min-height: 40px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .portal-nav-inner::-webkit-scrollbar {
+    display: none;
+  }
+  .portal-nav-item,
+  .portal-nav-bar .header-synastry-button {
+    height: 40px;
+    padding: 0 13px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .portal-nav-dropdown > .portal-nav-item {
+    padding-right: 13px;
+  }
+  .portal-nav-dropdown::after,
+  .portal-dropdown-menu {
+    display: none !important;
+  }
+  .portal-breadcrumb-bar {
+    display: none;
+  }
+  .mobile-section-nav {
+    top: 86px;
+  }
+}
